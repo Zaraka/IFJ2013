@@ -1,18 +1,26 @@
-/* 
- * File:   main.c
- * Author: nikita.vanku
- *
- * Created on September 24, 2013, 1:18 PM
- */
-
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "controller.h" 
+
+void writeUsage(){
+    
+}
 
 /*
  * 
  */
 int main(int argc, char** argv) {
     
-    return (EXIT_SUCCESS);
+    if(argc < 2){
+        fprintf(stderr, "Not enough parameters");
+        writeUsage();
+        return 99;
+    }
+    
+    //call controller to do all magic
+    int result = coffee(argv[1]);
+    
+    return (result);
 }
 
