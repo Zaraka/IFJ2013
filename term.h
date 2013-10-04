@@ -1,7 +1,7 @@
 #ifndef TERM_H
 #define	TERM_H
 
-#include "string.h"
+#include "sstring.h"
 
 #ifdef	__cplusplus
 extern "C" {
@@ -19,26 +19,26 @@ extern "C" {
     union Data {
         int integer;
         double real;
-        Sstring string;
+        SString string;
     };
 
     /**
      * data union that stores data
      * type what type of data is stored
      */
-    typedef struct Term {
+    typedef struct STerm {
         Data data;
         int type;
-    } Term;
+    } STerm;
 
     
-    bool boolval(Term term);
+    bool boolval(STerm term);
     
-    double doubleval(Term term);
+    double doubleval(STerm term);
     
-    int intval(Term term);
+    int intval(STerm term);
     
-    Sstring strval(Term term);
+    SString strval(STerm term);
     
     
 
