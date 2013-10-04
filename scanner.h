@@ -6,7 +6,223 @@
 extern "C" {
 #endif
 
+    /**
+     * Stores all lexem types
+     */
+    enum TOKEN_TYPE {
+        /**
+         * Keyword
+         * if, switch, for, while
+         */
+        KEYWORD,
+        /**
+         * data type Integer
+         * <blockquote>
+         * $foo = <b>10</b>;
+         * </blockquote>
+         */
+        INT,
+        /**
+         * data type Double
+         * <blockquote>
+         * $foo = <b>2.5</b>;
+         * </blockquote>
+         */
+        DOUBLE,
+        /**
+         * data type String
+         * <blockquote>
+         * $foo = <b>"hello"</b>;
+         * </blockquote>
+         */
+        STRING,
+        /**
+         * Identifier
+         * <blockquote>
+         * <b>$foo</b> = "hello world";
+         * </blockquote>
+         */
+        IDENT,
+        /**
+         * End of file
+         */
+        EOF,
+        /**
+         * ; Semicolon
+         * <blockquote>
+         * $foo = 10<b>;</b>
+         * </blockquote>
+         */
+        SEMICOLON,
+        /**
+         * = Assign operator
+         * <blockquote>
+         * $foo <b>=</b> 10;
+         * </blockquote>
+         */
+        ASSIGN,
+        /**
+         * + Plus operator
+         * <blockquote>
+         * $foo = 10 <b>+</b> $bar;
+         * </blockquote>
+         */
+        PLUS,
+        /**
+         * - Minus operator
+         * <blockquote>
+         * $foo = 10 <b>+</b> $bar;
+         * </blockquote>
+         */
+        MINUS,
+        /**
+         * * Multiplication operator
+         * <blockquote>
+         * $foo = 10 <b>*</b> $bar;
+         * </blockquote>
+         */
+        MUL,
+        /**
+         * / Divide operator
+         * <blockquote>
+         * $foo = 10 <b>/</b> $bar;
+         * </blockquote>
+         */
+        DIV,
+        /**
+         * % Modulo operator
+         * <blockquote>
+         * $foo = 10 <b>%</b> $bar;
+         * </blockquote>
+         */
+        MODULO,
+        /**
+         * , Comma operator
+         * <b>ONLY IN EXPRESSIONS</b>
+         * <blockquote>
+         * for($foo = 0<b>,</b>$bar = 10; $foo < 50; $foo++<b>,</b> $bar++){
+         * ...
+         * </blockquote>
+         */
+        COMMA,
+        /**
+         * == Equals expression
+         * <blockquote>
+         * if($foo <b>==</b> 10)
+         * ...
+         * </blockquote>
+         */
+        EQUAL,
+        /**
+         * ! not operator
+         */
+        NOT,
+        /**
+         * != Not equals expression
+         * <blockquote>
+         * if($foo <b>!=</b> 10)
+         * ...
+         * </blockquote>
+         */
+        NOT_EQUAL,
+        /**
+         * less than expression
+         * <blockquote>
+         * if($foo <b><</b> 10)
+         * ...
+         * </blockquote>
+         */
+        LESS_THAN,
+        /**
+         * more than expression
+         * <blockquote>
+         * if($foo <b>></b> 10)
+         * ...
+         * </blockquote>
+         */
+        MORE_THAN,
+        /**
+         * less equals than expression
+         * <blockquote>
+         * if($foo <b><=</b> 10)
+         * ...
+         * </blockquote>
+         */
+        LESS_E_THAN,
+        /**
+         * more equals than expression
+         * <blockquote>
+         * if($foo <b>>=</b> 10)
+         * ...
+         * </blockquote>
+         */
+        MORE_E_THAN,
+        /**
+         * ++ Increment operator
+         * <blockquote>
+         * for($foo = 0,$bar = 10; $foo < 50; $foo<b>++</b>, $bar--){
+         * ...
+         * </blockquote>
+         */
+        INC,
+        /**
+         * -- Decrement operator
+         * <blockquote>
+         * for($foo = 0,$bar = 10; $foo < 50; $foo++, $bar<b>--</b>){
+         * ...
+         * </blockquote>
+         */
+        DEC,
+        /**
+         * ( rounded left bracket
+         */
+        BRACKET_R_L,
+        /**
+         * ) rounded right bracket
+         */
+        BRACKET_R_R,
+        /**
+         * [ squared left bracket
+         */
+        BRACKET_S_L,
+        /**
+         * ] squared right bracket
+         */
+        BRACKET_S_R,
+        /**
+         * { complex left bracket
+         */
+        BRACKET_C_L,
+        /**
+         * } complex right bracket
+         */
+        BRACKET_C_R
 
+    };
+
+    typedef struct SToken {
+        int type;
+        char* data;
+        int row;
+        int column;
+    } SToken;
+
+    /**
+     * Will return next token in a file
+     * @return SToken
+     */
+    SToken getToken();
+
+    /**
+     * will open file and setup data stream 
+     * @return 
+     */
+    int initScanner(char* filename);
+
+    /**
+     * will destroy scanner and clean up 
+     */
+    void destroyScanner();
 
 
 #ifdef	__cplusplus
