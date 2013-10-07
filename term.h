@@ -31,7 +31,12 @@ extern "C" {
         int type;
     } STerm;
     
-    bool boolval(STerm term);
+    bool boolval(STerm term){
+        if(term == True)
+            return term;
+        else
+            return False;
+    }
     
     double doubleval(STerm term);
     
