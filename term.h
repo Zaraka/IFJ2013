@@ -11,7 +11,7 @@ extern "C" {
         INT = 0,
         REAL = 1,
         STRING = 2,
-        NULL = 3
+        NIL = 3
     };
 
     //how to define null?
@@ -30,14 +30,22 @@ extern "C" {
         Data data;
         int type;
     } STerm;
+    
+    
+    /**
+     * @param string from what term will create
+     * @param type DATA_TYPE
+     * @return initializited term
+     */
+    STerm initTerm(SString str, int type);
+    
+    /**
+     * will cleanup STerm
+     */
+    void destroyTerm(STerm term);
 
     
-    bool boolval(STerm term){
-        if(term == True)
-            return term;
-        else
-            return False;
-    }
+    bool boolval(STerm term);
     
     double doubleval(STerm term);
     
