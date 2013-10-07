@@ -12,8 +12,11 @@ extern "C" {
         int stringSize;
     } SString;
 
-    //Put all string functions here!
-
+    SString initString(char ch);
+    void destroyString(SString string);
+    
+    SString addChar(char ch);
+    SString removeChar(SString string);
     
     SString get_string();
     
