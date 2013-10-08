@@ -30,7 +30,6 @@ extern "C" {
         Data data;
         int type;
     } STerm;
-
     
     bool boolval(STerm term);
     

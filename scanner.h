@@ -6,10 +6,13 @@
 extern "C" {
 #endif
 
+    
     /**
      * Stores all lexem types
      */
     enum TOKEN_TYPE {
+        LEX_START,
+        WORD_START,
         /**
          * Keyword
          * if, switch, for, while
@@ -37,6 +40,10 @@ extern "C" {
          */
         STRING,
         /**
+         * intermediate state of identifier
+         */
+        IDENT_START,
+        /**
          * Identifier
          * <blockquote>
          * <b>$foo</b> = "hello world";
@@ -46,7 +53,7 @@ extern "C" {
         /**
          * End of file
          */
-        EOF,
+        ENDOF,
         /**
          * ; Semicolon
          * <blockquote>
@@ -61,6 +68,34 @@ extern "C" {
          * </blockquote>
          */
         ASSIGN,
+        /**
+         * += Assign plus operator
+         * <blockquote>
+         * $foo <b>+=</b> 10;
+         * </blockquote>
+         */
+        ASSIGN_PLUS,
+        /**
+         * -= Assign minus operator
+         * <blockquote>
+         * $foo <b>-=</b> 10;
+         * </blockquote>
+         */
+        ASSIGN_MINUS,
+        /**
+         * *= Assign multiply operator
+         * <blockquote>
+         * $foo <b>*=</b> 10;
+         * </blockquote>
+         */
+        ASSIGN_MUL,
+        /**
+         * /= Assign divide operator
+         * <blockquote>
+         * $foo <b>/=</b> 10;
+         * </blockquote>
+         */
+        ASSIGN_DIV,
         /**
          * + Plus operator
          * <blockquote>
@@ -195,17 +230,28 @@ extern "C" {
         BRACKET_C_L,
         /**
          * } complex right bracket
+         * @parser
+         * TRUE
          */
-        BRACKET_C_R
-
+        BRACKET_C_R,
+        ERROR,
+        ERROR_INTER,
+        /**
+         * @parser
+         * FALSE
+         */
+        LEX_END
     };
 
+    
     typedef struct SToken {
         int type;
-        char* data;
+        SString data;
+        int dataSize;
         int row;
         int column;
     } SToken;
+   
 
     /**
      * Will return next token in a file
@@ -217,7 +263,7 @@ extern "C" {
      * will open file and setup data stream 
      * @return 
      */
-    int initScanner(char* filename);
+    int initScanner(const char* filename);
 
     /**
      * will destroy scanner and clean up 
