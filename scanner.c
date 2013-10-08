@@ -4,7 +4,7 @@
 #include <ctype.h>
 
 #include "scanner.h"
-#include "term.h"
+#include "sstring.h"
 
 
 FILE *file;
@@ -48,17 +48,23 @@ SToken getToken() {
                     case '$':
                         resultToken.type = TOKEN_TYPE.IDENT_START;
                         break;
+                    case '<':
+                        resultToken.type = TOKEN_TYPE.LESS_THAN;
+                        break;
+                    case '>':
+                        resultToken.type = TOKEN_TYPE.MORE_THAN;
+                        break;
+                    case '?':
+                        resultToken.type = TOKEN_TYPE.QUESTION;
+                        break;
                     default:
                         if (isalpha(character)) {
                             //can be aKEYWORD
                             resultToken.type = TOKEN_TYPE.WORD_START;
-                            resultToken.data = (char*) malloc(1);
-                            if (resultToken.data == NULL) {
-                                resultToken.type = TOKEN_TYPE.ERROR_INTER;
-                                free(resultToken.data);
-                                loadNext = false;
-                            }
-                            resultToken.data[0] = character;
+                            resultToken.data = stringInit(character);
+                        } else if (isdigit(character)) {
+                            resultToken.type = TOKEN_TYPE.INT;
+                            resultToken.data = stringInit(character);
                         } else {
                             resultToken.type = TOKEN_TYPE.ERROR;
                             loadNext = false;
@@ -116,16 +122,45 @@ SToken getToken() {
                         break;
                 }
                 break;
+            case TOKEN_TYPE.NOT:
+                switch (character) {
+                    case '=':
+                        resultToken.type = TOKEN_TYPE.NOT_EQUAL;
+                        loadNext = false;
+                        break;
+                    default:
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case TOKEN_TYPE.LESS_THAN:
+                switch (character) {
+                    case '=':
+                        resultToken.type = TOKEN_TYPE.LESS_E_THAN;
+                        loadNext = false;
+                        break;
+                    case '?':
+                        resultToken.type = TOKEN_TYPE.PHP_START;
+                    default:
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case TOKEN_TYPE.MORE_THAN:
+                switch (character) {
+                    case '=':
+                        resultToken.type = TOKEN_TYPE.MORE_E_THAN;
+                        loadNext = false;
+                        break;
+                    default:
+                        loadNext = false;
+                        break;
+                }
+                break;
             case TOKEN_TYPE.IDENT_START:
                 if (isalpha(character) || character == '_') {
                     resultToken.type = TOKEN_TYPE.IDENT;
-                    resultToken.data = (char*) malloc(1);
-                    if (resultToken.data == NULL) {
-                        resultToken.type = TOKEN_TYPE.ERROR_INTER;
-                        free(resultToken.data);
-                        loadNext = false;
-                    }
-                    resultToken.data[0] = character;
+                    resultToken.data = stringAddChar(resultToken.data, character);
                 } else {
                     resultToken.type = TOKEN_TYPE.ERROR;
                     loadNext = false;
@@ -133,30 +168,46 @@ SToken getToken() {
                 break;
             case TOKEN_TYPE.IDENT:
                 if (isalnum(character) || character == '_') {
-                    resultToken.data = (char*) realloc(resultToken.data, resultToken.dataSize + 1);
-                    if (resultToken.data == NULL) {
-                        resultToken.type = TOKEN_TYPE.ERROR_INTER;
-                        free(resultToken.data);
-                        loadNext = false;
-                    }
-                    resultToken.data[resultToken.dataSize] = character;
+                    resultToken.data = stringAddChar(resultToken.data, character);
                 } else {
                     loadNext = false;
                 }
                 break;
             case TOKEN_TYPE.WORD_START:
-                if(isalpha(character)){
-                    resultToken.data = (char*) realloc(resultToken.data, resultToken.dataSize + 1);
-                    if (resultToken.data == NULL) {
-                        resultToken.type = TOKEN_TYPE.ERROR_INTER;
-                        free(resultToken.data);
-                        loadNext = false;
-                    }
-                    resultToken.data[resultToken.dataSize] = character;
-                } else if (character == '\0'){
+                if (isalpha(character)) {
+                    resultToken.data = stringAddChar(resultToken.data, character);
+                } else if (character == '\0') {
                     //check if it is a keyword
-                }else {
-                    resultToken.type = TOKEN_TYPE.ERROR;
+                } else {
+                    loadNext = false;
+                }
+                break;
+            case TOKEN_TYPE.INT:
+                if (isdigit(character)) {
+                    resultToken.data = stringAddChar(resultToken.data, character);
+                } else if (character == '.') {
+                    resultToken.type = TOKEN_TYPE.DOUBLE;
+                    resultToken.data = stringAddChar(resultToken.data, character);
+                } else {
+                    loadNext = false;
+                }
+                break;
+            case TOKEN_TYPE.DOUBLE:
+                if (isdigit(character)) {
+                    resultToken.data = stringAddChar(resultToken.data, character);
+                } else {
+                    loadNext = false;
+                }
+                break;
+            case TOKEN_TYPE.QUESTION:
+                switch (character) {
+                    case '>':
+                        resultToken.type = TOKEN_TYPE.PHP_END;
+                        loadNext = false;
+                        break;
+                    default:
+                        resultToken.type = TOKEN_TYPE.ERROR;
+                        loadNext = false;
                 }
                 break;
         }
@@ -165,10 +216,14 @@ SToken getToken() {
     return resultToken;
 }
 
-int initScanner(const char* filename) {
+bool initScanner(const char* filename) {
     file = fopen(filename, "r");
+    if (file == NULL) {
+        return false;
+    }
     row = 0;
     column = 0;
+    return true;
 }
 
 void destroyScanner() {

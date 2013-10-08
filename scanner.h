@@ -6,7 +6,6 @@
 extern "C" {
 #endif
 
-    
     /**
      * Stores all lexem types
      */
@@ -101,6 +100,8 @@ extern "C" {
          * <blockquote>
          * $foo = 10 <b>+</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         PLUS,
         /**
@@ -108,6 +109,8 @@ extern "C" {
          * <blockquote>
          * $foo = 10 <b>+</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         MINUS,
         /**
@@ -115,6 +118,8 @@ extern "C" {
          * <blockquote>
          * $foo = 10 <b>*</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         MUL,
         /**
@@ -122,6 +127,8 @@ extern "C" {
          * <blockquote>
          * $foo = 10 <b>/</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         DIV,
         /**
@@ -129,6 +136,8 @@ extern "C" {
          * <blockquote>
          * $foo = 10 <b>%</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         MODULO,
         /**
@@ -138,6 +147,8 @@ extern "C" {
          * for($foo = 0<b>,</b>$bar = 10; $foo < 50; $foo++<b>,</b> $bar++){
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         COMMA,
         /**
@@ -146,10 +157,14 @@ extern "C" {
          * if($foo <b>==</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         EQUAL,
         /**
          * ! not operator
+         * @parser
+         * <b>TRUE</b>
          */
         NOT,
         /**
@@ -158,6 +173,8 @@ extern "C" {
          * if($foo <b>!=</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         NOT_EQUAL,
         /**
@@ -166,6 +183,8 @@ extern "C" {
          * if($foo <b><</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         LESS_THAN,
         /**
@@ -174,6 +193,8 @@ extern "C" {
          * if($foo <b>></b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         MORE_THAN,
         /**
@@ -182,6 +203,8 @@ extern "C" {
          * if($foo <b><=</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         LESS_E_THAN,
         /**
@@ -190,6 +213,8 @@ extern "C" {
          * if($foo <b>>=</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         MORE_E_THAN,
         /**
@@ -198,6 +223,8 @@ extern "C" {
          * for($foo = 0,$bar = 10; $foo < 50; $foo<b>++</b>, $bar--){
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         INC,
         /**
@@ -206,52 +233,89 @@ extern "C" {
          * for($foo = 0,$bar = 10; $foo < 50; $foo++, $bar<b>--</b>){
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
         DEC,
         /**
          * ( rounded left bracket
+         * @parser
+         * <b>TRUE</b>
          */
         BRACKET_R_L,
         /**
          * ) rounded right bracket
+         * @parser
+         * <b>TRUE</b>
          */
         BRACKET_R_R,
         /**
          * [ squared left bracket
+         * @parser
+         * <b>TRUE</b>
          */
         BRACKET_S_L,
         /**
          * ] squared right bracket
+         * @parser
+         * <b>TRUE</b>
          */
         BRACKET_S_R,
         /**
          * { complex left bracket
+         * @parser
+         * <b>TRUE</b>
          */
         BRACKET_C_L,
         /**
          * } complex right bracket
          * @parser
-         * TRUE
+         * <b>TRUE</b>
          */
         BRACKET_C_R,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        QUESTION,
+        /**
+         * <?php php start
+         * @parser
+         * <b>TRUE</b>
+         */
+        PHP_START,
+        /**
+         * ?> php end
+         * @parser
+         * <b>TRUE</b>
+         */
+        PHP_END,
+        /**
+         * Token doesn't make sense
+         * @parser
+         * <b>TRUE</b>
+         */
         ERROR,
+        /**
+         * Internal error (e.g. malloc)
+         * @parser
+         * <b>TRUE</b>
+         */
         ERROR_INTER,
         /**
          * @parser
-         * FALSE
+         * <b>FALSE</b>
          */
         LEX_END
     };
 
-    
     typedef struct SToken {
         int type;
         SString data;
-        int dataSize;
         int row;
         int column;
     } SToken;
-   
+
 
     /**
      * Will return next token in a file
@@ -263,7 +327,7 @@ extern "C" {
      * will open file and setup data stream 
      * @return 
      */
-    int initScanner(const char* filename);
+    bool initScanner(const char* filename);
 
     /**
      * will destroy scanner and clean up 
