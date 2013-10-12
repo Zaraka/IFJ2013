@@ -1,85 +1,131 @@
  #include "sstring.h"
+ #include "error_codes.h"
+ #include <stdio.h>
+ #include <stdarg.h>
+ #include <stdlib.h>
+ #include <string.h>
 
-int strlen(char* ch){
+#define SPACE 32
+#define TILDE 126
+#define ALLOCATED 10
+
+    typedef struct s{
+        char* string;
+        int stringSize;
+    } SString;
+
+    int sstrlen(char* character);
+    SString stringInit(char* character);
+    void stringDestroy(SString string);
+    SString stringAddChar(SString string, char character);
+    SString stringRemoveChar(SString string);
+    SString get_string();
+    SString get_substring(SString string, int start, int stop);
+    int put_string(SString string, ...);
+    
+
+
+int main(void) {
+        return 0;
+}
+int sstrlen(char* character){
         int i=0;
-        while((ch[i]>=32)&&(ch[i]<=126)){
+        while((character[i]>=SPACE)&&(character[i]<=TILDE)){
                 i++;
         }
         return i;
     }
-    SString stringInit(char* ch){
+SString stringInit(char* character){
         SString string;
-        string.stringSize=strlen(ch); 
-        string->string= (char*) malloc(sizeof(char *)*string.stringSize);
-        string->string=ch;
-        if (string->string == NULL) {
+        string.stringSize=sstrlen(character);
+        string.string= (char*)malloc(sizeof(char*)*ALLOCATED*(string.stringSize/ALLOCATED+1));
+        
+        if (string.string == NULL) {
             stringDestroy(string);
-            return 99;
+            return ERR_CODES.ERR_INTERNAL;
         }
+        strcpy(string.string,character);
+        return string;
+        
     }
-    void stringDestroy(SString string){
-        free(string->string);
-    }    
-    SString stringAddChar(SString string, char ch){
+void stringDestroy(SString string){
+        free(string.string);
+    }   
+SString stringAddChar(SString string, char character){
         string.stringSize += 1;
-        string->string = (char*) realloc(string->string, string.stringSize);
-        if (string->string == NULL){
+        if((string.stringSize%ALLOCATED)==0){
+            string.string = (char*) realloc(string.string,sizeof(char)*(ALLOCATED*(string.stringSize/ALLOCATED+1)));
+        }
+        
+        if (string.string == NULL){
             stringDestroy(string);
-            return 99;
+            return ERR_CODES.ERR_INTERNAL;
         }
-        string->string[string.stringSize-1] = ch;
+        string.string[string.stringSize-1] = character;
+	string.string[string.stringSize] = '\0';
         return string;
         
     }
-    SString stringRemoveChar(SString string){
+SString stringRemoveChar(SString string){
         string.stringSize -= 1;
-        string->string[string.stringSize]=NULL;
-        string->string = (char*) realloc(string->string, string.stringSize);
-        if (string->string == NULL){
+        string.string[string.stringSize]='\0';
+        if (string.string == NULL){
                 stringDestroy(string);
-                return 99;
+                return ERR_CODES.ERR_INTERNAL;
         }
         return string;
     }
-    SString get_string(){
-    }
-    SString get_substring(SString string, int start, int stop){
+SString get_string(){
+        SString string;
+        string.string= (char*) malloc(sizeof(char)*ALLOCATED);
+        if (string.string == NULL){
+            stringDestroy(string);
+        }
+        int i=0;
+        while((string.string[i]=getchar()) != '\n'){
+            if(string.string[i] == EOF){
+                break;
+                }
+                i++;
+            if((i%ALLOCATED)==0){
+                string.string = (char*) realloc(string.string,sizeof(char)*(i+ALLOCATED));
+                if (string.string == NULL){
+                        stringDestroy(string);
+                        return ERR_CODES.ERR_INTERNAL;
+                }
+            }
+        }
+        string.string[i]='\0';
+        string.stringSize=i;
+        return string; 
+}
+SString get_substring(SString string, int start, int stop){
         if((start<0)||(stop<0)||(start>stop)||(start>=string.stringSize)||(stop>string.stringSize)){
-            return 13;
+            return ERR_CODES.ERR_SEMAN_OTHERS;
         }
-        else{
-            SString substring;
-            substring.stringSize=stop-start;
-            substring->string= (char*) malloc(sizeof(char *)*substring.stringSize);
-            if (string->string == NULL) {
-                stringDestroy(string);
-                return 99;
-            }
-            for(int i=0;i<substring.stringSize;i++){
-                substring->string[i]=string->string[start];
-                start++;
-            }
-            return substring;
+        SString substring;
+        substring.stringSize=stop-start+1;
+        substring.string= (char*) malloc(sizeof(char)*(ALLOCATED*(substring.stringSize/ALLOCATED+1)));
+        if (substring.string == NULL) {
+                stringDestroy(substring);
+                return ERR_CODES.ERR_INTERNAL;
         }
+        for(int i=0;i<substring.stringSize;i++){
+                substring.string[i]=string.string[start+i];
+        }
+        substring.string[substring.stringSize]='\0';
+        return substring;
         
-    }
-    int put_string(SString string, ...){
-        va_list paramString;
-        char* oneString=string->string;     
+}
+int put_string(SString string, ...){
         int paramCount=0;
-        if (!string->string) return paramCount;
-        va_start(paramString, string->string);
-        
-        for(;oneString!=NULL;paramCount++){
-            
-            printf("%s", oneString);
-            oneString=va_arg(paramString, char*);
+        SString oneString=string;
+        va_list paramString;
+        va_start(paramString, string);
+        for(;oneString.string!=NULL;paramCount++){
+                printf("%s", oneString.string);
+                oneString=va_arg(paramString, SString);
         }
-        va_end(p);
-        return paramCount;
-    }
-    
-int main()
-{
-    
+        va_end(paramString);
+        return paramCount;        
 }
