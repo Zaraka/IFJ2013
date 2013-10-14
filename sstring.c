@@ -92,7 +92,7 @@ int get_substring(SString string, SString *outString, int start, int stop) {
     }
     SString *substring = (SString*) malloc(sizeof(SString));
     substring->stringSize = stop - start + 1;
-    substring->string = (char*) malloc(sizeof (char)*(ALLOCATED * (substring->stringSize / ALLOCATED + 1)));
+    substring->string = (char*) malloc(ALLOCATED * (substring->stringSize / ALLOCATED + 1));
     if (substring->string == NULL) {
         stringDestroy(substring);
         return ERR_INTERNAL;
@@ -106,6 +106,8 @@ int get_substring(SString string, SString *outString, int start, int stop) {
 	stringDestroy(outString);
 
     outString = substring;
+    
+    put_string(*substring, NULL);
 
     return 0;
 }
