@@ -1,171 +1,206 @@
 #include "term.h"
 
-bool boolval(STerm term){
-    switch(term.type){
+STerm initTerm(STerm term) {
+    term = (STerm *) malloc(sizeof (STerm));
+}
+
+char* initNewString(int size) {
+    char* newString;
+    newString = (char *) malloc(sizeof (char)*(size + 1));
+    return newString;
+}
+
+void destroyTerm(STerm term) {
+    free(STerm);
+}
+
+bool boolval(STerm term) {
+    switch (term.type) {
         case DATA_TYPE.INT:
-            if(term.data.integer == 0){
+            if (term.data.integer == 0) {
                 return false;
             } else {
-                if(term.data.integer == 1){
-                   return true; 
-                }           
-            }
-            break;
-            
-        case DATA_TYPE.REAL:
-            if(term.data.real == 0.0){
-                return false;
-            }
-            else{
-                if(term.data.real == 1.0){
+                if (term.data.integer == 1) {
                     return true;
                 }
             }
             break;
-            
-        case DATA_TYPE.STRING:
-            if(term.data.string == ""){
+
+        case DATA_TYPE.REAL:
+            if (term.data.real == 0.0) {
                 return false;
+            } else {
+                if (term.data.real == 1.0) {
+                    return true;
+                }
             }
-            else{
-                if(term.data.string == "1"){
+            break;
+
+        case DATA_TYPE.STRING:
+            if (term.data.string == '') {
+                return false;
+            } else {
+                if (term.data.string->string == '1') {
                     return true;
                 }
             }
             break;
     }
-  
+
 }
 
-double doubleval(STerm term){
-    switch(term.type){
+double doubleval(STerm term) {
+    switch (term.type) {
         case DATA_TYPE.BOOL:
-            if(term.data.real == 0.0){
+            if (term.data.real == 0.0) {
                 return false;
             } else {
-                return true;         
+                return true;
             }
             break;
-            
+
         case DATA_TYPE.INT:
             return (int) term.data.real;
-             
+
             break;
-            
+
         case DATA_TYPE.STRING:
-            int velkost,koniec,skutocnot;
-            int zaciatok = 0;
-                     
-            velkost = strlen(term.data.string);
-            
-            for ( int i = 0;i < velkost;i++ ){
-                if(term.data.string[i] != ' '){
-                    if(zaciatok == 0){
-                        zaciatok = i;
-                    }
-                    else{
-                        if(zaciatok != 0){
-                            koniec = i;
-                            skutocnost = (koniec - zaciatok)+1;
+            int size, end, realSizeString;
+            int start = 0;
+            double resultD;
+            char* newString;
+
+            size = term.data.string.stringSize;
+            for (int i = 0; i < size; i++) {
+                if (term.data.string->string[i] != ' ') {
+                    if (start == 0) {
+                        start = i;
+                    } else {
+                        if (start != 0) {
+                            end = i;
+                            realSizeString = (end - start) + 1;
                             break;
                         }
-                        if((velkost - 1) == i){
+                        if ((size - 1) == i) {
                             return 0;
                             break;
                         }
                     }
                 }
             }
-            
-            char retazec[skutocnost];
-            char **ptr;
-            double vysledok;
-            int j=0;
-            for ( int i = zaciatok; i <= koniec; i++ ){
-                retazec[j] = term.data.string[i];
+
+            newString = initNewString(realSizeString);
+
+            int j = 0;
+            for (int i = start; i <= end; i++) {
+                newString[j] = term.data.string->string[i];
                 j++;
             }
-            vysledok = strtod(retazec, ptr);
-            
-            return vysledok;
-            
+            resultD = strtod(newString, NULL);
+            free(newString);
+            return resultD;
+
             break;
     }
-    
+
 }
 
-int intval(STerm term){
-    switch(term.type){
+int intval(STerm term) {
+    switch (term.type) {
         case DATA_TYPE.BOOL:
-            if(term.data.integer == 0){
+            if (term.data.integer == 0) {
                 return false;
             } else {
-                return true;         
+                return true;
             }
             break;
-            
+
         case DATA_TYPE.REAL:
             return (double) term.data.integer;
-             
+
             break;
-            
+
         case DATA_TYPE.STRING:
-            int velkost,koniec,skutocnost;
-            int zaciatok = 0;
-            
-            velkost = strlen(term.data.string);
-            
-            for ( int i = 0;i < velkost;i++ ){
-                if(term.data.string[i] != ' '){
-                    if(zaciatok == 0){
-                        zaciatok = i;
+            int size, end, realSizeString;
+            int start = 0;
+            double resultI;
+            char* newString;
+            size = term.data.string.stringSize;
+            for (int i = 0; i < size; i++) {
+                if (term.data.string->string[i] != ' ') {
+                    if (start == 0) {
+                        start = i;
                     }
-                }
-                else{
-                    if(zaciatok != 0){
-                        koniec = i;
-                        skutocnost = (koniec - zaciatok)+1;
+                } else {
+                    if (start != 0) {
+                        end = i;
+                        realSizeString = (end - start) + 1;
                         break;
                     }
-                    if((velkost - 1) == i){
+                    if ((size - 1) == i) {
                         return 0;
                         break;
                     }
-                }            
+                }
             }
-            
-            char retazec[skutocnost];
-            char **ptr;
-            long vysledok;
-            int j=0;
-            for (int i = zaciatok; i <= koniec; i++){
-                retazec[j] = term.data.string[i];
+
+            newString = initNewString(realSizeString);
+
+            int j = 0;
+            for (int i = start; i <= end; i++) {
+                newString[j] = term.data.string->string[i];
                 j++;
             }
-            vysledok = strtol(retazec, ptr, 10);
-            
-            return vysledok;
+
+            resultI = strtol(newString, NULL, 10);
+            free(newString);
+            return resultI;
+
             break;
     }
 }
 
-SString strval(STerm term){
-    switch(term.type){
+STerm strval(STerm term) {
+    int realSizeString;         
+    char* newString;
+    STerm term = initTerm();
+    
+    switch (term.type) {
         case DATA_TYPE.BOOL:
-            if(term.data.string == ""){
+            if (term.data.string->string == '') {
                 return false;
             } else {
-                return true;         
+                return true;
             }
             break;
-            
+
         case DATA_TYPE.REAL:
-            return (double) term.data.integer;
-             
+            realSizeString = 12;
+
+            newString = initNewString(realSizeString);
+            sprintf(newString, "%g", term.data.real);
+
+            term.data.string = stringInit(newString);
+            free(newString);
+            return term;
+
             break;
-            
+
         case DATA_TYPE.INT:
-            
+            int count = 0;
+            while (term.data.integer != 0) {
+                term.data.integer /= 10;
+                count++;
+            }
+
+            newString = initNewString(count);
+
+            sprintf(newString, "%d", term.data.integer);
+            term.data.string = stringInit(newString);
+            free(newString);
+            return term);
+
             break;
+
     }
 }

@@ -1,6 +1,11 @@
 #ifndef TERM_H
 #define	TERM_H
 
+#include <stdio.h>
+#include <ctype.h>
+#include <stdbool.h>
+#include <string.h>
+#include <stdlib.h>
 #include "sstring.h"
 
 #ifdef	__cplusplus
@@ -11,7 +16,8 @@ extern "C" {
         INT = 0,
         REAL = 1,
         STRING = 2,
-        NIL = 3
+        NIL = 3,
+        BOOL = 4
     };
 
     //how to define null?
@@ -37,7 +43,15 @@ extern "C" {
      * @param type DATA_TYPE
      * @return initializited term
      */
-    STerm initTerm(SString str, int type);
+    STerm initTerm(STerm term);
+    
+    /**
+     * 
+     * @param size for newString what will be inicialized
+     * @return allocated new string
+     */
+    STerm initNewString(int size);
+    
     
     /**
      * will cleanup STerm
