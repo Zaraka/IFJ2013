@@ -27,7 +27,7 @@ extern "C" {
     
     int stringStrlen(SString string);
     
-    int get_substring(SString string, SString *substring, int start, int stop);
+    int get_substring(SString string, SString *outString, int start, int stop);
     
     int find_string(SString source, SString look);
     
