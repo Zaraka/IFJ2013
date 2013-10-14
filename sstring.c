@@ -84,25 +84,30 @@ SString get_string() {
     string.stringSize = i;
     return string;
 }
-/*
-int get_substring(SString string, SString *substring, int start, int stop) {
+
+int get_substring(SString string, SString *outString, int start, int stop) {
     if ((start < 0) || (stop < 0) || (start > stop) || (start >= string.stringSize) || (stop > string.stringSize)) {
         return ERR_SEMAN_OTHERS;
     }
-    SString substring;
-    substring.stringSize = stop - start + 1;
-    substring.string = (char*) malloc(sizeof (char)*(ALLOCATED * (substring.stringSize / ALLOCATED + 1)));
-    if (substring.string == NULL) {
+    SString *substring = (SString*) malloc(sizeof(SString));
+    substring->stringSize = stop - start + 1;
+    substring->string = (char*) malloc(sizeof (char)*(ALLOCATED * (substring->stringSize / ALLOCATED + 1)));
+    if (substring->string == NULL) {
         stringDestroy(substring);
         return ERR_INTERNAL;
     }
-    for (int i = 0; i < substring.stringSize; i++) {
-        substring.string[i] = string.string[start + i];
+    for (int i = 0; i < substring->stringSize; i++) {
+        substring->string[i] = string.string[start + i];
     }
-    substring.string[substring.stringSize] = '\0';
-    return substring;
+    substring->string[substring->stringSize] = '\0';
 
-}*/
+    if(outString->string != NULL)
+	stringDestroy(outString);
+
+    outString = substring;
+
+    return 0;
+}
 
 int put_string(SString string, ...) {
     int paramCount = 0;
