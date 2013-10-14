@@ -2,6 +2,8 @@
 #ifndef SCANNER_H
 #define	SCANNER_H
 
+#include "sstring.h"
+
 #ifdef	__cplusplus
 extern "C" {
 #endif
@@ -9,8 +11,8 @@ extern "C" {
     /**
      * Stores all lexem types
      */
-    enum TOKEN_TYPE {
-        LEX_START,
+    typedef enum TOKEN_TYPE {
+        LEX_START = 0,
         WORD_START,
         /**
          * Keyword
@@ -279,10 +281,19 @@ extern "C" {
          */
         QUESTION,
         /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        PHP_START1,
+        PHP_START2,
+        PHP_START3,
+        PHP_START4,
+        /**
          * <?php php start
          * @parser
          * <b>TRUE</b>
          */
+        
         PHP_START,
         /**
          * ?> php end
@@ -306,8 +317,13 @@ extern "C" {
          * @parser
          * <b>FALSE</b>
          */
+        NEWLINE,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
         LEX_END
-    };
+    } TOKEN_TYPE;
 
     typedef struct SToken {
         int type;

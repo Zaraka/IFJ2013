@@ -8,78 +8,86 @@
 
 
 FILE *file;
-int row, column;
+int _row, _column;
 
 SToken getToken() {
     SToken resultToken;
     resultToken.column = 0;
     resultToken.row = 0; 
-    resultToken.data = NULL;
-    resultToken.type = TOKEN_TYPE.LEX_START;
+    //resultToken.data = NULL;
+    resultToken.type = LEX_START;
 
     bool loadNext = true;
 
     while (loadNext) {
         int character = fgetc(file);
         switch (resultToken.type) {
-            case TOKEN_TYPE.LEX_START:
+            case LEX_START:
                 switch (character) {
                     case '+':
-                        resultToken.type = TOKEN_TYPE.PLUS;
+                        resultToken.type = PLUS;
                         break;
                     case '-':
-                        resultToken.type = TOKEN_TYPE.MINUS;
+                        resultToken.type = MINUS;
                         break;
                     case '*':
-                        resultToken.type = TOKEN_TYPE.MUL;
+                        resultToken.type = MUL;
                         break;
                     case '/':
-                        resultToken.type = TOKEN_TYPE.DIV;
+                        resultToken.type = DIV;
                         break;
                     case '%':
-                        resultToken.type = TOKEN_TYPE.MODULO;
+                        resultToken.type = MODULO;
                         break;
                     case '=':
-                        resultToken.type = TOKEN_TYPE.ASSIGN;
+                        resultToken.type = ASSIGN;
                         break;
                     case '!':
-                        resultToken.type = TOKEN_TYPE.NOT;
+                        resultToken.type = NOT;
                         break;
                     case '$':
-                        resultToken.type = TOKEN_TYPE.IDENT_START;
+                        resultToken.type = IDENT_START;
                         break;
                     case '<':
-                        resultToken.type = TOKEN_TYPE.LESS_THAN;
+                        resultToken.type = LESS_THAN;
                         break;
                     case '>':
-                        resultToken.type = TOKEN_TYPE.MORE_THAN;
+                        resultToken.type = MORE_THAN;
                         break;
                     case '?':
-                        resultToken.type = TOKEN_TYPE.QUESTION;
+                        resultToken.type = QUESTION;
+                        break;
+                    case EOF:
+                        resultToken.type = ENDOF;
+                        loadNext = false;
+                        break;
+                    case '\n':
+                        resultToken.type = NEWLINE;
+                        loadNext = false;
                         break;
                     default:
                         if (isalpha(character)) {
-                            //can be aKEYWORD
-                            resultToken.type = TOKEN_TYPE.WORD_START;
+                            //can be a KEYWORD
+                            resultToken.type = WORD_START;
                             resultToken.data = stringInit(character);
                         } else if (isdigit(character)) {
-                            resultToken.type = TOKEN_TYPE.INT;
+                            resultToken.type = INT;
                             resultToken.data = stringInit(character);
                         } else {
-                            resultToken.type = TOKEN_TYPE.ERROR;
+                            resultToken.type = ERROR;
                             loadNext = false;
                         }
                         break;
                 }
                 break;
-            case TOKEN_TYPE.PLUS:
+            case PLUS:
                 switch (character) {
                     case '+':
-                        resultToken.type = TOKEN_TYPE.INC;
+                        resultToken.type = INC;
                         loadNext = false;
                         break;
                     case '=':
-                        resultToken.type = TOKEN_TYPE.ASSIGN_PLUS;
+                        resultToken.type = ASSIGN_PLUS;
                         loadNext = false;
                         break;
                     default:
@@ -87,34 +95,23 @@ SToken getToken() {
                         break;
                 }
                 break;
-            case TOKEN_TYPE.MINUS:
+            case MINUS:
                 switch (character) {
                     case '-':
-                        resultToken.type = TOKEN_TYPE.DEC;
+                        resultToken.type = DEC;
                         loadNext = false;
                         break;
                     case '=':
-                        resultToken.type = TOKEN_TYPE.ASSIGN_MINUS;
+                        resultToken.type = ASSIGN_MINUS;
                         loadNext = false;
                     default:
                         loadNext = false;
                 }
                 break;
-            case TOKEN_TYPE.MUL:
+            case MUL:
                 switch (character) {
                     case '=':
-                        resultToken.type = TOKEN_TYPE.ASSIGN_MUL;
-                        loadNext = false;
-                        break;
-                    default:
-                        loadNext = false;
-                        break;
-                }
-                break;
-            case TOKEN_TYPE.DIV:
-                switch (character) {
-                    case '=':
-                        resultToken.type = TOKEN_TYPE.ASSIGN_DIV;
+                        resultToken.type = ASSIGN_MUL;
                         loadNext = false;
                         break;
                     default:
@@ -122,10 +119,10 @@ SToken getToken() {
                         break;
                 }
                 break;
-            case TOKEN_TYPE.NOT:
+            case DIV:
                 switch (character) {
                     case '=':
-                        resultToken.type = TOKEN_TYPE.NOT_EQUAL;
+                        resultToken.type = ASSIGN_DIV;
                         loadNext = false;
                         break;
                     default:
@@ -133,23 +130,34 @@ SToken getToken() {
                         break;
                 }
                 break;
-            case TOKEN_TYPE.LESS_THAN:
+            case NOT:
                 switch (character) {
                     case '=':
-                        resultToken.type = TOKEN_TYPE.LESS_E_THAN;
+                        resultToken.type = NOT_EQUAL;
+                        loadNext = false;
+                        break;
+                    default:
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case LESS_THAN:
+                switch (character) {
+                    case '=':
+                        resultToken.type = LESS_E_THAN;
                         loadNext = false;
                         break;
                     case '?':
-                        resultToken.type = TOKEN_TYPE.PHP_START;
+                        resultToken.type = PHP_START;
                     default:
                         loadNext = false;
                         break;
                 }
                 break;
-            case TOKEN_TYPE.MORE_THAN:
+            case MORE_THAN:
                 switch (character) {
                     case '=':
-                        resultToken.type = TOKEN_TYPE.MORE_E_THAN;
+                        resultToken.type = MORE_E_THAN;
                         loadNext = false;
                         break;
                     default:
@@ -157,23 +165,23 @@ SToken getToken() {
                         break;
                 }
                 break;
-            case TOKEN_TYPE.IDENT_START:
+            case IDENT_START:
                 if (isalpha(character) || character == '_') {
-                    resultToken.type = TOKEN_TYPE.IDENT;
+                    resultToken.type = IDENT;
                     resultToken.data = stringAddChar(resultToken.data, character);
                 } else {
-                    resultToken.type = TOKEN_TYPE.ERROR;
+                    resultToken.type = ERROR;
                     loadNext = false;
                 }
                 break;
-            case TOKEN_TYPE.IDENT:
+            case IDENT:
                 if (isalnum(character) || character == '_') {
                     resultToken.data = stringAddChar(resultToken.data, character);
                 } else {
                     loadNext = false;
                 }
                 break;
-            case TOKEN_TYPE.WORD_START:
+            case WORD_START:
                 if (isalpha(character)) {
                     resultToken.data = stringAddChar(resultToken.data, character);
                 } else if (character == '\0') {
@@ -182,34 +190,45 @@ SToken getToken() {
                     loadNext = false;
                 }
                 break;
-            case TOKEN_TYPE.INT:
+            case INT:
                 if (isdigit(character)) {
                     resultToken.data = stringAddChar(resultToken.data, character);
                 } else if (character == '.') {
-                    resultToken.type = TOKEN_TYPE.DOUBLE;
+                    resultToken.type = DOUBLE;
                     resultToken.data = stringAddChar(resultToken.data, character);
                 } else {
                     loadNext = false;
                 }
                 break;
-            case TOKEN_TYPE.DOUBLE:
+            case DOUBLE:
                 if (isdigit(character)) {
                     resultToken.data = stringAddChar(resultToken.data, character);
                 } else {
                     loadNext = false;
                 }
                 break;
-            case TOKEN_TYPE.QUESTION:
+            case QUESTION:
                 switch (character) {
                     case '>':
-                        resultToken.type = TOKEN_TYPE.PHP_END;
+                        resultToken.type = PHP_END;
                         loadNext = false;
                         break;
                     default:
-                        resultToken.type = TOKEN_TYPE.ERROR;
+                        resultToken.type = ERROR;
                         loadNext = false;
                 }
                 break;
+        }
+        
+        resultToken.row = _row;
+        resultToken.column = _column;
+        
+        //lets update global vars and tokens data
+        if(resultToken.type == NEWLINE){
+            _row++;
+            _column = 0;
+        } else {
+            _column++;
         }
     }
 
@@ -221,8 +240,8 @@ bool initScanner(const char* filename) {
     if (file == NULL) {
         return false;
     }
-    row = 0;
-    column = 0;
+    _row = 0;
+    _column = 0;
     return true;
 }
 
