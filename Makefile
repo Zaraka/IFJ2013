@@ -16,8 +16,8 @@ ial.o:
 	$(CC) $(CFLAGS) -c ial.c
 error_codes.o:
 	$(CC) $(CFLAGS) -c error_codes.c
-string.o:
-	$(CC) $(CFLAGS) -c string.c
+sstring.o:
+	$(CC) $(CFLAGS) -c sstring.c
 term.o:
 	$(CC) $(CFLAGS) -c term.c
 clean:
