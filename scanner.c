@@ -13,7 +13,7 @@ int row, column;
 SToken getToken() {
     SToken resultToken;
     resultToken.column = 0;
-    resultToken.row = 0;
+    resultToken.row = 0; 
     resultToken.data = NULL;
     resultToken.type = TOKEN_TYPE.LEX_START;
 
