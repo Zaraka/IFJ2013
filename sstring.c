@@ -5,6 +5,7 @@
 #define TILDE 126
 #define ALLOCATED 10
 
+
 int sstrlen(char* character) {
     int i = 0;
     while ((character[i] >= SPACE)&&(character[i] <= TILDE)) {
@@ -20,11 +21,10 @@ int stringStrlen(SString string){
 SString stringInit(char* str) {
     SString string;
     string.stringSize = sstrlen(str);
-    string.string = (char*) malloc(sizeof (char*)*ALLOCATED * (string.stringSize / ALLOCATED + 1));
+    string.string = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
 
     if (string.string == NULL) {
-        //stringDestroy(string);
-        free(string.string);
+        stringDestroy(&string);
         return string;
     }
     strcpy(string.string, str);
@@ -40,7 +40,7 @@ void stringDestroy(SString *string) {
 int stringAddChar(SString *string, char character) {
     string->stringSize += 1;
     if ((string->stringSize % ALLOCATED) == 0) {
-        string.string = (char*) realloc(string.string, sizeof (char)*(ALLOCATED * (string->stringSize / ALLOCATED + 1)));
+        string->string = (char*) realloc(string->string, sizeof (char)*(ALLOCATED * (string->stringSize / ALLOCATED + 1)));
     }
 
     if (string->string == NULL) {
@@ -58,12 +58,13 @@ int stringRemoveChar(SString *string) {
     return 0;
 }
 
-SString get_string() {
+SString get_string(int *err_code) {
     SString string;
     string.string = (char*) malloc(sizeof (char)*ALLOCATED);
     if (string.string == NULL) {
-        stringDestroy(string);
-        return ERR_INTERNAL;
+        stringDestroy(&string);
+        err_code = ERR_INTERNAL;
+        return string;
     }
     
     int i = 0;
@@ -75,8 +76,8 @@ SString get_string() {
         if ((i % ALLOCATED) == 0) {
             string.string = (char*) realloc(string.string, sizeof (char)*(i + ALLOCATED));
             if (string.string == NULL) {
-                stringDestroy(string);
-                return ERR_INTERNAL;
+                stringDestroy(&string);
+                //return ERR_INTERNAL;
             }
         }
     }

@@ -3,6 +3,7 @@
 #define	SCANNER_H
 
 #include "sstring.h"
+#include <stdbool.h>
 
 #ifdef	__cplusplus
 extern "C" {
@@ -13,90 +14,90 @@ extern "C" {
      */
     typedef enum TOKEN_TYPE {
         LEX_START = 0,
-        WORD_START,
+        LEX_WORD_START,
         /**
          * Keyword
          * if, switch, for, while
          */
-        KEYWORD,
+        LEX_KEYWORD,
         /**
          * data type Integer
          * <blockquote>
          * $foo = <b>10</b>;
          * </blockquote>
          */
-        INT,
+        LEX_INT,
         /**
          * data type Double
          * <blockquote>
          * $foo = <b>2.5</b>;
          * </blockquote>
          */
-        DOUBLE,
+        LEX_DOUBLE,
         /**
          * data type String
          * <blockquote>
          * $foo = <b>"hello"</b>;
          * </blockquote>
          */
-        STRING,
+        LEX_STRING,
         /**
          * intermediate state of identifier
          */
-        IDENT_START,
+        LEX_IDENT_START,
         /**
          * Identifier
          * <blockquote>
          * <b>$foo</b> = "hello world";
          * </blockquote>
          */
-        IDENT,
+        LEX_IDENT,
         /**
          * End of file
          */
-        ENDOF,
+        LEX_ENDOF,
         /**
          * ; Semicolon
          * <blockquote>
          * $foo = 10<b>;</b>
          * </blockquote>
          */
-        SEMICOLON,
+        LEX_SEMICOLON,
         /**
          * = Assign operator
          * <blockquote>
          * $foo <b>=</b> 10;
          * </blockquote>
          */
-        ASSIGN,
+        LEX_ASSIGN,
         /**
          * += Assign plus operator
          * <blockquote>
          * $foo <b>+=</b> 10;
          * </blockquote>
          */
-        ASSIGN_PLUS,
+        LEX_ASSIGN_PLUS,
         /**
          * -= Assign minus operator
          * <blockquote>
          * $foo <b>-=</b> 10;
          * </blockquote>
          */
-        ASSIGN_MINUS,
+        LEX_ASSIGN_MINUS,
         /**
          * *= Assign multiply operator
          * <blockquote>
          * $foo <b>*=</b> 10;
          * </blockquote>
          */
-        ASSIGN_MUL,
+        LEX_ASSIGN_MUL,
         /**
          * /= Assign divide operator
          * <blockquote>
          * $foo <b>/=</b> 10;
          * </blockquote>
          */
-        ASSIGN_DIV,
+        LEX_ASSIGN_DIV,
         /**
          * + Plus operator
          * <blockquote>
@@ -105,7 +106,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        PLUS,
+        LEX_PLUS,
         /**
          * - Minus operator
          * <blockquote>
@@ -114,7 +115,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        MINUS,
+        LEX_MINUS,
         /**
          * * Multiplication operator
          * <blockquote>
@@ -123,7 +124,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        MUL,
+        LEX_MUL,
         /**
          * / Divide operator
          * <blockquote>
@@ -132,7 +133,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        DIV,
+        LEX_DIV,
         /**
          * % Modulo operator
          * <blockquote>
@@ -141,7 +142,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        MODULO,
+        LEX_MODULO,
         /**
          * , Comma operator
          * <b>ONLY IN EXPRESSIONS</b>
@@ -152,7 +153,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        COMMA,
+        LEX_COMMA,
         /**
          * == Equals expression
          * <blockquote>
@@ -162,13 +163,13 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        EQUAL,
+        LEX_EQUAL,
         /**
          * ! not operator
          * @parser
          * <b>TRUE</b>
          */
-        NOT,
+        LEX_NOT,
         /**
          * != Not equals expression
          * <blockquote>
@@ -178,7 +179,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        NOT_EQUAL,
+        LEX_NOT_EQUAL,
         /**
          * less than expression
          * <blockquote>
@@ -188,7 +189,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        LESS_THAN,
+        LEX_LESS_THAN,
         /**
          * more than expression
          * <blockquote>
@@ -198,7 +199,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        MORE_THAN,
+        LEX_MORE_THAN,
         /**
          * less equals than expression
          * <blockquote>
@@ -208,7 +209,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        LESS_E_THAN,
+        LEX_LESS_E_THAN,
         /**
          * more equals than expression
          * <blockquote>
@@ -218,7 +219,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        MORE_E_THAN,
+        LEX_MORE_E_THAN,
         /**
          * ++ Increment operator
          * <blockquote>
@@ -228,7 +229,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        INC,
+        LEX_INC,
         /**
          * -- Decrement operator
          * <blockquote>
@@ -238,86 +239,85 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        DEC,
+        LEX_DEC,
         /**
          * ( rounded left bracket
          * @parser
          * <b>TRUE</b>
          */
-        BRACKET_R_L,
+        LEX_BRACKET_R_L,
         /**
          * ) rounded right bracket
          * @parser
          * <b>TRUE</b>
          */
-        BRACKET_R_R,
+        LEX_BRACKET_R_R,
         /**
          * [ squared left bracket
          * @parser
          * <b>TRUE</b>
          */
-        BRACKET_S_L,
+        LEX_BRACKET_S_L,
         /**
          * ] squared right bracket
          * @parser
          * <b>TRUE</b>
          */
-        BRACKET_S_R,
+        LEX_BRACKET_S_R,
         /**
          * { complex left bracket
          * @parser
          * <b>TRUE</b>
          */
-        BRACKET_C_L,
+        LEX_BRACKET_C_L,
         /**
          * } complex right bracket
          * @parser
          * <b>TRUE</b>
          */
-        BRACKET_C_R,
+        LEX_BRACKET_C_R,
         /**
          * @parser
          * <b>FALSE</b>
          */
-        QUESTION,
+        LEX_QUESTION,
         /**
          * @parser
          * <b>FALSE</b>
          */
-        PHP_START1,
-        PHP_START2,
-        PHP_START3,
-        PHP_START4,
+        LEX_PHP_START1,
+        LEX_PHP_START2,
+        LEX_PHP_START3,
         /**
          * <?php php start
          * @parser
          * <b>TRUE</b>
          */
         
-        PHP_START,
+        LEX_PHP_START,
         /**
          * ?> php end
          * @parser
          * <b>TRUE</b>
          */
-        PHP_END,
+        LEX_PHP_END,
         /**
          * Token doesn't make sense
          * @parser
          * <b>TRUE</b>
          */
-        ERROR,
+        LEX_ERROR,
         /**
          * Internal error (e.g. malloc)
          * @parser
          * <b>TRUE</b>
          */
-        ERROR_INTER,
+        LEX_ERROR_INTER,
         /**
          * @parser
          * <b>FALSE</b>
          */
-        NEWLINE,
+        LEX_NEWLINE,
         /**
          * @parser
          * <b>FALSE</b>
@@ -349,6 +349,8 @@ extern "C" {
      * will destroy scanner and clean up 
      */
     void destroyScanner();
+    
+    char* getTokenType(int type);
 
 
 #ifdef	__cplusplus

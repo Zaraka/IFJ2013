@@ -5,226 +5,292 @@
 
 #include "scanner.h"
 #include "sstring.h"
+#include "error_codes.h"
 
 
-FILE *file;
+FILE *_file;
 int _row, _column;
 
 SToken getToken() {
     SToken resultToken;
     resultToken.column = 0;
-    resultToken.row = 0; 
+    resultToken.row = 0;
     //resultToken.data = NULL;
     resultToken.type = LEX_START;
 
     bool loadNext = true;
 
     while (loadNext) {
-        int character = fgetc(file);
+        char character = fgetc(_file);
+        //printf("\nscanning %c\n", character);
+        //getchar();
         switch (resultToken.type) {
             case LEX_START:
                 switch (character) {
                     case '+':
-                        resultToken.type = PLUS;
+                        resultToken.type = LEX_PLUS;
                         break;
                     case '-':
-                        resultToken.type = MINUS;
+                        resultToken.type = LEX_MINUS;
                         break;
                     case '*':
-                        resultToken.type = MUL;
+                        resultToken.type = LEX_MUL;
                         break;
                     case '/':
-                        resultToken.type = DIV;
+                        resultToken.type = LEX_DIV;
                         break;
                     case '%':
-                        resultToken.type = MODULO;
+                        resultToken.type = LEX_MODULO;
                         break;
                     case '=':
-                        resultToken.type = ASSIGN;
+                        resultToken.type = LEX_ASSIGN;
                         break;
                     case '!':
-                        resultToken.type = NOT;
+                        resultToken.type = LEX_NOT;
                         break;
                     case '$':
-                        resultToken.type = IDENT_START;
+                        resultToken.type = LEX_IDENT_START;
                         break;
                     case '<':
-                        resultToken.type = LESS_THAN;
+                        resultToken.type = LEX_LESS_THAN;
                         break;
                     case '>':
-                        resultToken.type = MORE_THAN;
+                        resultToken.type = LEX_MORE_THAN;
                         break;
                     case '?':
-                        resultToken.type = QUESTION;
+                        resultToken.type = LEX_QUESTION;
                         break;
                     case EOF:
-                        resultToken.type = ENDOF;
+                        resultToken.type = LEX_ENDOF;
                         loadNext = false;
                         break;
-                    case '\n':
-                        resultToken.type = NEWLINE;
+                    case ';':
+                        resultToken.type = LEX_SEMICOLON;
                         loadNext = false;
                         break;
                     default:
                         if (isalpha(character)) {
                             //can be a KEYWORD
-                            resultToken.type = WORD_START;
-                            resultToken.data = stringInit(character);
+                            resultToken.type = LEX_WORD_START;
+                            resultToken.data = stringInit(&character);
                         } else if (isdigit(character)) {
-                            resultToken.type = INT;
-                            resultToken.data = stringInit(character);
+                            resultToken.type = LEX_INT;
+                            resultToken.data = stringInit(&character);
+                        } else if (isspace(character)){
+                            
                         } else {
-                            resultToken.type = ERROR;
+                            resultToken.type = LEX_ERROR;
                             loadNext = false;
                         }
                         break;
                 }
                 break;
-            case PLUS:
+            case LEX_ASSIGN:
+                switch(character) {
+                    case '=':
+                        resultToken.type = LEX_EQUAL;
+                        loadNext = false;
+                    default:
+                        ungetc(character, _file);
+                        loadNext = false;
+                }
+                break;
+            case LEX_PLUS:
                 switch (character) {
                     case '+':
-                        resultToken.type = INC;
+                        resultToken.type = LEX_INC;
                         loadNext = false;
                         break;
                     case '=':
-                        resultToken.type = ASSIGN_PLUS;
+                        resultToken.type = LEX_ASSIGN_PLUS;
                         loadNext = false;
                         break;
                     default:
+                        ungetc(character, _file);
                         loadNext = false;
                         break;
                 }
                 break;
-            case MINUS:
+            case LEX_MINUS:
                 switch (character) {
                     case '-':
-                        resultToken.type = DEC;
+                        resultToken.type = LEX_DEC;
                         loadNext = false;
                         break;
                     case '=':
-                        resultToken.type = ASSIGN_MINUS;
+                        resultToken.type = LEX_ASSIGN_MINUS;
                         loadNext = false;
                     default:
+                        ungetc(character, _file);
                         loadNext = false;
                 }
                 break;
-            case MUL:
+            case LEX_MUL:
                 switch (character) {
                     case '=':
-                        resultToken.type = ASSIGN_MUL;
+                        resultToken.type = LEX_ASSIGN_MUL;
                         loadNext = false;
                         break;
                     default:
-                        loadNext = false;
-                        break;
-                }
-                break;
-            case DIV:
-                switch (character) {
-                    case '=':
-                        resultToken.type = ASSIGN_DIV;
-                        loadNext = false;
-                        break;
-                    default:
+                        ungetc(character, _file);
                         loadNext = false;
                         break;
                 }
                 break;
-            case NOT:
+            case LEX_DIV:
                 switch (character) {
                     case '=':
-                        resultToken.type = NOT_EQUAL;
+                        resultToken.type = LEX_ASSIGN_DIV;
                         loadNext = false;
                         break;
                     default:
+                        ungetc(character, _file);
                         loadNext = false;
                         break;
                 }
                 break;
-            case LESS_THAN:
+            case LEX_NOT:
                 switch (character) {
                     case '=':
-                        resultToken.type = LESS_E_THAN;
+                        resultToken.type = LEX_NOT_EQUAL;
+                        loadNext = false;
+                        break;
+                    default:
+                        ungetc(character, _file);
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case LEX_LESS_THAN:
+                switch (character) {
+                    case '=':
+                        resultToken.type = LEX_LESS_E_THAN;
                         loadNext = false;
                         break;
                     case '?':
-                        resultToken.type = PHP_START;
+                        resultToken.type = LEX_PHP_START1;
+                        break;
                     default:
+                        ungetc(character, _file);
                         loadNext = false;
                         break;
                 }
                 break;
-            case MORE_THAN:
+            case LEX_PHP_START1:
+                switch (character) {
+                    case 'p':
+                        resultToken.type = LEX_PHP_START2;
+                        break;
+                    default:
+                        resultToken.type = LEX_ERROR;
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case LEX_PHP_START2:
+                switch (character) {
+                    case 'h':
+                        resultToken.type = LEX_PHP_START3;
+                        break;
+                    default:
+                        resultToken.type = LEX_ERROR;
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case LEX_PHP_START3:
+                switch (character) {
+                    case 'p':
+                        resultToken.type = LEX_PHP_START;
+                        loadNext = false;
+                        break;
+                    default:
+                        resultToken.type = LEX_ERROR;
+                        loadNext = false;
+                        break;
+                }
+                break;
+            case LEX_MORE_THAN:
                 switch (character) {
                     case '=':
-                        resultToken.type = MORE_E_THAN;
+                        resultToken.type = LEX_MORE_E_THAN;
                         loadNext = false;
                         break;
                     default:
+                        ungetc(character, _file);
                         loadNext = false;
                         break;
                 }
                 break;
-            case IDENT_START:
+            case LEX_IDENT_START:
                 if (isalpha(character) || character == '_') {
-                    resultToken.type = IDENT;
-                    resultToken.data = stringAddChar(resultToken.data, character);
+                    resultToken.type = LEX_IDENT;
+                    resultToken.data = stringInit(&character);
                 } else {
-                    resultToken.type = ERROR;
+                    resultToken.type = LEX_ERROR;
                     loadNext = false;
                 }
                 break;
-            case IDENT:
+            case LEX_IDENT:
                 if (isalnum(character) || character == '_') {
-                    resultToken.data = stringAddChar(resultToken.data, character);
+                    stringAddChar(&resultToken.data, character);
                 } else {
+                    ungetc(character, _file);
                     loadNext = false;
                 }
                 break;
-            case WORD_START:
+            case LEX_WORD_START:
                 if (isalpha(character)) {
-                    resultToken.data = stringAddChar(resultToken.data, character);
+                    stringAddChar(&resultToken.data, character);
                 } else if (character == '\0') {
                     //check if it is a keyword
                 } else {
                     loadNext = false;
                 }
                 break;
-            case INT:
+            case LEX_INT:
                 if (isdigit(character)) {
-                    resultToken.data = stringAddChar(resultToken.data, character);
+                    stringAddChar(&resultToken.data, character);
                 } else if (character == '.') {
-                    resultToken.type = DOUBLE;
-                    resultToken.data = stringAddChar(resultToken.data, character);
+                    resultToken.type = LEX_DOUBLE;
+                    stringAddChar(&resultToken.data, character);
                 } else {
+                    if(ungetc(character, _file) == EOF){
+                        fprintf(stderr, "error putting back character");
+                    }
                     loadNext = false;
                 }
                 break;
-            case DOUBLE:
+            case LEX_DOUBLE:
                 if (isdigit(character)) {
-                    resultToken.data = stringAddChar(resultToken.data, character);
+                    stringAddChar(&resultToken.data, character);
                 } else {
+                    ungetc(character, _file);
                     loadNext = false;
                 }
                 break;
-            case QUESTION:
+            case LEX_QUESTION:
                 switch (character) {
                     case '>':
-                        resultToken.type = PHP_END;
+                        resultToken.type = LEX_PHP_END;
                         loadNext = false;
                         break;
                     default:
-                        resultToken.type = ERROR;
+                        resultToken.type = LEX_ERROR;
+                        ungetc(character, _file);
                         loadNext = false;
                 }
                 break;
+            default:
+                resultToken.type = LEX_ERROR;
+                loadNext = false;
         }
-        
+
         resultToken.row = _row;
         resultToken.column = _column;
-        
+
         //lets update global vars and tokens data
-        if(resultToken.type == NEWLINE){
+        if (resultToken.type == LEX_NEWLINE) {
             _row++;
             _column = 0;
         } else {
@@ -236,8 +302,8 @@ SToken getToken() {
 }
 
 bool initScanner(const char* filename) {
-    file = fopen(filename, "r");
-    if (file == NULL) {
+    _file = fopen(filename, "r");
+    if (_file == NULL) {
         return false;
     }
     _row = 0;
@@ -246,5 +312,148 @@ bool initScanner(const char* filename) {
 }
 
 void destroyScanner() {
-    fclose(file);
+    fclose(_file);
+}
+
+char* getTokenType(int type) {
+    switch (type) {
+        case LEX_ASSIGN:
+            return "=";
+            break;
+        case LEX_ASSIGN_DIV:
+            return "/=";
+            break;
+        case LEX_ASSIGN_MINUS:
+            return ":=";
+            break;
+        case LEX_ASSIGN_MUL:
+            return "*=";
+            break;
+        case LEX_ASSIGN_PLUS:
+            return "+=";
+            break;
+        case LEX_BRACKET_C_L:
+            return "{";
+            break;
+        case LEX_BRACKET_C_R:
+            return "}";
+            break;
+        case LEX_BRACKET_R_L:
+            return "(";
+            break;
+        case LEX_BRACKET_R_R:
+            return ")";
+            break;
+        case LEX_BRACKET_S_L:
+            return "[";
+            break;
+        case LEX_BRACKET_S_R:
+            return "]";
+            break;
+        case LEX_COMMA:
+            return ",";
+            break;
+        case LEX_DEC:
+            return "--";
+            break;
+        case LEX_DIV:
+            return "/";
+            break;
+        case LEX_DOUBLE:
+            return "double";
+            break;
+        case LEX_END:
+            return "end";
+            break;
+        case LEX_ENDOF:
+            return "EOF";
+            break;
+        case LEX_ERROR:
+            return "ERROR";
+            break;
+        case LEX_ERROR_INTER:
+            return "ERROR INTER";
+            break;
+        case LEX_IDENT:
+            return "identifier";
+            break;
+        case LEX_IDENT_START:
+            return "identifier start";
+            break;
+        case LEX_INC:
+            return "++";
+            break;
+        case LEX_KEYWORD:
+            return "keyword";
+            break;
+        case LEX_LESS_E_THAN:
+            return "<=";
+            break;
+        case LEX_LESS_THAN:
+            return "<";
+            break;
+        case LEX_MINUS:
+            return "-";
+            break;
+        case LEX_MODULO:
+            return "%";
+            break;
+        case LEX_MORE_E_THAN:
+            return ">=";
+            break;
+        case LEX_MORE_THAN:
+            return ">";
+            break;
+        case LEX_MUL:
+            return "*";
+            break;
+        case LEX_NEWLINE:
+            return "newline";
+            break;
+        case LEX_NOT:
+            return "!";
+            break;
+        case LEX_NOT_EQUAL:
+            return "!=";
+            break;
+        case LEX_PHP_END:
+            return "?>";
+            break;
+        case LEX_PHP_START:
+            return "<?php";
+            break;
+        case LEX_PHP_START1:
+            return "<?";
+            break;
+        case LEX_PHP_START2:
+            return "<?p";
+            break;
+        case LEX_PHP_START3:
+            return "<?ph";
+            break;
+        case LEX_PLUS:
+            return "+";
+            break;
+        case LEX_QUESTION:
+            return "?";
+            break;
+        case LEX_SEMICOLON:
+            return ";";
+            break;
+        case LEX_START:
+            return "START";
+            break;
+        case LEX_STRING:
+            return "string";
+            break;
+        case LEX_WORD_START:
+            return "word start";
+            break;
+        case LEX_INT:
+            return "integer";
+            break;
+        default:
+            return "not recognized";
+            break;
+    }
 }
