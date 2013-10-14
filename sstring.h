@@ -1,4 +1,5 @@
-
+#include <stdio.h>
+#include <stdarg.h>
 
 #ifndef SSTRING_H
 #define	SSTRING_H
@@ -12,20 +13,25 @@ extern "C" {
         int stringSize;
     } SString;
 
-    //Put all string functions here!
-
+    SString stringInit(char ch);
+    void stringDestroy(SString string);
+    
+    SString stringAddChar(SString string, char ch);
+    SString stringRemoveChar(SString string);
     
     SString get_string();
     
-    void put_string(...);
+    int put_string(SString string, ...);
     
-    int strlen(SString string);
+    int strlen(char* ch);
     
     SString get_substring(SString string, int start, int stop);
     
     int find_string(SString source, SString look);
     
     SString sort_string(SString string);
+    
+    
 
 #ifdef	__cplusplus
 }
