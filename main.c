@@ -1,7 +1,5 @@
-#include <stdio.h>
-#include <stdlib.h>
-
 #include "controller.h" 
+#include "scanner.h"
 
 void writeUsage(){
     
@@ -19,7 +17,7 @@ int main(int argc, char** argv) {
     }
     
     //call controller to do all magic
-    int result = coffee(argv[1]);
-    
+    int result = coffee(argv[1]);    
     return (result);
+    
 }
