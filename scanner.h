@@ -14,7 +14,12 @@ extern "C" {
      */
     typedef enum TOKEN_TYPE {
         LEX_START = 0,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
         LEX_WORD_START,
+        LEX_WORD,
         /**
          * Keyword
          * if, switch, for, while
@@ -40,9 +45,10 @@ extern "C" {
          * $foo = <b>"hello"</b>;
          * </blockquote>
          */
+        LEX_STRING_START,
         LEX_STRING,
         /**
-         * intermediate state of identifier
+         * 
          */
         LEX_IDENT_START,
         /**
@@ -293,7 +299,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        
+
         LEX_PHP_START,
         /**
          * ?> php end
@@ -340,8 +346,11 @@ extern "C" {
     SToken getToken();
 
     /**
+     * /**
      * will open file and setup data stream 
-     * @return 
+     * 
+     * @param filename to open
+     * @return true if success in opening file
      */
     bool initScanner(const char* filename);
 
@@ -349,7 +358,12 @@ extern "C" {
      * will destroy scanner and clean up 
      */
     void destroyScanner();
-    
+
+    /**
+     * will return a string representation of tokenType
+     * @param type to recognize
+     * @return string representation
+     */
     char* getTokenType(int type);
 
 

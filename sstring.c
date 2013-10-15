@@ -28,6 +28,12 @@ SString stringInit(char* str) {
         return string;
     }
     strcpy(string.string, str);
+    if(string.string[string.stringSize] != '\0'){
+#ifdef WHINY_STRING
+        fprintf(stderr, "Warning. string does not have end! corrected.\n");
+#endif
+        string.string[string.stringSize] = '\0';
+    }
     return string;
 
 }
@@ -63,7 +69,7 @@ SString get_string(int *err_code) {
     string.string = (char*) malloc(sizeof (char)*ALLOCATED);
     if (string.string == NULL) {
         stringDestroy(&string);
-        err_code = ERR_INTERNAL;
+        *err_code = ERR_INTERNAL;
         return string;
     }
     

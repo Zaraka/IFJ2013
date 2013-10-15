@@ -11,19 +11,27 @@
 FILE *_file;
 int _row, _column;
 
+#define KEYWORDS_NUM 6
+const char *KEYWORDS[KEYWORDS_NUM] = {
+    "for", "if", "else", "while", "function", "do"
+};
+
 SToken getToken() {
     SToken resultToken;
     resultToken.column = 0;
     resultToken.row = 0;
-    //resultToken.data = NULL;
     resultToken.type = LEX_START;
 
     bool loadNext = true;
 
     while (loadNext) {
-        char character = fgetc(_file);
-        //printf("\nscanning %c\n", character);
-        //getchar();
+        int character = fgetc(_file);
+        char ch_character = (char) character;
+        bool newline = false;
+#ifdef SCANNER_STEP
+        printf("\nscanning %c\n", character);
+        getchar();
+#endif        
         switch (resultToken.type) {
             case LEX_START:
                 switch (character) {
@@ -68,16 +76,47 @@ SToken getToken() {
                         resultToken.type = LEX_SEMICOLON;
                         loadNext = false;
                         break;
+                    case '(':
+                        resultToken.type = LEX_BRACKET_R_L;
+                        loadNext = false;
+                        break;
+                    case ')':
+                        resultToken.type = LEX_BRACKET_R_R;
+                        loadNext = false;
+                        break;
+                    case '{':
+                        resultToken.type = LEX_BRACKET_C_L;
+                        loadNext = false;
+                        break;
+                    case '}':
+                        resultToken.type = LEX_BRACKET_C_R;
+                        loadNext = false;
+                        break;
+                    case '[':
+                        resultToken.type = LEX_BRACKET_S_L;
+                        loadNext = false;
+                        break;
+                    case ']':
+                        resultToken.type = LEX_BRACKET_S_R;
+                        loadNext = false;
+                        break;
+                    case '"':
+                        resultToken.type = LEX_STRING_START;
+                        char ch = '\0';
+                        resultToken.data = stringInit(&ch);
+                        break;
                     default:
                         if (isalpha(character)) {
                             //can be a KEYWORD
                             resultToken.type = LEX_WORD_START;
-                            resultToken.data = stringInit(&character);
+                            resultToken.data = stringInit(&ch_character);
                         } else if (isdigit(character)) {
                             resultToken.type = LEX_INT;
-                            resultToken.data = stringInit(&character);
-                        } else if (isspace(character)){
-                            
+                            resultToken.data = stringInit(&ch_character);
+                        } else if (isspace(character)) {
+                            if(character == '\n'){
+                                newline = true;
+                            }
                         } else {
                             resultToken.type = LEX_ERROR;
                             loadNext = false;
@@ -85,8 +124,16 @@ SToken getToken() {
                         break;
                 }
                 break;
+            case LEX_STRING_START:
+                if(character != '"'){
+                    stringAddChar(&resultToken.data, ch_character);
+                } else if(character == '"'){
+                    resultToken.type = LEX_STRING;
+                    loadNext = false;
+                }
+                break;
             case LEX_ASSIGN:
-                switch(character) {
+                switch (character) {
                     case '=':
                         resultToken.type = LEX_EQUAL;
                         loadNext = false;
@@ -225,7 +272,7 @@ SToken getToken() {
             case LEX_IDENT_START:
                 if (isalpha(character) || character == '_') {
                     resultToken.type = LEX_IDENT;
-                    resultToken.data = stringInit(&character);
+                    resultToken.data = stringInit(&ch_character);
                 } else {
                     resultToken.type = LEX_ERROR;
                     loadNext = false;
@@ -233,37 +280,44 @@ SToken getToken() {
                 break;
             case LEX_IDENT:
                 if (isalnum(character) || character == '_') {
-                    stringAddChar(&resultToken.data, character);
+                    stringAddChar(&resultToken.data, ch_character);
                 } else {
                     ungetc(character, _file);
                     loadNext = false;
                 }
                 break;
             case LEX_WORD_START:
-                if (isalpha(character)) {
-                    stringAddChar(&resultToken.data, character);
-                } else if (character == '\0') {
-                    //check if it is a keyword
+                if (isalpha(character) || character == '_') {
+                    stringAddChar(&resultToken.data, ch_character);
                 } else {
+                    //check for keywords
+                    for (int i = 0; i < KEYWORDS_NUM; i++) {
+                        if (strcmp(KEYWORDS[i], resultToken.data.string) == 0) {
+                            resultToken.type = LEX_KEYWORD;
+                        }
+                    }
+
+                    if (resultToken.type == LEX_WORD_START) {
+                        resultToken.type = LEX_WORD;
+                    }
+                    ungetc(character, _file);
                     loadNext = false;
                 }
                 break;
             case LEX_INT:
                 if (isdigit(character)) {
-                    stringAddChar(&resultToken.data, character);
+                    stringAddChar(&resultToken.data, ch_character);
                 } else if (character == '.') {
                     resultToken.type = LEX_DOUBLE;
-                    stringAddChar(&resultToken.data, character);
+                    stringAddChar(&resultToken.data, ch_character);
                 } else {
-                    if(ungetc(character, _file) == EOF){
-                        fprintf(stderr, "error putting back character");
-                    }
+                    ungetc(character, _file);
                     loadNext = false;
                 }
                 break;
             case LEX_DOUBLE:
                 if (isdigit(character)) {
-                    stringAddChar(&resultToken.data, character);
+                    stringAddChar(&resultToken.data, ch_character);
                 } else {
                     ungetc(character, _file);
                     loadNext = false;
@@ -288,9 +342,9 @@ SToken getToken() {
 
         resultToken.row = _row;
         resultToken.column = _column;
-
+        
         //lets update global vars and tokens data
-        if (resultToken.type == LEX_NEWLINE) {
+        if (newline) {
             _row++;
             _column = 0;
         } else {
@@ -447,13 +501,16 @@ char* getTokenType(int type) {
             return "string";
             break;
         case LEX_WORD_START:
-            return "word start";
+            return "word start(error)";
+            break;
+        case LEX_WORD:
+            return "word";
             break;
         case LEX_INT:
             return "integer";
             break;
         default:
-            return "not recognized";
+            return "not recognized(error)";
             break;
     }
 }

@@ -6,7 +6,10 @@ BIN=ifj
 
 all: main.o controller.o parser.o sstring.o scanner.o ial.o
 	$(CC) $(CFLAGS) main.o controller.o parser.o ial.o sstring.o scanner.o -o $(BIN)
-	$(clean)
+	
+test_scan: test_scanner.o sstring.o scanner.o
+	$(CC) $(CFLAGS) test_scanner.o sstring.o scanner.o -o $(BIN)
+	
 main.o:
 	$(CC) $(CFLAGS) -c main.c
 controller.o:
@@ -23,5 +26,8 @@ sstring.o:
 	$(CC) $(CFLAGS) -c sstring.c
 #term.o:
 #	$(CC) $(CFLAGS) -c term.c
+test_scanner.o:
+	$(CC) $(CFLAGS) -c test_scanner.c
+
 clean:
 	rm -f *.o $(BIN)
