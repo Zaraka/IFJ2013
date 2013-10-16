@@ -346,7 +346,7 @@ extern "C" {
     SToken getToken();
 
     /**
-     * /**
+     *
      * will open file and setup data stream 
      * 
      * @param filename to open

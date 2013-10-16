@@ -39,8 +39,7 @@ SString stringInit(char* str) {
 }
 
 void stringDestroy(SString *string) {
-    free(string->string);
-    //free(string);  
+    free(string->string);  
 }
 
 int stringAddChar(SString *string, char character) {
@@ -96,6 +95,7 @@ int get_substring(SString string, SString *outString, int start, int stop) {
     if ((start < 0) || (stop < 0) || (start > stop) || (start >= string.stringSize) || (stop > string.stringSize)) {
         return ERR_SEMAN_OTHERS;
     }
+    /*
     SString *substring = (SString*) malloc(sizeof(SString));
     substring->stringSize = stop - start + 1;
     substring->string = (char*) malloc(ALLOCATED * (substring->stringSize / ALLOCATED + 1));
@@ -112,9 +112,23 @@ int get_substring(SString string, SString *outString, int start, int stop) {
 	stringDestroy(outString);
 
     outString = substring;
+    */
     
-    put_string(*substring, NULL);
-
+    //lets store our source!
+    char *store = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
+    strcpy(store, string.string);
+    //now KILL SUBSTRING MUHAHAHAHA!!!
+    free(outString->string);
+    outString->stringSize = stop - start + 1;
+    outString->string = (char*) malloc(ALLOCATED * (outString->stringSize / ALLOCATED + 1));
+    for (int i = 0; i < outString->stringSize; i++) {
+        outString->string[i] = store[start + i];
+    }
+    outString->string[outString->stringSize] = '\0';
+    
+    //fuck of store!
+    free(store);
+    //my work here is done!
     return 0;
 }
 
