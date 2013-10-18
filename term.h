@@ -37,7 +37,10 @@ extern "C" {
         int type;
     } STerm;
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> 237ce3a349ea73b4b0095d2f60c8cf68d30572dc
     
     
     /**
