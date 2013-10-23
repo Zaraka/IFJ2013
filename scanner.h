@@ -2,6 +2,9 @@
 #ifndef SCANNER_H
 #define	SCANNER_H
 
+#include "sstring.h"
+#include <stdbool.h>
+
 #ifdef	__cplusplus
 extern "C" {
 #endif
@@ -9,93 +12,143 @@ extern "C" {
     /**
      * Stores all lexem types
      */
-    enum TOKEN_TYPE {
+    typedef enum TOKEN_TYPE {
+        LEX_START = 0,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        LEX_WORD_START,
+        LEX_WORD,
         /**
          * Keyword
          * if, switch, for, while
          */
-        KEYWORD,
+        LEX_KEYWORD,
         /**
          * data type Integer
          * <blockquote>
          * $foo = <b>10</b>;
          * </blockquote>
          */
-        INT,
+        LEX_INT,
         /**
          * data type Double
          * <blockquote>
          * $foo = <b>2.5</b>;
          * </blockquote>
          */
-        DOUBLE,
+        LEX_DOUBLE,
         /**
          * data type String
          * <blockquote>
          * $foo = <b>"hello"</b>;
          * </blockquote>
          */
-        STRING,
+        LEX_STRING_START,
+        LEX_STRING,
+        /**
+         * 
+         */
+        LEX_IDENT_START,
         /**
          * Identifier
          * <blockquote>
          * <b>$foo</b> = "hello world";
          * </blockquote>
          */
-        IDENT,
+        LEX_IDENT,
         /**
          * End of file
          */
-        EOF,
+        LEX_ENDOF,
         /**
          * ; Semicolon
          * <blockquote>
          * $foo = 10<b>;</b>
          * </blockquote>
          */
-        SEMICOLON,
+        LEX_SEMICOLON,
         /**
          * = Assign operator
          * <blockquote>
          * $foo <b>=</b> 10;
          * </blockquote>
          */
-        ASSIGN,
+        LEX_ASSIGN,
+        /**
+         * += Assign plus operator
+         * <blockquote>
+         * $foo <b>+=</b> 10;
+         * </blockquote>
+         */
+        LEX_ASSIGN_PLUS,
+        /**
+         * -= Assign minus operator
+         * <blockquote>
+         * $foo <b>-=</b> 10;
+         * </blockquote>
+         */
+        LEX_ASSIGN_MINUS,
+        /**
+         * *= Assign multiply operator
+         * <blockquote>
+         * $foo <b>*=</b> 10;
+         * </blockquote>
+         */
+        LEX_ASSIGN_MUL,
+        /**
+         * /= Assign divide operator
+         * <blockquote>
+         * $foo <b>/=</b> 10;
+         * </blockquote>
+         */
+        LEX_ASSIGN_DIV,
         /**
          * + Plus operator
          * <blockquote>
          * $foo = 10 <b>+</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        PLUS,
+        LEX_PLUS,
         /**
          * - Minus operator
          * <blockquote>
          * $foo = 10 <b>+</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        MINUS,
+        LEX_MINUS,
         /**
          * * Multiplication operator
          * <blockquote>
          * $foo = 10 <b>*</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        MUL,
+        LEX_MUL,
         /**
          * / Divide operator
          * <blockquote>
          * $foo = 10 <b>/</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        DIV,
+        LEX_DIV,
         /**
          * % Modulo operator
          * <blockquote>
          * $foo = 10 <b>%</b> $bar;
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        MODULO,
+        LEX_MODULO,
         /**
          * , Comma operator
          * <b>ONLY IN EXPRESSIONS</b>
@@ -103,109 +156,188 @@ extern "C" {
          * for($foo = 0<b>,</b>$bar = 10; $foo < 50; $foo++<b>,</b> $bar++){
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        COMMA,
+        LEX_COMMA,
         /**
          * == Equals expression
          * <blockquote>
          * if($foo <b>==</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        EQUAL,
+        LEX_EQUAL,
         /**
          * ! not operator
+         * @parser
+         * <b>TRUE</b>
          */
-        NOT,
+        LEX_NOT,
         /**
          * != Not equals expression
          * <blockquote>
          * if($foo <b>!=</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        NOT_EQUAL,
+        LEX_NOT_EQUAL,
         /**
          * less than expression
          * <blockquote>
          * if($foo <b><</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        LESS_THAN,
+        LEX_LESS_THAN,
         /**
          * more than expression
          * <blockquote>
          * if($foo <b>></b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        MORE_THAN,
+        LEX_MORE_THAN,
         /**
          * less equals than expression
          * <blockquote>
          * if($foo <b><=</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        LESS_E_THAN,
+        LEX_LESS_E_THAN,
         /**
          * more equals than expression
          * <blockquote>
          * if($foo <b>>=</b> 10)
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        MORE_E_THAN,
+        LEX_MORE_E_THAN,
         /**
          * ++ Increment operator
          * <blockquote>
          * for($foo = 0,$bar = 10; $foo < 50; $foo<b>++</b>, $bar--){
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        INC,
+        LEX_INC,
         /**
          * -- Decrement operator
          * <blockquote>
          * for($foo = 0,$bar = 10; $foo < 50; $foo++, $bar<b>--</b>){
          * ...
          * </blockquote>
+         * @parser
+         * <b>TRUE</b>
          */
-        DEC,
+        LEX_DEC,
         /**
          * ( rounded left bracket
+         * @parser
+         * <b>TRUE</b>
          */
-        BRACKET_R_L,
+        LEX_BRACKET_R_L,
         /**
          * ) rounded right bracket
+         * @parser
+         * <b>TRUE</b>
          */
-        BRACKET_R_R,
+        LEX_BRACKET_R_R,
         /**
          * [ squared left bracket
+         * @parser
+         * <b>TRUE</b>
          */
-        BRACKET_S_L,
+        LEX_BRACKET_S_L,
         /**
          * ] squared right bracket
+         * @parser
+         * <b>TRUE</b>
          */
-        BRACKET_S_R,
+        LEX_BRACKET_S_R,
         /**
          * { complex left bracket
+         * @parser
+         * <b>TRUE</b>
          */
-        BRACKET_C_L,
+        LEX_BRACKET_C_L,
         /**
          * } complex right bracket
+         * @parser
+         * <b>TRUE</b>
          */
-        BRACKET_C_R
+        LEX_BRACKET_C_R,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        LEX_QUESTION,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        LEX_PHP_START1,
+        LEX_PHP_START2,
+        LEX_PHP_START3,
+        /**
+         * <?php php start
+         * @parser
+         * <b>TRUE</b>
+         */
 
-    };
+        LEX_PHP_START,
+        /**
+         * ?> php end
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_PHP_END,
+        /**
+         * Token doesn't make sense
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_ERROR,
+        /**
+         * Internal error (e.g. malloc)
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_ERROR_INTER,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        LEX_NEWLINE,
+        /**
+         * @parser
+         * <b>FALSE</b>
+         */
+        LEX_END
+    } TOKEN_TYPE;
 
     typedef struct SToken {
         int type;
-        char* data;
+        SString data;
         int row;
         int column;
     } SToken;
+
 
     /**
      * Will return next token in a file
@@ -214,15 +346,25 @@ extern "C" {
     SToken getToken();
 
     /**
+     *
      * will open file and setup data stream 
-     * @return 
+     * 
+     * @param filename to open
+     * @return true if success in opening file
      */
-    int initScanner(char* filename);
+    bool initScanner(const char* filename);
 
     /**
      * will destroy scanner and clean up 
      */
     void destroyScanner();
+
+    /**
+     * will return a string representation of tokenType
+     * @param type to recognize
+     * @return string representation
+     */
+    char* getTokenType(int type);
 
 
 #ifdef	__cplusplus

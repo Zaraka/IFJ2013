@@ -1,34 +1,44 @@
-
-
 #ifndef SSTRING_H
 #define	SSTRING_H
+
+#include <stdio.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
 
-    typedef struct s{
+    typedef struct SString{
         char* string;
         int stringSize;
     } SString;
 
-    SString initString(char ch);
-    void destroyString(SString string);
+    SString stringInit(char* str);
     
-    SString addChar(char ch);
-    SString removeChar(SString string);
     
-    SString get_string();
+    void stringDestroy(SString *string);
     
-    void put_string(...);
     
-    int strlen(SString string);
+    int stringAddChar(SString *string, char ch);
     
-    SString get_substring(SString string, int start, int stop);
+    
+    int stringRemoveChar(SString *string);
+    
+    SString get_string(int *err_code);
+    
+    int put_string(SString string, ...);
+    
+    int stringStrlen(SString string);
+    
+    int get_substring(SString string, SString *outString, int start, int stop);
     
     int find_string(SString source, SString look);
     
-    SString sort_string(SString string);
+    int sort_string(SString *string);
+    
+    
 
 #ifdef	__cplusplus
 }

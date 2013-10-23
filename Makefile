@@ -2,23 +2,32 @@ CC=gcc
 CFLAGS=-std=c99 -Wall -pedantic -g
 BIN=ifj
 
-all: controller.o scanner.o parser.o inter.o
-	$(CC) $(CFLAGS) controller.o scanner.o parser.o inter.o ial.o error_codes.o string.o term.o -o $(BIN)
+.PHONY: clean
+
+all: main.o controller.o parser.o sstring.o scanner.o ial.o
+	$(CC) $(CFLAGS) main.o controller.o parser.o ial.o sstring.o scanner.o -o $(BIN)
+	
+test_scan: test_scanner.o sstring.o scanner.o
+	$(CC) $(CFLAGS) test_scanner.o sstring.o scanner.o -o $(BIN)
+	
+main.o:
+	$(CC) $(CFLAGS) -c main.c
 controller.o:
 	$(CC) $(CFLAGS) -c controller.c
 scanner.o:
 	$(CC) $(CFLAGS) -c scanner.c
 parser.o:
 	$(CC) $(CFLAGS) -c parser.c
-inter.o:
-	$(CC) $(CFLAGS) -c inter.c
+#inter.o:
+#	$(CC) $(CFLAGS) -c inter.c
 ial.o:
 	$(CC) $(CFLAGS) -c ial.c
-error_codes.o:
-	$(CC) $(CFLAGS) -c error_codes.c
-string.o:
-	$(CC) $(CFLAGS) -c string.c
-term.o:
-	$(CC) $(CFLAGS) -c term.c
+sstring.o:
+	$(CC) $(CFLAGS) -c sstring.c
+#term.o:
+#	$(CC) $(CFLAGS) -c term.c
+test_scanner.o:
+	$(CC) $(CFLAGS) -c test_scanner.c
+
 clean:
-	rm -rf *o $(BIN)
+	rm -f *.o $(BIN)
