@@ -12,7 +12,7 @@ int find_string(SString source, SString look) {
         if (lenghtString >= i) {
             if (look[i] == source[i]) {
                 if ((l = checkStr(lenghtSearch, i, source, look)) >= 0) {
-                    //printf("retazec je na pozici %d - %d", l, i);
+                    
                     break;
                 } else {
                     for (; j >= 0; j--) {
