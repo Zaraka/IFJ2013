@@ -2,6 +2,7 @@
 
 STerm initTerm(STerm term) {
     term = (STerm *) malloc(sizeof (STerm));
+    return term;
 }
 
 char* initNewString(int size) {
@@ -20,9 +21,7 @@ bool boolval(STerm term) {
             if (term.data.integer == 0) {
                 return false;
             } else {
-                if (term.data.integer == 1) {
-                    return true;
-                }
+                return true;
             }
             break;
 
@@ -30,9 +29,7 @@ bool boolval(STerm term) {
             if (term.data.real == 0.0) {
                 return false;
             } else {
-                if (term.data.real == 1.0) {
-                    return true;
-                }
+                return true;
             }
             break;
 
@@ -40,13 +37,11 @@ bool boolval(STerm term) {
             if (term.data.string == '') {
                 return false;
             } else {
-                if (term.data.string->string == '1') {
-                    return true;
-                }
-            }
-            break;
-    }
 
+                return true;
+            }
+    }
+    break;
 }
 
 double doubleval(STerm term) {
@@ -55,12 +50,15 @@ double doubleval(STerm term) {
             if (term.data.real == 0.0) {
                 return false;
             } else {
-                return true;
+                if (term.data.real == 1.0) {
+                    return true;
+                }
+
             }
             break;
 
         case DATA_TYPE.INT:
-            return (int) term.data.real;
+            return (double) term.data.integer;
 
             break;
 
@@ -111,12 +109,16 @@ int intval(STerm term) {
             if (term.data.integer == 0) {
                 return false;
             } else {
-                return true;
+                if (term.data.integer == 1) {
+                    return true;
+                }
+
+
             }
             break;
 
         case DATA_TYPE.REAL:
-            return (double) term.data.integer;
+            return (int) term.data.real;
 
             break;
 
@@ -161,16 +163,19 @@ int intval(STerm term) {
 }
 
 STerm strval(STerm term) {
-    int realSizeString;         
+    int realSizeString;
     char* newString;
     STerm term = initTerm();
-    
+
     switch (term.type) {
         case DATA_TYPE.BOOL:
             if (term.data.string->string == '') {
                 return false;
             } else {
-                return true;
+                if (term.data.string->string == '1') {
+                    return true;
+                }
+
             }
             break;
 
@@ -198,7 +203,7 @@ STerm strval(STerm term) {
             sprintf(newString, "%d", term.data.integer);
             term.data.string = stringInit(newString);
             free(newString);
-            return term);
+            return term;
 
             break;
 
