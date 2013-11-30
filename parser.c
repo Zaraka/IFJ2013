@@ -12,23 +12,27 @@ int ruleAssignList(SToken token);
 int ruleIdidList(SToken token);
 int ruleItemList(SToken token);
 
-int parse(const char* filename){
-    if(!initScanner(filename)){
+int parse(const char* filename) {
+    if (!initScanner(filename)) {
         return ERR_INTERNAL;
     }
-    
+
     SToken token = getToken();
     int result = ruleStat(token);
-    if(result != 0){
+    if (result != 0) {
         return ERR_SYNTAX;
     }
-    
+
     destroyScanner();
     return 0;
 }
 
-int testExpr(SToken token){
-    return 0;
+int testExpr(SToken token) {
+    if (token.type == LEX_IDENT || token.type == LEX_BRACKET_R_L) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
 int ruleStart(SToken token) {
@@ -74,14 +78,23 @@ int ruleStat(SToken token) {
     if (token.type == LEX_KEYWORD && strcmp(token.data.string, "if") == 0) {
         token = getToken();
         if (token.type == LEX_BRACKET_R_L) {
-            //need to read exppersion here
+            token = getToken();
+            if (testExpr(token)) {
+                //Call prec.
+            } else {
+                return -1;
+            }
         } else {
             return -1;
         }
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "while") == 0) {
         token = getToken();
         if (token.type == LEX_BRACKET_R_L) {
-            //need to read exppersion here
+            if (testExpr(token)) {
+                //Call prec.
+            } else {
+                return -1;
+            }
         } else {
             return -1;
         }
@@ -93,12 +106,12 @@ int ruleStat(SToken token) {
         } else {
             return -1;
         }
-    } else if(token.type == LEX_SEMICOLON) {
-      token = getToken();
-      return ruleStList(token);
-    } else if(token.type == LEX_WORD){
+    } else if (token.type == LEX_SEMICOLON) {
         token = getToken();
-        if(token.type == LEX_BRACKET_R_L){
+        return ruleStList(token);
+    } else if (token.type == LEX_WORD) {
+        token = getToken();
+        if (token.type == LEX_BRACKET_R_L) {
             token = getToken();
             return ruleItemList(token);
         }
@@ -145,8 +158,11 @@ int ruleIdList(SToken token) {
 }
 
 int ruleAssignList(SToken token) {
-    //need to read exprresion here
-    return 0;
+    if (testExpr(token)) {
+        //Call prec.
+    } else {
+        return -1;
+    }
 }
 
 int ruleIdidList(SToken token) {
@@ -163,13 +179,48 @@ int ruleIdidList(SToken token) {
 }
 
 int ruleItemList(SToken token) {
-    //need to read exprresion here
-    if (token.type == LEX_COMMA) {
+    if (testExpr(token)) {
+        //Call prec.
+    } else if (token.type == LEX_COMMA) {
         SToken token = getToken();
         return ruleItemList(token);
     } else if (token.type == LEX_BRACKET_R_R) {
         return 0;
     } else {
         return -1;
+    }
+}
+
+SASSItem* createLeaf(SToken token) {
+    SASSItem* leaf = (SASSItem*) malloc(sizeof SASSItem);
+    if(leaf == NULL){
+        return NULL;
+    } else {
+        leaf->token = token;
+        leaf->lItem = NULL;
+        leaf->rItem = NULL;
+        leaf->type = LEAF;
+        return leaf;
+    }
+}
+
+SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right) {
+    SASSItem* tree = (SASSItem*) malloc(sizeof SASSItem);
+    if(tree == NULL){
+        return NULL;
+    } else {
+        tree->token = token;
+        tree->lItem = left;
+        tree->rItem = right;
+        tree->type = TREE;
+        return tree;
+    }
+}
+
+void destroySASSItem(SASSItem *item){
+    if(item != NULL){
+        //Destroy Token?
+        free(item);
+        item = NULL;
     }
 }
