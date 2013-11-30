@@ -32,3 +32,35 @@ void stackDestroy(SExtenStack* stack){
     free(stack);
     stack = NULL;
 }
+
+void stackPush(SExtenStack* stack, SToken token){
+    stack->top++;
+    if(stack->top % (sizeOfBlocks - 1) == 0){
+	stack->data = (*SToken) realloc(stack->data, sizeof(SToken) * sizeOfBlocks * (1 + (sizeof(SToken) / sizeOfBlocks)));
+	if(stack->data == NULL){
+	free(stack);
+	return NULL;
+	}
+    }
+    
+    stack->data[stack->top] = token;
+}
+
+token* stackTop(SExtenStack* stack){
+    if(stack->top == -1)
+      return NULL;
+      
+    return &(stack->data[stack->top]);
+}
+
+token* stackPop(SExtenStack* stack){
+    if(stack->top == -1)
+      return NULL;
+    
+    return &(stack->data[stack->top--]);
+}
+
+
+token* stackGetFirstTerm(SExtenStack* stack){
+    
+}
