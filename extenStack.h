@@ -21,6 +21,15 @@ extern "C" {
   
   void stackDestroy(SExtenStack* stack);
   
+  void stackPush(SToken token);
+
+  token* stackTop(SExtenStack* stack);
+  
+  token* stackPop(SExtenStack* stack);
+ 
+  token* stackGetFirstTerm(SExtenStack* stack);
+
+
 #ifdef	__cplusplus
 }
 #endif
