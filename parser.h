@@ -8,16 +8,20 @@
 extern "C" {
 #endif
 
-    typedef struct SASSItem {
+    typedef struct SASSItem SASSItem;
+    
+    struct SASSItem {
         SToken token;
         //TODO data
         SASSItem *lItem;
         SASSItem *rItem;
-    }SASSItem;
+    };
     
     typedef struct SASS {
         SASSItem *root;
     } SASS;
+    
+    int parse(const char* filename);
     
     enum NON_TERM {
         START,

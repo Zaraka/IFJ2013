@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "error_codes.h"
 
 //Rules
 int ruleStart(SToken token);
@@ -10,6 +11,25 @@ int ruleIdList(SToken token);
 int ruleAssignList(SToken token);
 int ruleIdidList(SToken token);
 int ruleItemList(SToken token);
+
+int parse(const char* filename){
+    if(!initScanner(filename)){
+        return ERR_INTERNAL;
+    }
+    
+    SToken token = getToken();
+    int result = ruleStat(token);
+    if(result != 0){
+        return ERR_SYNTAX;
+    }
+    
+    destroyScanner();
+    return 0;
+}
+
+int testExpr(SToken token){
+    return 0;
+}
 
 int ruleStart(SToken token) {
     if (token.type == LEX_PHP_START) {
@@ -47,6 +67,7 @@ int ruleStList(SToken token) {
     } else {
         return -1;
     }
+    return 0;
 }
 
 int ruleStat(SToken token) {
@@ -84,6 +105,7 @@ int ruleStat(SToken token) {
     } else {
         return -1;
     }
+    return 0;
 }
 
 int ruleIfList(SToken token) {
@@ -97,6 +119,7 @@ int ruleIfList(SToken token) {
     } else {
         return -1;
     }
+    return 0;
 }
 
 int ruleFuncList(SToken token) {
@@ -123,6 +146,7 @@ int ruleIdList(SToken token) {
 
 int ruleAssignList(SToken token) {
     //need to read exprresion here
+    return 0;
 }
 
 int ruleIdidList(SToken token) {
