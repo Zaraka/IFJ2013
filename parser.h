@@ -10,9 +10,15 @@ extern "C" {
 
     typedef struct SASSItem SASSItem;
     
+    enum ASS_TYPE{
+        LEAF,
+        TREE
+    };
+    
     struct SASSItem {
         SToken token;
         //TODO data
+        int type;
         SASSItem *lItem;
         SASSItem *rItem;
     };
@@ -21,8 +27,17 @@ extern "C" {
         SASSItem *root;
     } SASS;
     
+    SASSItem* createLeaf(SToken token);
+    SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
+    
+    //Will this be enough?
+    SToken precAnalytics(SToken inputToken, int *result);
+    
     int parse(const char* filename);
     
+    /**
+     * Well I don't really use this
+     */
     enum NON_TERM {
         START,
         ST_LIST,
