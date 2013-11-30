@@ -19,6 +19,8 @@ extern "C" {
         SASSItem *root;
     } SASS;
     
+    int parse(const char* filename);
+    
     enum NON_TERM {
         START,
         ST_LIST,
