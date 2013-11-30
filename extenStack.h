@@ -19,6 +19,8 @@ extern "C" {
   
   void stackPrint( SExtenStack* ptrstack);
   
+  void stackDestroy(SExtenStack* stack);
+  
 #ifdef	__cplusplus
 }
 #endif
