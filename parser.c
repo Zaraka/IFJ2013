@@ -24,10 +24,11 @@ int parse(const char* filename){
     }
     
     destroyScanner();
+    return 0;
 }
 
 int testExpr(SToken token){
-    
+    return 0;
 }
 
 int ruleStart(SToken token) {
@@ -66,6 +67,7 @@ int ruleStList(SToken token) {
     } else {
         return -1;
     }
+    return 0;
 }
 
 int ruleStat(SToken token) {
@@ -103,6 +105,7 @@ int ruleStat(SToken token) {
     } else {
         return -1;
     }
+    return 0;
 }
 
 int ruleIfList(SToken token) {
@@ -116,6 +119,7 @@ int ruleIfList(SToken token) {
     } else {
         return -1;
     }
+    return 0;
 }
 
 int ruleFuncList(SToken token) {
@@ -142,6 +146,7 @@ int ruleIdList(SToken token) {
 
 int ruleAssignList(SToken token) {
     //need to read exprresion here
+    return 0;
 }
 
 int ruleIdidList(SToken token) {
