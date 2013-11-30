@@ -46,14 +46,14 @@ void stackPush(SExtenStack* stack, SToken token){
     stack->data[stack->top] = token;
 }
 
-token* stackTop(SExtenStack* stack){
+SToken* stackTop(SExtenStack* stack){
     if(stack->top == -1)
       return NULL;
       
     return &(stack->data[stack->top]);
 }
 
-token* stackPop(SExtenStack* stack){
+SToken* stackPop(SExtenStack* stack){
     if(stack->top == -1)
       return NULL;
     
