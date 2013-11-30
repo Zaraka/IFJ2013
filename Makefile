@@ -4,8 +4,8 @@ BIN=ifj
 
 .PHONY: clean
 
-all: clean main.o controller.o parser.o sstring.o scanner.o ial.o hash_table.o
-	$(CC) $(CFLAGS) main.o controller.o parser.o ial.o sstring.o scanner.o hash_table.o -o $(BIN)
+all: clean main.o controller.o parser.o sstring.o scanner.o ial.o hash_table.o extenStack.o
+	$(CC) $(CFLAGS) main.o controller.o parser.o ial.o sstring.o scanner.o hash_table.o extenStack.o -o $(BIN)
 	
 test_scan: test_scanner.o sstring.o scanner.o
 	$(CC) $(CFLAGS) test_scanner.o sstring.o scanner.o -o $(BIN)
@@ -30,6 +30,7 @@ test_scanner.o:
 	$(CC) $(CFLAGS) -c test_scanner.c
 hash_table.o:
 	$(CC) $(CFLAGS) -c hash_table.c
-
+extenStack.o:
+	$(CC) $(CFLAGS) -c extenStack.c
 clean:
 	rm -f *.o $(BIN)
