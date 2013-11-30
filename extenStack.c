@@ -10,7 +10,7 @@ void stackPrint( tStack* ptrstack) {
 
 	printf ("--- BOTTOM [ ");
 	for ( int i=0; i<=maxi; i++ )
-		put_string(ptrstack->token[i]->data, NULL);
+		put_string(ptrstack->data[i]->data, NULL);
 	printf (" ] TOP ---\n");
 }
 
@@ -46,14 +46,14 @@ void stackPush(SExtenStack* stack, SToken token){
     stack->data[stack->top] = token;
 }
 
-token* stackTop(SExtenStack* stack){
+SToken* stackTop(SExtenStack* stack){
     if(stack->top == -1)
       return NULL;
       
     return &(stack->data[stack->top]);
 }
 
-token* stackPop(SExtenStack* stack){
+SToken* stackPop(SExtenStack* stack){
     if(stack->top == -1)
       return NULL;
     
@@ -61,6 +61,6 @@ token* stackPop(SExtenStack* stack){
 }
 
 
-token* stackGetFirstTerm(SExtenStack* stack){
+SToken* stackGetFirstTerm(SExtenStack* stack){
     
 }

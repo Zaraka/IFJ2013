@@ -23,11 +23,11 @@ extern "C" {
   
   void stackPush(SToken token);
 
-  token* stackTop(SExtenStack* stack);
+  SToken* stackTop(SExtenStack* stack);
   
-  token* stackPop(SExtenStack* stack);
+  SToken* stackPop(SExtenStack* stack);
  
-  token* stackGetFirstTerm(SExtenStack* stack);
+  SToken* stackGetFirstTerm(SExtenStack* stack);
 
 
 #ifdef	__cplusplus
