@@ -16,6 +16,19 @@ const char *KEYWORDS[KEYWORDS_NUM] = {
     "for", "if", "else", "while", "function", "do"
 };
 
+SToken tokenInit(int type, char* data, int row, int column){
+    SToken token;
+    token.type=type;
+    token.data=stringInit(data);
+    token.row=row;
+    token.column=column;
+    return token;
+}
+    
+void tokenDestroy(SToken token){
+    stringDestroy(token);
+}
+
 SToken getToken() {
     SToken resultToken;
     resultToken.column = 0;
