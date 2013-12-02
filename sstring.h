@@ -38,6 +38,8 @@ extern "C" {
     
     int sort_string(SString *string);
     
+    int compare_strings(SString fir,SString sec);
+    
     
 
 #ifdef	__cplusplus

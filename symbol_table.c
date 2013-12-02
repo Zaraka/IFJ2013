@@ -1,31 +1,50 @@
 #include "symbol_table.h"
 
-void sTableInit(STable *table){
-    *table = NULL;
-}
+#define TABALL 64
 
-int sTablePush(STable *table){
-    if(*table == NULL){
-        SHTableItem table = (*SHTableItem) malloc(sizeof (struct SHTableItem));
-        if(table == NULL){
-            free(table);
-            return -1;
-        }
-        table[0] = NULL;
-        return 0;
+STable* sTableInit() {
+    STable *table;
+    table = (*STable) malloc(sizeof (STable));
+    if (table == NULL)
+        return NULL;
+    table->data = (*SHashtTable) malloc(sizeof (SHashtTable) * TABALL);
+    if (table->data == NULL) {
+        free(table);
+        return NULL;
     }
-    
+    table->top = -1;
+    return stack;
 }
 
-SHTableItem* sTableTop(STable *table){
-    
+int sTablePush(STable *table, SHashtTable hashTable) {
+    table->top++;
+    if (stack->top % (TABALL - 1) == 0) {
+        table->data = (*SHashtTable) realloc(table->data, sizeof (SHashtTable) * TABALL * (1 + (sizeof (SHashtTable) / TABALL)));
+        if (table->data == NULL) {
+            free(table);
+            return NULL;
+        }
+    }
+
+    table->data[table->top] = hashTable;
+
 }
 
-void sTablePop(STable *table){
-    
+SHashtTable* sTableTop(STable *table) {
+    if (table->top == -1)
+        return NULL;
+    return &(table->data[table->top]);
 }
 
-void sTableFlush(STable *table){
-    
+void sTablePop(STable *table) {
+    if (stack->top == -1)
+        return NULL;
+    table->top--;
+}
+
+void sTableFlush(STable *table) {
+    free(table->data);
+    free(table);
+    table = NULL;
 }
 

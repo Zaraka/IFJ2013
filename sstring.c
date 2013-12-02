@@ -144,3 +144,8 @@ int put_string(SString string, ...) {
     va_end(paramString);
     return paramCount;
 }
+
+int compare_strings(SString fir,SString sec){
+    int i=strcmp(fir.string,sec.string);
+    return i;
+}
