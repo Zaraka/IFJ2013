@@ -1,21 +1,26 @@
 #include "parser.h"
 #include "error_codes.h"
+#include "hash_table.h"
 
 //Rules
-int ruleStart(SToken token);
-int ruleStList(SToken token);
-int ruleStat(SToken token);
-int ruleIfList(SToken token);
-int ruleFuncList(SToken token);
-int ruleIdList(SToken token);
-int ruleAssignList(SToken token);
-int ruleIdidList(SToken token);
-int ruleItemList(SToken token);
+int ruleStart(SToken token, SASSItem *tree);
+int ruleStList(SToken token, SASSItem *tree);
+int ruleStat(SToken token, SASSItem *tree);
+int ruleIfList(SToken token, SASSItem *tree);
+int ruleFuncList(SToken token, SASSItem *tree);
+int ruleIdList(SToken token, SASSItem *tree);
+int ruleAssignList(SToken token, SASSItem *tree);
+int ruleIdidList(SToken token, SASSItem *tree);
+int ruleItemList(SToken token, SASSItem *tree);
+
+SHashtTable _globalTable, _functionsTable;
 
 int parse(const char* filename) {
     if (!initScanner(filename)) {
         return ERR_INTERNAL;
     }
+    
+    //Parser should define Symbol table for functions and global symbol table
 
     SToken token = getToken();
     int result = ruleStat(token);
@@ -27,7 +32,7 @@ int parse(const char* filename) {
     return 0;
 }
 
-int testExpr(SToken token) {
+int testExpr(SToken token, SASSItem *tree) {
     if (token.type == LEX_IDENT || token.type == LEX_BRACKET_R_L) {
         return 1;
     } else {
@@ -35,7 +40,7 @@ int testExpr(SToken token) {
     }
 }
 
-int ruleStart(SToken token) {
+int ruleStart(SToken token, SASSItem *tree) {
     if (token.type == LEX_PHP_START) {
         SToken token = getToken();
         return ruleStList(token);
@@ -44,7 +49,7 @@ int ruleStart(SToken token) {
     }
 }
 
-int ruleStList(SToken token) {
+int ruleStList(SToken token, SASSItem *tree) {
     if (token.type == LEX_ENDOF) {
         return 0;
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "function") == 0) {
@@ -74,7 +79,7 @@ int ruleStList(SToken token) {
     return 0;
 }
 
-int ruleStat(SToken token) {
+int ruleStat(SToken token, SASSItem *tree) {
     if (token.type == LEX_KEYWORD && strcmp(token.data.string, "if") == 0) {
         token = getToken();
         if (token.type == LEX_BRACKET_R_L) {
@@ -121,7 +126,7 @@ int ruleStat(SToken token) {
     return 0;
 }
 
-int ruleIfList(SToken token) {
+int ruleIfList(SToken token, SASSItem *tree) {
     if (token.type == LEX_BRACKET_C_R) {
         return 0;
     } else if (token.type == LEX_SEMICOLON) {
@@ -135,7 +140,7 @@ int ruleIfList(SToken token) {
     return 0;
 }
 
-int ruleFuncList(SToken token) {
+int ruleFuncList(SToken token, SASSItem *tree) {
     if (token.type == LEX_WORD) {
         SToken token = getToken();
         if (token.type == LEX_BRACKET_R_L) {
@@ -149,7 +154,7 @@ int ruleFuncList(SToken token) {
     }
 }
 
-int ruleIdList(SToken token) {
+int ruleIdList(SToken token, SASSItem *tree) {
     if (token.type == LEX_IDENT) {
         return 0;
     } else {
@@ -157,7 +162,7 @@ int ruleIdList(SToken token) {
     }
 }
 
-int ruleAssignList(SToken token) {
+int ruleAssignList(SToken token, SASSItem *tree) {
     if (testExpr(token)) {
         //Call prec.
     } else {
@@ -165,7 +170,7 @@ int ruleAssignList(SToken token) {
     }
 }
 
-int ruleIdidList(SToken token) {
+int ruleIdidList(SToken token, SASSItem *tree) {
     if (token.type == LEX_COMMA) {
         SToken token = getToken();
         if (token.type == LEX_BRACKET_R_L) {
@@ -178,7 +183,7 @@ int ruleIdidList(SToken token) {
     }
 }
 
-int ruleItemList(SToken token) {
+int ruleItemList(SToken token, SASSItem *tree) {
     if (testExpr(token)) {
         //Call prec.
     } else if (token.type == LEX_COMMA) {
@@ -222,5 +227,15 @@ void destroySASSItem(SASSItem *item){
         //Destroy Token?
         free(item);
         item = NULL;
+    }
+}
+
+SToken advGetToken(){
+    SToken token = getToken();
+    
+    if(token.type == LEX_IDENT){
+        //Handle Idents!
+    } else if (token.type == LEX_WORD){
+        //Handle functions
     }
 }

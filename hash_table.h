@@ -12,6 +12,7 @@ extern "C" {
     typedef struct htable_listitem {
         char *key;
         unsigned data;
+        //data will be Term
         struct htable_listitem *next;
 
     } SHTableItem;
