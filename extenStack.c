@@ -1,24 +1,22 @@
 #include "extenStack.h"
-#include "scanner.h"
-#include "sstring.h"
+#include <stdlib.h>
+#include <stdio.h>
 
 
-sizeOfBlocks = 128;
-
-void stackPrint( tStack* ptrstack) {
+void stackPrint( SExtenStack* ptrstack) {
 	int maxi = ptrstack->top;
 
 	printf ("--- BOTTOM [ ");
 	for ( int i=0; i<=maxi; i++ )
-		put_string(ptrstack->data[i]->data, NULL);
+		put_string(ptrstack->data[i].data, NULL);
 	printf (" ] TOP ---\n");
 }
 
 SExtenStack* stackInit(){
-    SExtenStack *stack = (*SExtenStack) malloc(sizeof(SExtenStack));
+    SExtenStack *stack = (SExtenStack*) malloc(sizeof(SExtenStack));
     if(stack == NULL)
       return NULL;
-    stack->data = (*SToken) malloc(sizeof(SToken) * sizeOfBlocks);
+    stack->data = (SToken*) malloc(sizeof(SToken) * sizeOfBlocks);
     if(stack->data == NULL){
       free(stack);
       return NULL;
@@ -36,10 +34,10 @@ void stackDestroy(SExtenStack* stack){
 void stackPush(SExtenStack* stack, SToken token){
     stack->top++;
     if(stack->top % (sizeOfBlocks - 1) == 0){
-	stack->data = (*SToken) realloc(stack->data, sizeof(SToken) * sizeOfBlocks * (1 + (sizeof(SToken) / sizeOfBlocks)));
+	stack->data = (SToken*) realloc(stack->data, sizeof(SToken) * sizeOfBlocks * (1 + (sizeof(SToken) / sizeOfBlocks)));
 	if(stack->data == NULL){
 	free(stack);
-	return NULL;
+	return;
 	}
     }
     
@@ -62,5 +60,19 @@ SToken* stackPop(SExtenStack* stack){
 
 
 SToken* stackGetFirstTerm(SExtenStack* stack){
+    if (stack->top == -1)
+      return NULL;
     
+    int current = stack->top;
+    
+    while(stack->data[stack->top].type == NON_TERM){
+      current--;
+      if(current < 0){
+	return NULL;	
+      }
+    }
+    
+    return &(stack->data[current]);
 }
+
+

@@ -2,6 +2,8 @@
 #define	EXTENSTACK_H
 
 
+#include "scanner.h"
+#include "sstring.h"
 
 
 #ifdef	__cplusplus
@@ -13,7 +15,7 @@ extern "C" {
 	int top;
     } SExtenStack;
   
-  int sizeOfBlocks;
+  int sizeOfBlocks = 128;
 
   SExtenStack* stackInit();
   
@@ -21,7 +23,7 @@ extern "C" {
   
   void stackDestroy(SExtenStack* stack);
   
-  void stackPush(SToken token);
+  void stackPush(SExtenStack* stack, SToken token);
 
   SToken* stackTop(SExtenStack* stack);
   
