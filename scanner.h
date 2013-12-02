@@ -13,7 +13,138 @@ extern "C" {
      * Stores all lexem types
      */
     typedef enum TOKEN_TYPE {
-        LEX_START = 0,
+        /**
+         * * Multiplication operator
+         * <blockquote>
+         * $foo = 10 <b>*</b> $bar;
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_MUL = 0,
+        /**
+         * / Divide operator
+         * <blockquote>
+         * $foo = 10 <b>/</b> $bar;
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_DIV,   
+        /**
+         * + Plus operator
+         * <blockquote>
+         * $foo = 10 <b>+</b> $bar;
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_PLUS,
+        /**
+         * - Minus operator
+         * <blockquote>
+         * $foo = 10 <b>-</b> $bar;
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_MINUS,
+        /**
+         * / Divide operator
+         * <blockquote>
+         * $foo = "abc" <b>.</b> $bar;
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_DOT,  
+        /**
+         * less than expression
+         * <blockquote>
+         * if($foo <b>< </b> 10)
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_LESS_THAN,
+        /**
+         * more than expression
+         * <blockquote>
+         * if($foo <b>> </b> 10)
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_MORE_THAN,	
+        /**
+         * less equals than expression
+         * <blockquote>
+         * if($foo <b><=</b> 10)
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_LESS_E_THAN,
+        /**
+         * more equals than expression
+         * <blockquote>
+         * if($foo <b>>=</b> 10)
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_MORE_E_THAN,
+        /**
+         * == Equals expression
+         * <blockquote>
+         * if($foo <b>===</b> 10)
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_EQUAL,	
+        /**
+         * != Not equals expression
+         * <blockquote>
+         * if($foo <b>!==</b> 10)
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_NOT_EQUAL,	
+        /**
+         * ( rounded left bracket
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_BRACKET_R_L,
+        /**
+         * ) rounded right bracket
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_BRACKET_R_R,
+        /**
+         * Identifier
+         * <blockquote>
+         * <b>$foo</b> = "hello world";
+         * </blockquote>
+         */
+        LEX_IDENT,
+        /**
+         * ; Semicolon
+         * <blockquote>
+         * $foo = 10<b>;</b>
+         * </blockquote>
+         */
+        LEX_SEMICOLON,	
+        LEX_START,
         /**
          * @parser
          * <b>FALSE</b>
@@ -52,23 +183,9 @@ extern "C" {
          */
         LEX_IDENT_START,
         /**
-         * Identifier
-         * <blockquote>
-         * <b>$foo</b> = "hello world";
-         * </blockquote>
-         */
-        LEX_IDENT,
-        /**
          * End of file
          */
         LEX_ENDOF,
-        /**
-         * ; Semicolon
-         * <blockquote>
-         * $foo = 10<b>;</b>
-         * </blockquote>
-         */
-        LEX_SEMICOLON,
         /**
          * = Assign operator
          * <blockquote>
@@ -105,42 +222,6 @@ extern "C" {
          */
         LEX_ASSIGN_DIV,
         /**
-         * + Plus operator
-         * <blockquote>
-         * $foo = 10 <b>+</b> $bar;
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_PLUS,
-        /**
-         * - Minus operator
-         * <blockquote>
-         * $foo = 10 <b>+</b> $bar;
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_MINUS,
-        /**
-         * * Multiplication operator
-         * <blockquote>
-         * $foo = 10 <b>*</b> $bar;
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_MUL,
-        /**
-         * / Divide operator
-         * <blockquote>
-         * $foo = 10 <b>/</b> $bar;
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_DIV,
-        /**
          * % Modulo operator
          * <blockquote>
          * $foo = 10 <b>%</b> $bar;
@@ -161,71 +242,11 @@ extern "C" {
          */
         LEX_COMMA,
         /**
-         * == Equals expression
-         * <blockquote>
-         * if($foo <b>==</b> 10)
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_EQUAL,
-        /**
          * ! not operator
          * @parser
          * <b>TRUE</b>
          */
         LEX_NOT,
-        /**
-         * != Not equals expression
-         * <blockquote>
-         * if($foo <b>!=</b> 10)
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_NOT_EQUAL,
-        /**
-         * less than expression
-         * <blockquote>
-         * if($foo <b><</b> 10)
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_LESS_THAN,
-        /**
-         * more than expression
-         * <blockquote>
-         * if($foo <b>></b> 10)
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_MORE_THAN,
-        /**
-         * less equals than expression
-         * <blockquote>
-         * if($foo <b><=</b> 10)
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_LESS_E_THAN,
-        /**
-         * more equals than expression
-         * <blockquote>
-         * if($foo <b>>=</b> 10)
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_MORE_E_THAN,
         /**
          * ++ Increment operator
          * <blockquote>
@@ -246,18 +267,6 @@ extern "C" {
          * <b>TRUE</b>
          */
         LEX_DEC,
-        /**
-         * ( rounded left bracket
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_BRACKET_R_L,
-        /**
-         * ) rounded right bracket
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_BRACKET_R_R,
         /**
          * [ squared left bracket
          * @parser
