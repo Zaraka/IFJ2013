@@ -328,7 +328,8 @@ extern "C" {
          * @parser
          * <b>FALSE</b>
          */
-        LEX_END
+        LEX_END,
+        NON_TERM
     } TOKEN_TYPE;
 
     typedef struct SToken {
