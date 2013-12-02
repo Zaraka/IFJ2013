@@ -11,6 +11,7 @@ extern "C" {
 
     /**
      * Stores all lexem types
+     * Kdo to prepise bez meho vedomi bude muset si dat bodyshot z Ondreje Benuse a musi koupit tequilu
      */
     typedef enum TOKEN_TYPE {
         /**
