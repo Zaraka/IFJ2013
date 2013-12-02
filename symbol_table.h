@@ -18,11 +18,11 @@ extern "C" {
     
     //Symbol table stack
     typedef struct {
-        SHTableItem *stack;
+        SHashtTable *stack;
     }STable;
     
     void sTableInit(STable *table);
-    int sTableAdd(STable *table);
+    int sTablePush(STable *table);
     SHTableItem* sTableTop(STable *table);
     void sTablePop(STable *table);
     void sTableFlush(STable *table);
