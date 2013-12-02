@@ -350,6 +350,10 @@ extern "C" {
     } SToken;
 
 
+    SToken tokenInit(int type, char* data, int row, int column);
+    
+    void tokenDestroy(SToken token);
+    
     /**
      * Will return next token in a file
      * @return SToken
