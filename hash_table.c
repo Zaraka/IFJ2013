@@ -6,7 +6,7 @@
 
 /**
  */
-unsigned int hash_function(const char *str, unsigned htable_size) {
+unsigned int hashFunction(const char *str, unsigned htable_size) {
     unsigned int h = 0;
     unsigned char *p;
     for (p = (unsigned char*) str;
@@ -17,7 +17,7 @@ unsigned int hash_function(const char *str, unsigned htable_size) {
 /**
  * will clear hash table
  */
-void htable_clear(SHashtTable *t) {
+void htableClear(SHashtTable *t) {
     SHTableItem *item, *next_item;
 
     for (unsigned i = 0; i < t->htable_size; i++) {
@@ -39,7 +39,7 @@ void htable_clear(SHashtTable *t) {
 /**
  * apply function on each item
  */
-void htable_foreach(SHashtTable *t, void (*p_func)(SHTableItem *item)) {
+void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item)) {
     SHTableItem *item;
 
     for (unsigned i = 0; i < t->htable_size; i++) {
@@ -56,9 +56,9 @@ void htable_foreach(SHashtTable *t, void (*p_func)(SHTableItem *item)) {
 /**
  * clear hashtable
  */
-void htable_free(SHashtTable *t) {
+void htableFree(SHashtTable *t) {
 
-    htable_clear(t);
+    htableClear(t);
     free(t);
 
 }
@@ -66,7 +66,7 @@ void htable_free(SHashtTable *t) {
 /**
  * initialize hash table
  */
-SHashtTable* htable_init(unsigned size, SHashtTable* parent) {
+SHashtTable* htableInit(unsigned size, SHashtTable* parent) {
     SHashtTable *htable;
 
     htable = (SHashtTable *) malloc(sizeof (SHashtTable) + sizeof (SHTableItem *) * size);
@@ -86,11 +86,11 @@ SHashtTable* htable_init(unsigned size, SHashtTable* parent) {
     return htable;
 }
 
-SHTableItem * htable_lookup(SHashtTable *t, const char *key) {
+SHTableItem * htableLookup(SHashtTable *t, const char *key) {
     unsigned position, key_size;
     SHTableItem *item, *last;
 
-    position = hash_function(key, t->htable_size);
+    position = hashFunction(key, t->htable_size);
 
     item = t->ptr[position];
     key_size = sizeof (char) * (strlen(key) + 1);
@@ -125,11 +125,11 @@ SHTableItem * htable_lookup(SHashtTable *t, const char *key) {
     return item;
 }
 
-void htable_remove(SHashtTable *t, const char *key) {
+void htableRemove(SHashtTable *t, const char *key) {
     SHTableItem *item, *last = NULL;
     unsigned position;
 
-    position = hash_function(key, t->htable_size);
+    position = hashFunction(key, t->htable_size);
 
     item = t->ptr[position];
 
@@ -150,7 +150,7 @@ void htable_remove(SHashtTable *t, const char *key) {
 
 }
 
-void htable_statistics(SHashtTable *t) {
+void htableStatistics(SHashtTable *t) {
     unsigned max = 0, min = 0, all = 0, counter = 0, first = 1;
     SHTableItem *item;
 
