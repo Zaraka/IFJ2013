@@ -1,6 +1,7 @@
 #include "parser.h"
 #include "error_codes.h"
 #include "hash_table.h"
+#include "extenStack.h"
 
 //Rules
 int ruleStart(SToken token, SASSItem *tree);
@@ -326,4 +327,45 @@ SToken advGetToken(){
         //Handle functions
     }
     return token;
+}
+
+int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
+    SToken input = *inputResulToken, top;
+    
+    
+    
+    top.type = LEX_SEMICOLON;
+    top.data = stringInit(" ");
+    top.row = 0;
+    top.column = 0;
+    
+    SExtenStack* stack;
+    stackInit(stack);
+    
+    stackPush(stack, top);
+    
+    do{	
+	switch (preced_table[top.type][input.type]) {
+        case '=':
+            stackPush(stack, input);
+	    input = advGetToken();
+            break;
+        case '<':
+            stackPush(stack, input);
+	    input = advGetToken();
+            break;
+	case '>':
+            return 0;
+            break;    
+	default:
+	    return ERR_SYNTAX;
+	    break;
+	}
+	
+      top = stackGetFirstTerm();
+    }while(top.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R));
+    
+    stringDestroy(top.data);
+    stackDestroy(stack);
+    return 0;
 }

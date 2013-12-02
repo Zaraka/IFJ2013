@@ -50,7 +50,7 @@ extern "C" {
     SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
     
     //Will this be enough?
-    int precAnalytics(SToken inputToken, SToken *resultToken, SASSItem *resultTree);
+    int precAnalytics(SToken *inputResulToken, SASSItem *resultTree);
     
     int parse(const char* filename);
     
