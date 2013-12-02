@@ -27,14 +27,14 @@ extern "C" {
         SHTableItem * ptr[];
     };
 
-    unsigned int hash_function(const char *str, unsigned htable_size);
-    SHashtTable* htable_init(unsigned size, SHashtTable* parent);
-    void htable_clear(SHashtTable *t);
-    void htable_free(SHashtTable *t);
-    SHTableItem * htable_lookup(SHashtTable *t, const char *key);
-    void htable_foreach(SHashtTable *t, void (*p_func)(SHTableItem *item));
-    void htable_remove(SHashtTable *t, const char *key);
-    void htable_statistics(SHashtTable *t);
+    unsigned int hashFunction(const char *str, unsigned htable_size);
+    SHashtTable* htableInit(unsigned size, SHashtTable* parent);
+    void htableClear(SHashtTable *t);
+    void htableFree(SHashtTable *t);
+    SHTableItem * htableLookup(SHashtTable *t, const char *key);
+    void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item));
+    void htableRemove(SHashtTable *t, const char *key);
+    void htableStatistics(SHashtTable *t);
 
 #ifdef	__cplusplus
 }
