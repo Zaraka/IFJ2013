@@ -13,26 +13,37 @@ int ruleAssignList(SToken token, SASSItem *tree);
 int ruleIdidList(SToken token, SASSItem *tree);
 int ruleItemList(SToken token, SASSItem *tree);
 
-SHashtTable _globalTable, _functionsTable;
+SHashtTable *_globalTable, *_functionsTable;
 
 int parse(const char* filename) {
+    //Setup Scanner
     if (!initScanner(filename)) {
         return ERR_INTERNAL;
     }
     
+    //Initialization
     //Parser should define Symbol table for functions and global symbol table
+    _globalTable = htableInit(HASH_TABLE_SIZE, NULL);
+    _functionsTable = htableInit(HASH_TABLE_SIZE, NULL);
 
     SToken token = getToken();
-    int result = ruleStat(token);
+    int result = ruleStat(token, );
     if (result != 0) {
         return ERR_SYNTAX;
     }
 
+    //Scanner should be no required after this line
     destroyScanner();
     return 0;
 }
 
-int testExpr(SToken token, SASSItem *tree) {
+/**
+ * Test if token is start of Exppression
+ * @param token
+ * @param tree
+ * @return TRUE if token is exprresion, FALSE otherwise
+ */
+int testExpr(SToken token) {
     if (token.type == LEX_IDENT || token.type == LEX_BRACKET_R_L) {
         return 1;
     } else {
@@ -40,6 +51,12 @@ int testExpr(SToken token, SASSItem *tree) {
     }
 }
 
+/**
+ * Rule for nonterm START
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleStart(SToken token, SASSItem *tree) {
     if (token.type == LEX_PHP_START) {
         SToken token = getToken();
@@ -49,6 +66,12 @@ int ruleStart(SToken token, SASSItem *tree) {
     }
 }
 
+/**
+ * Rule for nonterm ST-LIST
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleStList(SToken token, SASSItem *tree) {
     if (token.type == LEX_ENDOF) {
         return 0;
@@ -79,6 +102,12 @@ int ruleStList(SToken token, SASSItem *tree) {
     return 0;
 }
 
+/**
+ * Rule for nonterm STAT
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleStat(SToken token, SASSItem *tree) {
     if (token.type == LEX_KEYWORD && strcmp(token.data.string, "if") == 0) {
         token = getToken();
@@ -126,6 +155,12 @@ int ruleStat(SToken token, SASSItem *tree) {
     return 0;
 }
 
+/**
+ * Rule for nonterm IF-LIST
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleIfList(SToken token, SASSItem *tree) {
     if (token.type == LEX_BRACKET_C_R) {
         return 0;
@@ -140,6 +175,12 @@ int ruleIfList(SToken token, SASSItem *tree) {
     return 0;
 }
 
+/**
+ * Role for nonterm FUNC-LIST
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleFuncList(SToken token, SASSItem *tree) {
     if (token.type == LEX_WORD) {
         SToken token = getToken();
@@ -154,6 +195,12 @@ int ruleFuncList(SToken token, SASSItem *tree) {
     }
 }
 
+/**
+ * Rule for nonterm ID-LIST
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleIdList(SToken token, SASSItem *tree) {
     if (token.type == LEX_IDENT) {
         return 0;
@@ -162,6 +209,13 @@ int ruleIdList(SToken token, SASSItem *tree) {
     }
 }
 
+
+/**
+ * Rule for nonterm ASSIGN-LIST
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleAssignList(SToken token, SASSItem *tree) {
     if (testExpr(token)) {
         //Call prec.
@@ -170,6 +224,12 @@ int ruleAssignList(SToken token, SASSItem *tree) {
     }
 }
 
+/**
+ * Rule for nonterm IDID-List
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleIdidList(SToken token, SASSItem *tree) {
     if (token.type == LEX_COMMA) {
         SToken token = getToken();
@@ -183,6 +243,12 @@ int ruleIdidList(SToken token, SASSItem *tree) {
     }
 }
 
+/**
+ * Rule for nonterm ITEM-LIST
+ * @param token
+ * @param tree
+ * @return 
+ */
 int ruleItemList(SToken token, SASSItem *tree) {
     if (testExpr(token)) {
         //Call prec.
@@ -196,6 +262,11 @@ int ruleItemList(SToken token, SASSItem *tree) {
     }
 }
 
+/**
+ * Will create Leaf for ASS tree
+ * @param token
+ * @return 
+ */
 SASSItem* createLeaf(SToken token) {
     SASSItem* leaf = (SASSItem*) malloc(sizeof SASSItem);
     if(leaf == NULL){
@@ -209,6 +280,13 @@ SASSItem* createLeaf(SToken token) {
     }
 }
 
+/**
+ * Will create Tree for ASS tree
+ * @param token
+ * @param left
+ * @param right
+ * @return 
+ */
 SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right) {
     SASSItem* tree = (SASSItem*) malloc(sizeof SASSItem);
     if(tree == NULL){
@@ -222,6 +300,10 @@ SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right) {
     }
 }
 
+/**
+ * Destroy ASS Item
+ * @param item
+ */
 void destroySASSItem(SASSItem *item){
     if(item != NULL){
         //Destroy Token?
@@ -230,6 +312,11 @@ void destroySASSItem(SASSItem *item){
     }
 }
 
+/**
+ * Wrapper for getToken() 
+ * THIS SHOULD BE CALLED INSTEAD OF getToken()
+ * @return 
+ */
 SToken advGetToken(){
     SToken token = getToken();
     
@@ -238,4 +325,5 @@ SToken advGetToken(){
     } else if (token.type == LEX_WORD){
         //Handle functions
     }
+    return token;
 }
