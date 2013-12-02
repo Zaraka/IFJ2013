@@ -31,9 +31,11 @@ extern "C" {
     SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
     
     //Will this be enough?
-    SToken precAnalytics(SToken inputToken, int *result);
+    int precAnalytics(SToken inputToken, SToken *resultToken, SASSItem *resultTree);
     
     int parse(const char* filename);
+    
+    SToken advGetToken();
     
     /**
      * Well I don't really use this
