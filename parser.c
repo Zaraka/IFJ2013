@@ -1,9 +1,12 @@
 #include "parser.h"
-#include "error_codes.h"
-#include "hash_table.h"
-#include "extenStack.h"
 
-//Rules
+#include "error_codes.h"
+#include "extenStack.h"
+#include "symbol_table.h"
+
+//---------------------LL RULES HERE----------------------------
+
+
 int ruleStart(SToken token, SASSItem *tree);
 int ruleStList(SToken token, SASSItem *tree);
 int ruleStat(SToken token, SASSItem *tree);
@@ -14,7 +17,9 @@ int ruleAssignList(SToken token, SASSItem *tree);
 int ruleIdidList(SToken token, SASSItem *tree);
 int ruleItemList(SToken token, SASSItem *tree);
 
-SHashtTable *_globalTable, *_functionsTable;
+SHashtTable *_functionsTable;
+STable *_globalTable;
+
 
 int parse(const char* filename) {
     //Setup Scanner
@@ -24,11 +29,13 @@ int parse(const char* filename) {
     
     //Initialization
     //Parser should define Symbol table for functions and global symbol table
-    _globalTable = htableInit(HASH_TABLE_SIZE, NULL);
     _functionsTable = htableInit(HASH_TABLE_SIZE, NULL);
-
+    _globalTable = sTableInit();
+    
+   
+    
     SToken token = getToken();
-    int result = ruleStat(token, );
+    int result = ruleStart(token, );
     if (result != 0) {
         return ERR_SYNTAX;
     }
@@ -263,11 +270,6 @@ int ruleItemList(SToken token, SASSItem *tree) {
     }
 }
 
-/**
- * Will create Leaf for ASS tree
- * @param token
- * @return 
- */
 SASSItem* createLeaf(SToken token) {
     SASSItem* leaf = (SASSItem*) malloc(sizeof SASSItem);
     if(leaf == NULL){
@@ -281,13 +283,6 @@ SASSItem* createLeaf(SToken token) {
     }
 }
 
-/**
- * Will create Tree for ASS tree
- * @param token
- * @param left
- * @param right
- * @return 
- */
 SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right) {
     SASSItem* tree = (SASSItem*) malloc(sizeof SASSItem);
     if(tree == NULL){
@@ -313,11 +308,6 @@ void destroySASSItem(SASSItem *item){
     }
 }
 
-/**
- * Wrapper for getToken() 
- * THIS SHOULD BE CALLED INSTEAD OF getToken()
- * @return 
- */
 SToken advGetToken(){
     SToken token = getToken();
     
