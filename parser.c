@@ -328,10 +328,13 @@ SToken advGetToken(){
 
 int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
     SToken input = *inputResulToken;
-    SExtenStackData top, current;
+    SExtenStackData top, current, current2, current3, opener;
     
     top.token = tokenInit(LEX_SEMICOLON, " ", 0, 0);
     top.tree = NULL;
+    
+    opener.token = tokenInit(NON_TERM, "<", 0, 0);
+    opener.tree = NULL;
     
     SExtenStack* stack;
     stackInit(stack);
@@ -347,15 +350,31 @@ int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
 	    input = advGetToken();
             break;
         case '<':
-	    current.token = tokenInit(NON_TERM, "<", 0, 0);
-	    current.tree = NULL;	  
-	    stackPush(stack, current);
+	    stackPush(stack, opener);
+	    current.tree = NULL;
 	    current.token = input;	    
             stackPush(stack, current);
 	    input = advGetToken();	    
             break;
 	case '>':
-            
+            if(stack->data[stack->top-1].token.data.string[0] == '<' && stack->data[stack->top-1].token.type == LEX_IDENT){
+		current = stackPop(stack);
+		stackPop(stack);
+		current.tree = createLeaf(current.token);
+		current.token.type = NON_TERM;
+		stackPush(stack, current);
+            }else if(stack->data[stack->top-3].token.data.string[0] == '<' && stack->data[stack->top-3].token.type < 12){
+		current = stackPop(stack);
+		current2 = stackPop(stack);			
+		current3 = stackPop(stack);
+		stackPop(stack);
+		
+		current.tree = createTree(current2.token, current3.tree, current.tree);
+		current.token.type = NON_TERM;
+		stackPush(stack, current);
+            }else{
+		return ERR_SYNTAX;
+            }
             break;    
 	default:
 	    return ERR_SYNTAX;
@@ -364,6 +383,13 @@ int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
 	
       top= stackGetFirstTerm(stack);
     }while(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R));
+    
+    inputResulToken->type = input.type;
+    inputResulToken->data = input.data;
+    inputResulToken->row = input.row;
+    inputResulToken->column = input.column;
+    
+    resultTree = top.tree;
     
     tokenDestroy(top.token);
     stackDestroy(stack);
