@@ -19,7 +19,7 @@ extern "C" {
     
     //Symbol table stack
     typedef struct {
-        SHashtTable *data;
+        SHashtTable **tables;
 	int top;
     }STable;
         
@@ -34,27 +34,27 @@ extern "C" {
      * @param table
      * @return 
      */
-    int sTablePush(STable *table);
+    int sTablePush(STable *sTable);
     
     /**
      * Will return top table in stack
      * @param table
      * @return top hash table
      */
-    SHashtTable* sTableTop(STable *table);
+    SHashtTable* sTableTop(STable *sTable);
     
     /**
      * Will destroy top item in stack
      * @param table
      */
-    void sTablePop(STable *table);
+    void sTablePop(STable *sTable);
     
     /**
      * Will destroy all items in stack
      * This should be called as destryoing symbol table
      * @param table
      */
-    void sTableFlush(STable *table);
+    void sTableFlush(STable *sTable);
     
 
 

@@ -7,45 +7,49 @@ STable* sTableInit() {
     table = (*STable) malloc(sizeof (STable));
     if (table == NULL)
         return NULL;
-    table->data = (*SHashtTable) malloc(sizeof (SHashtTable) * TABALL);
-    if (table->data == NULL) {
+    table->tables = (*SHashtTable) malloc(sizeof (*SHashtTable) * TABALL);
+    if (table->tables == NULL) {
         free(table);
         return NULL;
     }
     table->top = -1;
-    return stack;
+    return table;
 }
 
-int sTablePush(STable *table) {
-    table->top++;
+int sTablePush(STable *sTable) {
+    sTable->top++;
     if (stack->top % (TABALL - 1) == 0) {
-        table->data = (*SHashtTable) realloc(table->data, sizeof (SHashtTable) * TABALL * (1 + (sizeof (SHashtTable) / TABALL)));
-        if (table->data == NULL) {
-            free(table);
+        sTable->tables = (*SHashtTable) realloc(sTable->tables, sizeof (SHashtTable) * TABALL * (1 + (sizeof (SHashtTable) / TABALL)));
+        if (sTable->tables == NULL) {
+            sTableFlush(sTable); //Everything is fucked
             return -1;
         }
     }
 
-    SHashtTable hashTable;
-    table->data[table->top] = hashTable;
-    return 1;
+    //need to allocate another table
+    sTable->tables[sTable->top] = (*SHashTable) malloc(sizeof(SHashTable));
+    if(sTable->tables[sTable->top] == NULL){
+        return -1;
+    }
+    return 0;
 }
 
-SHashtTable* sTableTop(STable *table) {
-    if (table->top == -1)
+SHashtTable* sTableTop(STable *sTable) {
+    if (sTable->top == -1)
         return NULL;
-    return &(table->data[table->top]);
+    return &(sTable->tables[sTable->top]);
 }
 
-void sTablePop(STable *table) {
+void sTablePop(STable *sTable) {
     if (stack->top == -1)
-        return NULL;
-    table->top--;
+        return;
+    free(sTable->tables[sTable->top])
+    sTable->top--;
 }
 
-void sTableFlush(STable *table) {
-    free(table->data);
-    free(table);
-    table = NULL;
+void sTableFlush(STable *sTable) {
+    free(sTable->tables);
+    free(sTable);
+    sTable = NULL;
 }
 
