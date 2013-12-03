@@ -341,11 +341,12 @@ int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
 	    input = advGetToken();
             break;
         case '<':
+	    stackPush(stack, tokenInit(NON_TERM, "<", 0, 0));
             stackPush(stack, input);
-	    input = advGetToken();
+	    input = advGetToken();	    
             break;
 	case '>':
-            return 0;
+            
             break;    
 	default:
 	    return ERR_SYNTAX;
