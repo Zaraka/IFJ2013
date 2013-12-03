@@ -4,14 +4,28 @@
 
 #include "scanner.h"
 #include "sstring.h"
-
+#include "parser.h"
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
 
+    typedef struct SASSItem {
+        SToken token;
+        //TODO data
+        int type;
+        SASSItem *lItem;
+        SASSItem *rItem;
+    }SASSItem;
+  
+    typedef struct SExtenStackData {
+        SToken token;
+	SASSItem *tree;
+	int top;
+    } SExtenStackData;
+  
    typedef struct SExtenStack {
-        SToken *data;
+        SExtenStackData *data;
 	int top;
     } SExtenStack;
   
@@ -23,13 +37,13 @@ extern "C" {
   
   void stackDestroy(SExtenStack* stack);
   
-  void stackPush(SExtenStack* stack, SToken token);
+  void stackPush(SExtenStack* stack, SExtenStackData token);
 
-  SToken stackTop(SExtenStack* stack);
+  SExtenStackData stackTop(SExtenStack* stack);
   
-  SToken stackPop(SExtenStack* stack);
+  SExtenStackData stackPop(SExtenStack* stack);
  
-  SToken stackGetFirstTerm(SExtenStack* stack);
+  SExtenStackData stackGetFirstTerm(SExtenStack* stack);
 
 
 #ifdef	__cplusplus

@@ -2,6 +2,7 @@
 #define	PARSER_H
 
 #include "scanner.h"
+#include "extenStack.h"
 
 #ifdef	__cplusplus
 extern "C" {
@@ -35,13 +36,6 @@ extern "C" {
         {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', ' ', '<', ' '}
     };
 
-    struct SASSItem {
-        SToken token;
-        //TODO data
-        int type;
-        SASSItem *lItem;
-        SASSItem *rItem;
-    };
 
     typedef struct SASS {
         SASSItem *root;
