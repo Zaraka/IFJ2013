@@ -363,7 +363,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
 		current.tree = createLeaf(current.token);
 		current.token.type = NON_TERM;
 		stackPush(stack, current);
-            }else if(stack->data[stack->top-3].token.data.string[0] == '<' && stack->data[stack->top-3].token.type < 12){
+            }else if(stack->data[stack->top-3].token.data.string[0] == '<' && stack->data[stack->top-1].token.type < 12){
 		current = stackPop(stack);
 		current2 = stackPop(stack);			
 		current3 = stackPop(stack);
