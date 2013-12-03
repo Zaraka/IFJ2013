@@ -27,7 +27,7 @@ int sTablePush(STable *sTable) {
     }
 
     //need to allocate another table
-    sTable->tables[sTable->top] = (*SHashTable) malloc(sizeof(SHashTable));
+    sTable->tables[sTable->top] = hTableInit(HASH_TABLE_SIZE);
     if(sTable->tables[sTable->top] == NULL){
         return -1;
     }

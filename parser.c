@@ -5,8 +5,6 @@
 #include "symbol_table.h"
 
 //---------------------LL RULES HERE----------------------------
-
-
 int ruleStart(SToken token, SASSItem *tree);
 int ruleStList(SToken token, SASSItem *tree);
 int ruleStat(SToken token, SASSItem *tree);
@@ -32,9 +30,8 @@ int parse(const char* filename) {
     _functionsTable = htableInit(HASH_TABLE_SIZE, NULL);
     _globalTable = sTableInit();
     
-   
     
-    SToken token = getToken();
+    SToken token = advGetToken();
     int result = ruleStart(token, );
     if (result != 0) {
         return ERR_SYNTAX;
@@ -311,10 +308,21 @@ void destroySASSItem(SASSItem *item){
 SToken advGetToken(){
     SToken token = getToken();
     
+    static int variablesNum = 0;
+    
+    SHashtTable* topTable = sTableTop(_globalTable);
+    
     if(token.type == LEX_IDENT){
         //Handle Idents!
+        htableLookup(topTable, hashFunction(token.data.string, HASH_TABLE_SIZE));
     } else if (token.type == LEX_WORD){
         //Handle functions
+    } else if(token.type == LEX_INT) {
+        
+    } else if(token.type == LEX_DOUBLE){
+        
+    } else if(token.type == LEX_STRING){
+        
     }
     return token;
 }
