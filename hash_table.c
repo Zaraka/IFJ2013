@@ -66,7 +66,7 @@ void htableFree(SHashtTable *t) {
 /**
  * initialize hash table
  */
-SHashtTable* htableInit(unsigned size, SHashtTable* parent) {
+SHashtTable* htableInit(unsigned size) {
     SHashtTable *htable;
 
     htable = (SHashtTable *) malloc(sizeof (SHashtTable) + sizeof (SHTableItem *) * size);

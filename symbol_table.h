@@ -8,8 +8,9 @@
 #ifndef SYMBOL_TABLE_H
 #define	SYMBOL_TABLE_H
 
-#include "hash_table.h"
 #include <stdlib.h>
+
+#include "hash_table.h"
 
 #ifdef	__cplusplus
 extern "C" {
@@ -18,15 +19,42 @@ extern "C" {
     
     //Symbol table stack
     typedef struct {
-        SHashtTable *data;
+        SHashtTable **tables;
 	int top;
     }STable;
         
+    /**
+     * Will initialize Symbol Table
+     * @return new symbol table
+     */
     STable* sTableInit();
-    int sTablePush(STable *table, SHashtTable hashTable);
-    SHashtTable* sTableTop(STable *table);
-    void sTablePop(STable *table);
-    void sTableFlush(STable *table);
+    
+    /**
+     * Push new hashTable into Symbol Table
+     * @param table
+     * @return 
+     */
+    int sTablePush(STable *sTable);
+    
+    /**
+     * Will return top table in stack
+     * @param table
+     * @return top hash table
+     */
+    SHashtTable* sTableTop(STable *sTable);
+    
+    /**
+     * Will destroy top item in stack
+     * @param table
+     */
+    void sTablePop(STable *sTable);
+    
+    /**
+     * Will destroy all items in stack
+     * This should be called as destryoing symbol table
+     * @param table
+     */
+    void sTableFlush(STable *sTable);
     
 
 

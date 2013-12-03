@@ -20,9 +20,7 @@ extern "C" {
     
     void stringDestroy(SString *string);
     
-    
     int stringAddChar(SString *string, char ch);
-    
     
     int stringRemoveChar(SString *string);
     
