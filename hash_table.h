@@ -28,7 +28,7 @@ extern "C" {
     };
 
     unsigned int hashFunction(const char *str, unsigned htable_size);
-    SHashtTable* htableInit(unsigned size, SHashtTable* parent);
+    SHashtTable* htableInit(unsigned size);
     void htableClear(SHashtTable *t);
     void htableFree(SHashtTable *t);
     SHTableItem * htableLookup(SHashtTable *t, const char *key);
