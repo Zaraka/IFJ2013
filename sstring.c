@@ -146,6 +146,5 @@ int put_string(SString string, ...) {
 }
 
 int compare_strings(SString fir,SString sec){
-    int i=strcmp(fir.string,sec.string);
-    return i;
+    return strcmp(fir.string,sec.string);
 }
