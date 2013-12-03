@@ -1,7 +1,6 @@
 #include "parser.h"
 
 #include "error_codes.h"
-#include "extenStack.h"
 #include "symbol_table.h"
 
 //---------------------LL RULES HERE----------------------------
@@ -320,14 +319,11 @@ SToken advGetToken(){
 }
 
 int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
-    SToken input = *inputResulToken, top;
+    SToken input = *inputResulToken;
+    SExtenStackData top, current;
     
-    
-    
-    top.type = LEX_SEMICOLON;
-    top.data = stringInit(" ");
-    top.row = 0;
-    top.column = 0;
+    top.token = tokenInit(LEX_SEMICOLON, " ", 0, 0);
+    top.tree = NULL;
     
     SExtenStack* stack;
     stackInit(stack);
@@ -335,14 +331,19 @@ int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
     stackPush(stack, top);
     
     do{	
-	switch (preced_table[top.type][input.type]) {
+	switch (preced_table[top.token.type][input.type]) {
         case '=':
-            stackPush(stack, input);
+	    current.token = input;
+	    current.tree = NULL;
+            stackPush(stack, current);
 	    input = advGetToken();
             break;
         case '<':
-	    stackPush(stack, tokenInit(NON_TERM, "<", 0, 0));
-            stackPush(stack, input);
+	    current.token = tokenInit(NON_TERM, "<", 0, 0);
+	    current.tree = NULL;	  
+	    stackPush(stack, current);
+	    current.token = input;	    
+            stackPush(stack, current);
 	    input = advGetToken();	    
             break;
 	case '>':
@@ -353,10 +354,10 @@ int precAnalytics(SToken *inputResulToken, SASSItem *resultTree){
 	    break;
 	}
 	
-      top = stackGetFirstTerm();
-    }while(top.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R));
+      top= stackGetFirstTerm(stack);
+    }while(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R));
     
-    stringDestroy(top.data);
+    tokenDestroy(top.token);
     stackDestroy(stack);
     return 0;
 }
