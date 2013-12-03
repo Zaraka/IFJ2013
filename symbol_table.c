@@ -16,18 +16,19 @@ STable* sTableInit() {
     return stack;
 }
 
-int sTablePush(STable *table, SHashtTable hashTable) {
+int sTablePush(STable *table) {
     table->top++;
     if (stack->top % (TABALL - 1) == 0) {
         table->data = (*SHashtTable) realloc(table->data, sizeof (SHashtTable) * TABALL * (1 + (sizeof (SHashtTable) / TABALL)));
         if (table->data == NULL) {
             free(table);
-            return NULL;
+            return -1;
         }
     }
 
+    SHashtTable hashTable;
     table->data[table->top] = hashTable;
-
+    return 1;
 }
 
 SHashtTable* sTableTop(STable *table) {
