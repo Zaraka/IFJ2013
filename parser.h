@@ -15,9 +15,6 @@ extern "C" {
         TREE
     };
 
-
-
-
     char preced_table[15][15] = {
         {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
         {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
@@ -65,7 +62,8 @@ extern "C" {
     /**
      * Wrapper for getToken() 
      * THIS SHOULD BE CALLED INSTEAD OF getToken()
-     * 
+     * This will also convert INT, FLOAT and STRING
+     * to IDENT
      * @return 
      */
     SToken advGetToken();

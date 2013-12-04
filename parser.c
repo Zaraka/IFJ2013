@@ -2,6 +2,7 @@
 
 #include "error_codes.h"
 #include "symbol_table.h"
+#include "term.h"
 
 //---------------------LL RULES HERE----------------------------
 int ruleStart(SToken token, SASSItem *tree);
@@ -28,10 +29,14 @@ int parse(const char* filename) {
     //Parser should define Symbol table for functions and global symbol table
     _functionsTable = htableInit(HASH_TABLE_SIZE, NULL);
     _globalTable = sTableInit();
+    sTablePush(_globalTable);
+    
+    SASS *tree;
+    tree->root = NULL;
     
     
     SToken token = advGetToken();
-    int result = ruleStart(token, );
+    int result = ruleStart(token, tree->root);
     if (result != 0) {
         return ERR_SYNTAX;
     }
@@ -63,8 +68,8 @@ int testExpr(SToken token) {
  */
 int ruleStart(SToken token, SASSItem *tree) {
     if (token.type == LEX_PHP_START) {
-        SToken token = getToken();
-        return ruleStList(token);
+        SToken token = advGetToken();
+        return ruleStList(token, tree);
     } else {
         return -1;
     }
@@ -80,11 +85,11 @@ int ruleStList(SToken token, SASSItem *tree) {
     if (token.type == LEX_ENDOF) {
         return 0;
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "function") == 0) {
-        SToken token = getToken();
+        SToken token = advGetToken();
         if (token.type == LEX_WORD) {
-            token = getToken();
+            token = advGetToken();
             if (token.type == LEX_BRACKET_R_L) {
-                token = getToken();
+                token = advGetToken();
                 return ruleIdList(token);
             } else {
                 return -1;
@@ -95,7 +100,7 @@ int ruleStList(SToken token, SASSItem *tree) {
     } else if (token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
         int result = ruleStat(token);
         if (result == 0) {
-            SToken token = getToken();
+            SToken token = advGetToken();
             ruleStList(token);
         } else {
             return result;
@@ -114,9 +119,9 @@ int ruleStList(SToken token, SASSItem *tree) {
  */
 int ruleStat(SToken token, SASSItem *tree) {
     if (token.type == LEX_KEYWORD && strcmp(token.data.string, "if") == 0) {
-        token = getToken();
+        token = advGetToken();
         if (token.type == LEX_BRACKET_R_L) {
-            token = getToken();
+            token = advGetToken();
             if (testExpr(token)) {
                 //Call prec.
             } else {
@@ -126,7 +131,7 @@ int ruleStat(SToken token, SASSItem *tree) {
             return -1;
         }
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "while") == 0) {
-        token = getToken();
+        token = advGetToken();
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
                 //Call prec.
@@ -137,20 +142,20 @@ int ruleStat(SToken token, SASSItem *tree) {
             return -1;
         }
     } else if (token.type == LEX_IDENT) {
-        token = getToken();
+        token = advGetToken();
         if (token.type == LEX_ASSIGN) {
-            token = getToken();
+            token = advGetToken();
             return ruleAssignList(token);
         } else {
             return -1;
         }
     } else if (token.type == LEX_SEMICOLON) {
-        token = getToken();
+        token = advGetToken();
         return ruleStList(token);
     } else if (token.type == LEX_WORD) {
-        token = getToken();
+        token = advGetToken();
         if (token.type == LEX_BRACKET_R_L) {
-            token = getToken();
+            token = advGetToken();
             return ruleItemList(token);
         }
     } else {
@@ -169,7 +174,7 @@ int ruleIfList(SToken token, SASSItem *tree) {
     if (token.type == LEX_BRACKET_C_R) {
         return 0;
     } else if (token.type == LEX_SEMICOLON) {
-        SToken token = getToken();
+        SToken token = advGetToken();
         return ruleIfList(token);
     } else if (token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
         return ruleStat(token);
@@ -187,9 +192,9 @@ int ruleIfList(SToken token, SASSItem *tree) {
  */
 int ruleFuncList(SToken token, SASSItem *tree) {
     if (token.type == LEX_WORD) {
-        SToken token = getToken();
+        SToken token = advGetToken();
         if (token.type == LEX_BRACKET_R_L) {
-            token = getToken();
+            token = advGetToken();
             return ruleItemList(token);
         } else {
             return -1;
@@ -236,7 +241,7 @@ int ruleAssignList(SToken token, SASSItem *tree) {
  */
 int ruleIdidList(SToken token, SASSItem *tree) {
     if (token.type == LEX_COMMA) {
-        SToken token = getToken();
+        SToken token = advGetToken();
         if (token.type == LEX_BRACKET_R_L) {
             return 0;
         } else {
@@ -257,7 +262,7 @@ int ruleItemList(SToken token, SASSItem *tree) {
     if (testExpr(token)) {
         //Call prec.
     } else if (token.type == LEX_COMMA) {
-        SToken token = getToken();
+        SToken token = advGetToken();
         return ruleItemList(token);
     } else if (token.type == LEX_BRACKET_R_R) {
         return 0;
@@ -313,15 +318,42 @@ SToken advGetToken(){
     
     if(token.type == LEX_IDENT){
         //Handle Idents!
-        htableLookup(topTable, hashFunction(token.data.string, HASH_TABLE_SIZE));
+        SHTableItem *item = htableLookup(topTable, token.data.string);
+        item->data.type = EMPTY;
     } else if (token.type == LEX_WORD){
         //Handle functions
     } else if(token.type == LEX_INT) {
-        
+        //convert int to string
+        char name[10];
+        variablesNum++;
+        sprintf(name, "%d", variablesNum);
+        SHTableItem *item = htableLookup(topTable, name);
+        item->data.type = INT;
+        item->data.data.integer = atoi(token.data.string);
+        //convert token to IDENT and return it
+        stringDestroy(&token.data);
+        token.type = LEX_IDENT;
+        token.data = stringInit(name);
     } else if(token.type == LEX_DOUBLE){
-        
+        char name[10];
+        variablesNum++;
+        sprintf(name, "%d", variablesNum);
+        SHTableItem *item = htableLookup(topTable, name);
+        item->data.type = FLOAT;
+        item->data.data.real = strtod(token.data.string);
+        stringDestroy(&token.data);
+        token.type = LEX_IDENT;
+        token.data = stringInit(name);
     } else if(token.type == LEX_STRING){
-        
+        char name[10];
+        variablesNum++;
+        sprintf(name, "%d", variablesNum);
+        SHTableItem *item = htableLookup(topTable, name);
+        item->data.type = STRING;
+        item->data.data.string = stringInit(token.data.string);
+        stringDestroy(&token.data);
+        token.type = LEX_IDENT;
+        token.data = stringInit(name);
     }
     return token;
 }
