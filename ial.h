@@ -9,6 +9,12 @@
 #ifdef	__cplusplus
 extern "C" {
 #endif
+    
+    typedef struct SString{
+        char* string;
+        int stringSize;
+    } SString;
+    
         SString makeHeap(SString string);
         
         SString maxHeapify(SString string, int father);

@@ -3,29 +3,29 @@
 
 int boyerMoore(SString source, SString look) {
     int l;
-    int lenghtString = (sstrlen(source));
-    int lenghtSearch = (sstrlen(look)) - 1;
+    int lenghtString = (sstrlen(source.string));
+    int lenghtSearch = (sstrlen(look.string)) - 1;
     int i = lenghtSearch;
     int j = lenghtSearch;
     while (1) {
         if (lenghtString >= i) {
-            if (look[i] == source[i]) {
+            if (look.string[i] == source.string[i]) {
                 if ((l = checkStr(lenghtSearch, i, source, look)) >= 0) {
                     
                     break;
                 } else {
                     for (; j >= 0; j--) {
-                        look[j + 1] = look[j];
+                        look.string[j + 1] = look.string[j];
                     }
-                    look[j + 1] = ' ';
+                    look.string[j + 1] = ' ';
                     i++;
                     j = i;
                 }
             } else {
                 for (; j >= 0; j--) {
-                    look[j + 1] = look[j];
+                    look.string[j + 1] = look.string[j];
                 }
-                look[j + 1] = ' ';
+                look.string[j + 1] = ' ';
                 i++;
                 j = i;
             }
@@ -39,7 +39,7 @@ int boyerMoore(SString source, SString look) {
 int checkStr(int lenght, int actlenght, SString source, SString look) {
     int place = actlenght - lenght;
     for (; place <= actlenght; actlenght--) {
-        if (look[actlenght] != source[actlenght]) {
+        if (look.string[actlenght] != source.string[actlenght]) {
             return -1;
         }
     }

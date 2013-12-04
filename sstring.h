@@ -11,20 +11,13 @@
 extern "C" {
 #endif
 
-    typedef struct SString{
-        char* string;
-        int stringSize;
-    } SString;
 
     SString stringInit(char* str);
-    
-    
+        
     void stringDestroy(SString *string);
-    
-    
+        
     int stringAddChar(SString *string, char ch);
-    
-    
+        
     int stringRemoveChar(SString *string);
     
     SString get_string(int *err_code);
@@ -33,12 +26,10 @@ extern "C" {
     
     int stringStrlen(SString string);
     
+    int sstrlen(char* character);
+    
     int get_substring(SString string, SString *outString, int start, int stop);
-    
-    int find_string(SString source, SString look);
-    
-    int sort_string(SString *string);
-    
+        
     SString sort_string(SString string);
     
     int find_string(SString source, SString look);
