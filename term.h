@@ -11,7 +11,8 @@ extern "C" {
         INT = 0,
         REAL = 1,
         STRING = 2,
-        NULL = 3
+        NULL = 3,
+        EMPTY = 4
     };
 
     //how to define null?

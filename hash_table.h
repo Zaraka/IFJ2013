@@ -5,13 +5,14 @@
 extern "C" {
 #endif
 
+#include "term.h"    
 #define HASH_TABLE_SIZE 256
 
     //struktura pro polozku v seznamu
 
     typedef struct htable_listitem {
         char *key;
-        unsigned data;
+        STerm data;
         //data will be Term
         struct htable_listitem *next;
 
