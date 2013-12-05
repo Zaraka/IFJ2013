@@ -32,5 +32,7 @@ hash_table.o:
 	$(CC) $(CFLAGS) -c hash_table.c
 extenStack.o:
 	$(CC) $(CFLAGS) -c extenStack.c
+#testTac.o:
+#	$(CC) $(CFLAGS) -c taCode.c
 clean:
 	rm -f *.o $(BIN)
