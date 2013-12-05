@@ -1,32 +1,90 @@
 #include "taCode.h"
 #include <stdlib.h>
+#include "error_codes.h"
 
-STacList* STacList_Init(){
-    STacList *list;
-    list = (*STacList) malloc(sizeof (STacList));
-    if (list == NULL)
-        return NULL;
-    tab->tables = (*table) malloc(sizeof (*TAB_SIZE));
-    if (tab->tables == NULL) {
-        free(tab);
-        return NULL;
+    STacList STacList_Init(){
+	STacList list;
+	//list = (STacList*) malloc(sizeof(STacList));
+	//if (list == NULL)
+	//    return NULL;
+	
+	list.item = (STacItem*) malloc(sizeof(STacItem) * TacBlockList);
+	if (list.item == NULL){
+	    list.size = -1;
+	    return list;
+	}
+	list.size = 0;
+	return list;
     }
-    tab->size = sizeof(tab->tables);
-    return tab;
-}
-void tAdressCode_Insert(tAdressCode new,table *tab){ 
-     if(tab->size >=  TAB_SIZE){
-         tab->tables = (*table) realloc(tab->tables, sizeof (table) * TAB_SIZE * (1 + (sizeof (table) / TAB_SIZE)));
-         if (tab->tables == NULL) {
-                table_Destroy(tab); 
-                return -1;
-         }
-     }
-     tab->size = sizeof(tab->tables);
-     tab->tables->item = new;
-}
-void table_Destroy(table *tab){
-    free(tab);
-    free(tab->tables);
-    tab = NULL;
-}
+
+    STacTable STacTableInit(){
+	STacTable table;
+	
+	//table = (STacTable*) malloc(sizeof(STacTable));
+	//if (table == NULL)
+	//    return NULL;
+	
+	table.list = (STacList*) malloc(sizeof(STacList) * TacBlockTable);
+	if (table.list == NULL){
+	    table.size = -1;
+	    return table;
+	}
+	table.size = 0;
+	
+	return table;
+    }
+
+
+    void STacListDestroy(STacList *list){
+	free(list->item);
+	//free(list);
+	list = NULL;
+    }
+
+    void STacTableDestroy(STacTable *table){
+	for(int i = 0; i < table->size; i++){
+	    STacListDestroy(&table->list[i]);
+	}
+      free(table->list);
+      //free(table);
+      table = NULL;
+    }
+
+    int STacItemInsert(STacList *list, STacItem item){
+      
+      if(list->size == -1){
+	    //free(table);
+	    return ERR_INTERNAL;
+      }
+      
+      if((++(list->size) % TacBlockList) == 0){
+	  list->item = (STacItem*) realloc(list->item, sizeof(STacItem) * TacBlockList * (list->size / TacBlockList + 1));
+	  if(list->item == NULL){
+	    //free(list);
+	    return ERR_INTERNAL;
+	  }
+      }
+      
+      list->item[list->size] = item;
+      return 0; 
+    }
+    
+    int STacListInsert(STacTable *table, STacList list){
+      if(table->size == -1){
+	    //free(table);
+	    return ERR_INTERNAL;
+      }
+      
+      if((++(table->size) % TacBlockTable) == 0){
+	  table->list = (STacList*) realloc(table->list, sizeof(STacList) * TacBlockTable * (table->size / TacBlockTable + 1));
+	  if(table->list == NULL){
+	    //free(table);
+	    return ERR_INTERNAL;
+	  }
+      }
+      
+      table->list[table->size] = list;
+      return 0;       
+      
+      return 0; 
+    }

@@ -9,8 +9,9 @@
 extern "C" {
 #endif
   
-    
-	
+    int TacBlockList = 256;  
+    int TacBlockTable = 64; 
+  
     enum name{
         tac_mul,
 	tac_div,
@@ -41,12 +42,12 @@ extern "C" {
     
     //struct of table
     typedef struct STacList{
-        STacItem item;
+        STacItem *item;
 	int size;
     }STacList;
     
     typedef struct STacTable{
-        STacList *tables;
+        STacList *list;
 	int size;
     }STacTable;
     
@@ -54,14 +55,14 @@ extern "C" {
 
     
     //inicialization of table 
-    STacTable* STacTableInit();
-    STacList* STacList_Init();
+    STacTable STacTableInit();
+    STacList STacList_Init();
     //dealocation table & set table to NULL
     void STacTableDestroy(STacTable *table);
     void STacListDestroy(STacList *list);
     //insert new member to table 
-    void STacItemInsert(STacList *list, STacItem item);
-    void STacListInsert(STacTable *table, STacList *list);
+    int STacItemInsert(STacList *list, STacItem item);
+    int STacListInsert(STacTable *table, STacList list);
 #ifdef	__cplusplus
 }
 #endif
