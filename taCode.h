@@ -8,40 +8,60 @@
 #ifdef	__cplusplus
 extern "C" {
 #endif
+  
+    
+	
+    enum name{
+        tac_mul,
+	tac_div,
+	tac_add,
+	tac_sub,
+	tac_con,
+	tac_ls,
+	tac_gr,
+	tac_lse,
+	tac_gre,
+	tac_eq,
+	tac_neq,
+	tac_push,
+	tac_call,
+	tac_pop,
+	tac_ret,
+	tac_Goto,
+	tac_If
+    }ETacName;
     
     //struct of three adress code
-    typedef struct tAdressCode{
-        count name;
+    typedef struct STacItem{
+        int name;
         int destination;
         int paramF;
         int paramS;
-    }tAdressCode;
-    
-     enum name{
-        mul,div,add,sub,con,ls,gr,lse,gre,eq,neq,push,call,pop,ret,Goto,If;
-    }count;
-    
-    typedef struct {
-        unsigned size;
-        tableTac **tables;
-    }table;
-    
-    typedef tableTac tableTac;
+    }STacItem;
     
     //struct of table
-    typedef struct tableTac{
-        tAdressCode item;
-    };
+    typedef struct STacList{
+        STacItem item;
+	int size;
+    }STacList;
+    
+    typedef struct STacTable{
+        STacList *tables;
+	int size;
+    }STacTable;
+    
+    
+
     
     //inicialization of table 
-    tableTac* table_Init();
-    
+    STacTable* STacTableInit();
+    STacList* STacList_Init();
     //dealocation table & set table to NULL
-    void table_Destroy();
-    
+    void STacTableDestroy(STacTable *table);
+    void STacListDestroy(STacList *list);
     //insert new member to table 
-    void tAdressCode_Insert();
-
+    void STacItemInsert(STacList *list, STacItem item);
+    void STacListInsert(STacTable *table, STacList *list);
 #ifdef	__cplusplus
 }
 #endif

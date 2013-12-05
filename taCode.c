@@ -1,10 +1,10 @@
 #include "taCode.h"
 #include <stdlib.h>
 
-table* table_Init(){
-    table *tab;
-    tab = (*table) malloc(sizeof (table));
-    if (tab == NULL)
+STacList* STacList_Init(){
+    STacList *list;
+    list = (*STacList) malloc(sizeof (STacList));
+    if (list == NULL)
         return NULL;
     tab->tables = (*table) malloc(sizeof (*TAB_SIZE));
     if (tab->tables == NULL) {
