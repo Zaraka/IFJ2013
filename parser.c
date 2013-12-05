@@ -87,10 +87,14 @@ int ruleStList(SToken token, SASSItem *tree) {
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "function") == 0) {
         SToken token = advGetToken();
         if (token.type == LEX_WORD) {
+            //Now I can do something!
+            //I can create Tree but, will it be good?
+            token.type = LEX_FUNCTION;
+            tree = createTree(token, NULL, NULL);
             token = advGetToken();
             if (token.type == LEX_BRACKET_R_L) {
                 token = advGetToken();
-                return ruleIdList(token);
+                return ruleIdList(token, tree);
             } else {
                 return -1;
             }
@@ -339,7 +343,7 @@ SToken advGetToken(){
         variablesNum++;
         sprintf(name, "%d", variablesNum);
         SHTableItem *item = htableLookup(topTable, name);
-        item->data.type = FLOAT;
+        item->data.type = REAL;
         item->data.data.real = strtod(token.data.string);
         stringDestroy(&token.data);
         token.type = LEX_IDENT;
