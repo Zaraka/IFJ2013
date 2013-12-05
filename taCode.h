@@ -3,24 +3,34 @@
 
 #include <stdio.h>
 
+#define TAB_SIZE 128
+
 #ifdef	__cplusplus
 extern "C" {
 #endif
     
     //struct of three adress code
     typedef struct tAdressCode{
-        char name;
+        count name;
         int destination;
         int paramF;
         int paramS;
     }tAdressCode;
     
+     enum name{
+        mul,div,add,sub,con,ls,gr,lse,gre,eq,neq,push,call,pop,ret,Goto,If;
+    }count;
+    
+    typedef struct {
+        unsigned size;
+        tableTac **tables;
+    }table;
+    
     typedef tableTac tableTac;
     
     //struct of table
     typedef struct tableTac{
-        unsigned num;
-        tAdressCode *item[];
+        tAdressCode item;
     };
     
     //inicialization of table 
