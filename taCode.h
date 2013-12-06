@@ -7,9 +7,7 @@
 #ifdef	__cplusplus
 extern "C" {
 #endif
-  
 
-  
     enum name{
         tac_mul,
 	tac_div,
@@ -36,6 +34,7 @@ extern "C" {
         SString destination;
         SString paramF;
         SString paramS;
+	int label;
     }STacItem;
     
     //struct of table
@@ -53,6 +52,8 @@ extern "C" {
 
     
     //inicialization of table 
+    STacItem STacCreateItem(int name, SString destination, SString paramF, SString paramS, int label);
+    
     STacTable STacTableInit();
     STacList STacList_Init();
     //dealocation table & set table to NULL
@@ -61,6 +62,9 @@ extern "C" {
     //insert new member to table 
     int STacItemInsert(STacList *list, STacItem item);
     int STacListInsert(STacTable *table, STacList list);
+    
+    int STacFindLabel(STacTable *table, int label, int actualItem, int actualList);
+    
 #ifdef	__cplusplus
 }
 #endif

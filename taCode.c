@@ -5,6 +5,18 @@
 #define TacBlockList 256  
 #define TacBlockTable 64 
 
+    STacItem STacCreateItem(int name, SString destination, SString paramF, SString paramS, int label){
+	STacItem item;
+	
+	item.name = name;
+	item.destination = destination;
+	item.paramF = paramF;
+	item.paramS = paramS;
+	item.label = label;
+	
+	return item;
+    }
+
     STacList STacList_Init(){
 	STacList list;
 	//list = (STacList*) malloc(sizeof(STacList));
@@ -90,4 +102,21 @@
       return 0;       
       
       return 0; 
+    }
+    
+    int STacFindLabel(STacTable *table, int label, int actualItem, int actualList){
+	for(int i = actualItem; i < table->list[actualList].size ; i++){
+	    if( table->list[actualList].item[i].label == label )
+	      return i;
+	    else if(table->list[actualList].item[i].label > label)
+	      break;
+	      
+	}
+      
+	for(int i = actualItem; i > 0; i--){
+	    if( table->list[actualList].item[i].label == label )
+	      return i;      
+	}
+      
+      return 0;
     }
