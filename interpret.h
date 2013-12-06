@@ -6,6 +6,7 @@
 #include "taCode.h"
 #include "term.h"
 #include "symbol_table.h"
+#include "hash_table.h"
 
 #ifdef	__cplusplus
 extern "C" {
@@ -26,7 +27,7 @@ extern "C" {
 	
 	STerm termStackPop(StermStack *stack);
 	
-	void termStackPush(StermStack *stack, STerm term);
+	int termStackPush(StermStack *stack, STerm term);
 	
 	
 #ifdef	__cplusplus

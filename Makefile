@@ -4,8 +4,8 @@ BIN=ifj
 
 .PHONY: clean
 
-all: clean main.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o
-	$(CC) $(CFLAGS) main.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o -o $(BIN)
+all: clean main.o controller.o parser.o interpret.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o 
+	$(CC) $(CFLAGS) main.o controller.o parser.o interpret.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o -o  $(BIN)
 	
 test_scan: test_scanner.o sstring.o scanner.o
 	$(CC) $(CFLAGS) test_scanner.o sstring.o scanner.o -o $(BIN)
@@ -38,5 +38,7 @@ taCode.o:
 	$(CC) $(CFLAGS) -c taCode.c
 symbol_table.o:
 	$(CC) $(CFLAGS) -c symbol_table.c
+interpret.o:	
+	$(CC) $(CFLAGS) -c interpret.c
 clean:
 	rm -f *.o $(BIN)
