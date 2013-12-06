@@ -16,18 +16,19 @@ extern "C" {
         INT = 0,
         REAL = 1,
         STRING = 2,
-        NULL = 3,
+        NIL = 3,
         EMPTY = 4,
         FUNCTION
     };
 
-    //how to define null?
+    /*how to define null?
+     * solved its nil!*/
 
-    union Data {
+    typedef union Data {
         int integer;
         double real;
         SString string;
-    };
+    }Data;
 
     /**
      * data union that stores data

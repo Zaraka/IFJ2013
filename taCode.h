@@ -2,46 +2,69 @@
 #define	TACODE_H
 
 #include <stdio.h>
-
-#define TAB_SIZE 128
+#include "sstring.h"
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
+
+    enum name{
+        tac_mul,
+	tac_div,
+	tac_add,
+	tac_sub,
+	tac_con,
+	tac_ls,
+	tac_gr,
+	tac_lse,
+	tac_gre,
+	tac_eq,
+	tac_neq,
+	tac_push,
+	tac_call,
+	tac_pop,
+	tac_ret,
+	tac_Goto,
+	tac_If
+    }ETacName;
     
     //struct of three adress code
-    typedef struct tAdressCode{
-        count name;
-        int destination;
-        int paramF;
-        int paramS;
-    }tAdressCode;
-    
-     enum name{
-        mul,div,add,sub,con,ls,gr,lse,gre,eq,neq,push,call,pop,ret,Goto,If;
-    }count;
-    
-    typedef struct {
-        unsigned size;
-        tableTac **tables;
-    }table;
-    
-    typedef tableTac tableTac;
+    typedef struct STacItem{
+        int name;
+        SString destination;
+        SString paramF;
+        SString paramS;
+	int label;
+    }STacItem;
     
     //struct of table
-    typedef struct tableTac{
-        tAdressCode item;
-    };
+    typedef struct STacList{
+        STacItem *item;
+	int size;
+    }STacList;
+    
+    typedef struct STacTable{
+        STacList *list;
+	int size;
+    }STacTable;
+    
+    
+
     
     //inicialization of table 
-    tableTac* table_Init();
+    STacItem STacCreateItem(int name, SString destination, SString paramF, SString paramS, int label);
     
+    STacTable STacTableInit();
+    STacList STacList_Init();
     //dealocation table & set table to NULL
-    void table_Destroy();
-    
+    void STacTableDestroy(STacTable *table);
+    void STacListDestroy(STacList *list);
     //insert new member to table 
-    void tAdressCode_Insert();
-
+    int STacItemInsert(STacList *list, STacItem item);
+    int STacListInsert(STacTable *table, STacList list);
+    
+    int STacFindLabel(STacTable *table, int label, int actualItem, int actualList);
+    
 #ifdef	__cplusplus
 }
 #endif

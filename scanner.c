@@ -26,7 +26,7 @@ SToken tokenInit(int type, char* data, int row, int column){
 }
     
 void tokenDestroy(SToken token){
-    stringDestroy(token);
+    stringDestroy(&token.data);
 }
 
 SToken getToken() {

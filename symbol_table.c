@@ -4,10 +4,11 @@
 
 STable* sTableInit() {
     STable *table;
-    table = (*STable) malloc(sizeof (STable));
-    if (table == NULL)
+    table = (STable*) malloc(sizeof(STable));
+    if (table == NULL){
         return NULL;
-    table->tables = (*SHashtTable) malloc(sizeof (*SHashtTable) * TABALL);
+        }
+    table->tables = (SHashtTable*) malloc(sizeof (SHashtTable*) * TABALL);
     if (table->tables == NULL) {
         free(table);
         return NULL;
@@ -18,8 +19,8 @@ STable* sTableInit() {
 
 int sTablePush(STable *sTable) {
     sTable->top++;
-    if (stack->top % (TABALL - 1) == 0) {
-        sTable->tables = (*SHashtTable) realloc(sTable->tables, sizeof (SHashtTable) * TABALL * (1 + (sizeof (SHashtTable) / TABALL)));
+    if (sTable->top % (TABALL) == 0) {
+        sTable->tables = (SHashtTable*) realloc(sTable->tables, sizeof (SHashtTable) * TABALL * (1 + (sTable->top / TABALL)));
         if (sTable->tables == NULL) {
             sTableFlush(sTable); //Everything is fucked
             return -1;
@@ -41,9 +42,9 @@ SHashtTable* sTableTop(STable *sTable) {
 }
 
 void sTablePop(STable *sTable) {
-    if (stack->top == -1)
+    if (sTable->top == -1)
         return;
-    free(sTable->tables[sTable->top])
+    free(sTable->tables[sTable->top]);
     sTable->top--;
 }
 
