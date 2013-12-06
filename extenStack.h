@@ -21,8 +21,7 @@ extern "C" {
         SExtenStackData *data;
 	int top;
     } SExtenStack;
-  
-  int sizeOfBlocks = 128;
+ 
 
   SExtenStack* stackInit();
   

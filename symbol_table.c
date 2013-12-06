@@ -19,8 +19,8 @@ STable* sTableInit() {
 
 int sTablePush(STable *sTable) {
     sTable->top++;
-    if (sTable->top % (TABALL - 1) == 0) {
-        sTable->tables = (SHashtTable*) realloc(sTable->tables, sizeof (SHashtTable) * TABALL * (1 + (sizeof (SHashtTable) / TABALL)));
+    if (sTable->top % (TABALL) == 0) {
+        sTable->tables = (SHashtTable*) realloc(sTable->tables, sizeof (SHashtTable) * TABALL * (1 + (sTable->top / TABALL)));
         if (sTable->tables == NULL) {
             sTableFlush(sTable); //Everything is fucked
             return -1;
