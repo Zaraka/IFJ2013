@@ -112,7 +112,7 @@ SHTableItem * htableLookup(SHashtTable *t, const char *key) {
     }
 
     /*vytvoreni noveho zaznamu*/
-    item->data = 0;
+    //item->data;
     memcpy(item->key, key, key_size);
     item->next = NULL;
 

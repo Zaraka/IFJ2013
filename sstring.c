@@ -5,7 +5,6 @@
 #define TILDE 126
 #define ALLOCATED 10
 
-
 int sstrlen(char* character) {
     int i = 0;
     while ((character[i] >= SPACE)&&(character[i] <= TILDE)) {
@@ -14,7 +13,7 @@ int sstrlen(char* character) {
     return i;
 }
 
-int stringStrlen(SString string){
+int stringStrlen(SString string) {
     return string.stringSize;
 }
 
@@ -28,7 +27,7 @@ SString stringInit(char* str) {
         return string;
     }
     strcpy(string.string, str);
-    if(string.string[string.stringSize] != '\0'){
+    if (string.string[string.stringSize] != '\0') {
 #ifdef WHINY_STRING
         fprintf(stderr, "Warning. string does not have end! corrected.\n");
 #endif
@@ -39,7 +38,9 @@ SString stringInit(char* str) {
 }
 
 void stringDestroy(SString *string) {
-    free(string->string);  
+    if (string->string != NULL) {
+        free(string->string);
+    }
 }
 
 int stringAddChar(SString *string, char character) {
@@ -71,7 +72,7 @@ SString get_string(int *err_code) {
         *err_code = ERR_INTERNAL;
         return string;
     }
-    
+
     int i = 0;
     while ((string.string[i] = getchar()) != '\n') {
         if (string.string[i] == EOF) {
@@ -109,11 +110,11 @@ int get_substring(SString string, SString *outString, int start, int stop) {
     substring->string[substring->stringSize] = '\0';
 
     if(outString->string != NULL)
-	stringDestroy(outString);
+        stringDestroy(outString);
 
     outString = substring;
-    */
-    
+     */
+
     //lets store our source!
     char *store = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
     strcpy(store, string.string);
@@ -125,7 +126,7 @@ int get_substring(SString string, SString *outString, int start, int stop) {
         outString->string[i] = store[start + i];
     }
     outString->string[outString->stringSize] = '\0';
-    
+
     //fuck of store!
     free(store);
     //my work here is done!
@@ -145,6 +146,6 @@ int put_string(SString string, ...) {
     return paramCount;
 }
 
-int compare_strings(SString fir,SString sec){
-    return strcmp(fir.string,sec.string);
+int compare_strings(SString fir, SString sec) {
+    return strcmp(fir.string, sec.string);
 }

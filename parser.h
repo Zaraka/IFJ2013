@@ -8,13 +8,11 @@
 extern "C" {
 #endif
 
-    typedef struct SASSItem SASSItem;
-
     enum ASS_TYPE {
         LEAF,
         TREE
     };
-    
+
 
     char preced_table[15][15] = {
         {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
@@ -34,6 +32,15 @@ extern "C" {
         {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', ' ', '<', ' '}
     };
 
+    typedef struct SASSItem SASSItem;
+
+    struct SASSItem {
+        SToken token;
+        //TODO data
+        int type;
+        SASSItem *lItem;
+        SASSItem *rItem;
+    };
 
     typedef struct SASS {
         SASSItem *root;
@@ -54,6 +61,8 @@ extern "C" {
      * @return 
      */
     SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
+
+    void destroyTree(SASSItem *tree);
 
     //Will this be enough?
     int precAnalytics(SToken *inputResulToken, SASSItem *resultTree);

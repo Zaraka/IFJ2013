@@ -24,11 +24,11 @@ extern "C" {
     /*how to define null?
      * solved its nil!*/
 
-    union Data {
+    typedef union Data {
         int integer;
         double real;
         SString string;
-    };
+    }Data;
 
     /**
      * data union that stores data

@@ -44,14 +44,14 @@ void stackPush(SExtenStack* stack, SExtenStackData token){
     stack->data[stack->top] = token;
 }
 
-SExtenStackData stackTop(SExtenStack* stack){
+SExtenStackData* stackTop(SExtenStack* stack){
     if(stack->top == -1)
       return NULL;
       
     return (stack->data[stack->top]);
 }
 
-SExtenStackData stackPop(SExtenStack* stack){
+SExtenStackData* stackPop(SExtenStack* stack){
     if(stack->top == -1)
       return NULL;
     
@@ -59,7 +59,7 @@ SExtenStackData stackPop(SExtenStack* stack){
 }
 
 
-SExtenStackData stackGetFirstTerm(SExtenStack* stack){
+SExtenStackData* stackGetFirstTerm(SExtenStack* stack){
     if (stack->top == -1)
       return NULL;
     
