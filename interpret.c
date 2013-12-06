@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "error_codes.h" 
 
+#define sizeOftermStackBlocks 128
 
 int interStart(STacTable *tacTable, SMapTable * mapTable, SHashTable *function){
   ip = 0;
@@ -110,4 +111,44 @@ int InterDoOperation(STacItem *item, SHashtTable *table){
 	  break;
     }
     return 0;
+}
+
+
+StermStack* termStackInit(){
+  StermStack *stack;
+
+  stack = (*StermStack) malloc(sizeof(StermStack));
+  if(stack == NULL)
+    return NULL;
+  
+  stack->data = (*STerm) malloc(sizeof(STerm) * sizeOftermStackBlocks);
+  if(stack->data == NULL){
+    free(stack);
+    return NULL;
+  }
+  
+  stack->size = -1;
+}
+	
+void termStackDestroy(StermStack *stack){
+  free(stack->data);
+  free(stack);
+}
+	
+STerm termStackPop(StermStack *stack){
+  return stack->data[stack->size--];
+}
+	
+void termStackPush(StermStack *stack, STerm term){
+  stack->size++;
+  
+  if(stack->size % (sizeOftermStackBlocks) == 0){
+    stack->data = (StermStack*) realloc(stack->data, sizeof(StermStack) * sizeOftermStackBlocks * (1 + (stack->size / sizeOftermStackBlocks)));
+    if(stack->data == NULL){
+      free(stack);
+      return NULL;
+    }
+  }
+  
+  stack->data[stack->size] = term;
 }

@@ -34,7 +34,7 @@ void stackDestroy(SExtenStack* stack){
 
 void stackPush(SExtenStack* stack, SExtenStackData token){
     stack->top++;
-    if(stack->top % (sizeOfBlocks - 1) == 0){
+    if(stack->top % (sizeOfBlocks) == 0){
 	stack->data = (SExtenStackData*) realloc(stack->data, sizeof(SExtenStackData) * sizeOfBlocks * (1 + (stack->top / sizeOfBlocks)));
 	if(stack->data == NULL){
 	free(stack);

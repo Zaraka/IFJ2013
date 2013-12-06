@@ -10,12 +10,25 @@
 #ifdef	__cplusplus
 extern "C" {
 #endif
-
+	typedef struct StermStack{
+	  STerm *data;
+	  int size;
+	}StermStack;
+  
+  
 	int interStart(STacTable *tacTable, SMapTable * mapTable, SHashTable *function);
   
 	int InterDoOperation(STacItem *item, SHashtTable *table); 
 
-    
+	StermStack* termStackInit();
+	
+	void termStackDestroy(StermStack *stack);
+	
+	STerm termStackPop(StermStack *stack);
+	
+	void termStackPush(StermStack *stack, STerm term);
+	
+	
 #ifdef	__cplusplus
 }
 #endif
