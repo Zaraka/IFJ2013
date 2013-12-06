@@ -146,6 +146,30 @@ int put_string(SString string, ...) {
     return paramCount;
 }
 
+<<<<<<< HEAD
+int compare_strings(SString fir,SString sec){
+    return strcmp(fir.string,sec.string);
+}
+
+SString concate_string(SString fir,SString sec){
+    int size = fir.stringSize + sec.stringSize;
+    SString string;
+    string.string = (char*) malloc(ALLOCATED * (size / ALLOCATED + 1));
+    int i = 0;
+    int lenF = stringStrlen(fir);
+    int length = lenF+stringStrlen(sec);
+    while(i<length){
+        if(lenF>i){
+            string.string[i]=fir.string[i];
+        }else{
+            string.string[i]=sec.string[i-lenF];
+        }
+        i++;
+    }
+    
+    return string;
+=======
 int compare_strings(SString fir, SString sec) {
     return strcmp(fir.string, sec.string);
+>>>>>>> c550107f04e1ca777daef3ab5f1b9b16662159f7
 }
