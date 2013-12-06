@@ -18,6 +18,7 @@ extern "C" {
         STRING = 2,
         NIL = 3,
         EMPTY = 4,
+        BOOL = 5,
         FUNCTION
     };
 
@@ -28,8 +29,10 @@ extern "C" {
         int integer;
         double real;
         SString string;
+        bool boolean;
     }Data;
 
+    
     /**
      * data union that stores data
      * type what type of data is stored

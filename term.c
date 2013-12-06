@@ -40,8 +40,13 @@ bool boolval(STerm term) {
 
                 return true;
             }
+            break;
+            
+        case DATA_TYPE.BOOL:
+            return term.data.boolean;
+            break;
     }
-    break;
+    
 }
 
 double doubleval(STerm term) {
@@ -98,6 +103,10 @@ double doubleval(STerm term) {
             free(newString);
             return resultD;
 
+            break;
+            
+        case DATA_TYPE.REAL:
+            return term.data.real;
             break;
     }
 
@@ -159,6 +168,10 @@ int intval(STerm term) {
             return resultI;
 
             break;
+            
+        case DATA_TYPE.INT:
+            return term.data.integer;
+            break;
     }
 }
 
@@ -206,6 +219,10 @@ STerm strval(STerm term) {
             return term;
 
             break;
-
+            
+        case DATA_TYPE.STRING:
+            return term.data.string;
+            break;
+      
     }
 }
