@@ -159,7 +159,7 @@ SString concate_string(SString fir,SString sec){
     int lenF = stringStrlen(fir);
     int length = lenF+stringStrlen(sec);
     while(i<length){
-        if(lenF<i){
+        if(lenF>i){
             string.string[i]=fir.string[i];
         }else{
             string.string[i]=sec.string[i-lenF];
