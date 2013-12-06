@@ -3,6 +3,7 @@
 
 #include "scanner.h"
 #include "extenStack.h"
+#include "hash_table.h"
 
 #ifdef	__cplusplus
 extern "C" {
@@ -31,6 +32,11 @@ extern "C" {
         {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', ' ', '>', ' ', '>'},
         {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', ' ', '<', ' '}
     };
+    
+    typedef struct SMapTable{
+        SHashtTable *tables;
+        int size;
+    }SMapTable;
 
     typedef struct SASSItem SASSItem;
 
