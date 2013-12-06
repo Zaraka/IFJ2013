@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include "error_codes.h"
 
+#define TacBlockList 256  
+#define TacBlockTable 64 
+
     STacList STacList_Init(){
 	STacList list;
 	//list = (STacList*) malloc(sizeof(STacList));

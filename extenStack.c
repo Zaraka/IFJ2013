@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#define sizeOfBlocks 128
 
 void stackPrint( SExtenStack* ptrstack) {
 	int maxi = ptrstack->top;

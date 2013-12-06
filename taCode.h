@@ -2,15 +2,13 @@
 #define	TACODE_H
 
 #include <stdio.h>
-
-#define TAB_SIZE 128
+#include "sstring.h"
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
   
-    int TacBlockList = 256;  
-    int TacBlockTable = 64; 
+
   
     enum name{
         tac_mul,
@@ -35,9 +33,9 @@ extern "C" {
     //struct of three adress code
     typedef struct STacItem{
         int name;
-        int destination;
-        int paramF;
-        int paramS;
+        SString destination;
+        SString paramF;
+        SString paramS;
     }STacItem;
     
     //struct of table
