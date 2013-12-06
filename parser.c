@@ -476,7 +476,7 @@ SToken advGetToken() {
 
 int precAnalytics(SToken *inputResulToken, SASSItem * resultTree) {
     SToken input = *inputResulToken;
-    SExtenStackData* top, current, current2, current3, opener;
+    SExtenStackData top, current, current2, current3, opener;
 
     top.token = tokenInit(LEX_SEMICOLON, " ", 0, 0);
     top.tree = NULL;

@@ -8,7 +8,7 @@ void stackPrint( SExtenStack* ptrstack) {
 
 	printf ("--- BOTTOM [ ");
 	for ( int i=0; i<=maxi; i++ )
-		put_string(ptrstack->data->token[i].data, NULL);
+		put_string(ptrstack->data[i].token.data, NULL);
 	printf (" ] TOP ---\n");
 }
 
@@ -34,7 +34,7 @@ void stackDestroy(SExtenStack* stack){
 void stackPush(SExtenStack* stack, SExtenStackData token){
     stack->top++;
     if(stack->top % (sizeOfBlocks - 1) == 0){
-	stack->data = (SExtenStackData*) realloc(stack->data, sizeof(SExtenStackData) * sizeOfBlocks * (1 + (sizeof(SExtenStackData) / sizeOfBlocks)));
+	stack->data = (SExtenStackData*) realloc(stack->data, sizeof(SExtenStackData) * sizeOfBlocks * (1 + (stack->top / sizeOfBlocks)));
 	if(stack->data == NULL){
 	free(stack);
 	return;
@@ -44,31 +44,41 @@ void stackPush(SExtenStack* stack, SExtenStackData token){
     stack->data[stack->top] = token;
 }
 
-SExtenStackData* stackTop(SExtenStack* stack){
-    if(stack->top == -1)
-      return NULL;
+SExtenStackData stackTop(SExtenStack* stack){
+    SExtenStackData error;
+    error.top = -2;
+    
+    if(stack->top == -1){
+      return error;
+    }
       
     return (stack->data[stack->top]);
 }
 
-SExtenStackData* stackPop(SExtenStack* stack){
-    if(stack->top == -1)
-      return NULL;
+SExtenStackData stackPop(SExtenStack* stack){
+    SExtenStackData error;
+    error.top = -2;
+    if(stack->top == -1){
+      return error;
+    }
     
     return (stack->data[stack->top--]);
 }
 
 
-SExtenStackData* stackGetFirstTerm(SExtenStack* stack){
-    if (stack->top == -1)
-      return NULL;
+SExtenStackData stackGetFirstTerm(SExtenStack* stack){
+    SExtenStackData error;
+    error.top = -2;
+    if (stack->top == -1){
+      return error;
+    }
     
     int current = stack->top;
     
-    while(stack->data[stack->top].type == NON_TERM){
+    while(stack->data[stack->top].token.type == NON_TERM){
       current--;
       if(current < 0){
-	return NULL;	
+	return error;	
       }
     }
     

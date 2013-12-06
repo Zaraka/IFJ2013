@@ -32,11 +32,11 @@ extern "C" {
   
   void stackPush(SExtenStack* stack, SExtenStackData token);
 
-  SExtenStackData* stackTop(SExtenStack* stack);
+  SExtenStackData stackTop(SExtenStack* stack);
   
-  SExtenStackData* stackPop(SExtenStack* stack);
+  SExtenStackData stackPop(SExtenStack* stack);
  
-  SExtenStackData* stackGetFirstTerm(SExtenStack* stack);
+  SExtenStackData stackGetFirstTerm(SExtenStack* stack);
 
 
 #ifdef	__cplusplus
