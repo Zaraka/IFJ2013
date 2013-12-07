@@ -21,34 +21,38 @@ int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function)
 
 int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, int actualTable, STermStack *stack){
   int ip = 0, error;
-  SHTableItem *destination, *paramF, *paramS;
+  SHTableItem *destination, *paramF;
   
   
   while(ip < tacTable->list[actualTable].size){
       if (tacTable->list[actualTable].item[ip].name <= tac_neq){
-	  error = interDoOperation(tacTable->list[actualTable].item[ip], mapTable.tables[actualTable]);
+	  error = interDoOperation( &(tacTable->list[actualTable].item[ip]), mapTable->tables[actualTable]);
 	  if(error != 0 )
 	      return error;
 	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_push){
-	  paramF = htableLookup(mapTable.tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
+	  paramF = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
 	  termStackPush(stack, paramF->data);
+	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_pop){
-	  destination = htableLookup(mapTable.tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
+	  destination = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
 	  destination->data = termStackPop(stack);
+	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_goto){ 
-	  ip = STacFindLabel(tacTable->list[actualTable], strtol(tacTable->list[actualTable].item[ip].paramF.string), ip);
+	  ip = STacFindLabel(&(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
+	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_if){
-	  paramF = htableLookup(mapTable.tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
-	  if(boolval(paramF.data) == false){
-	      ip = STacFindLabel(tacTable->list[actualTable], strtol(tacTable->list[actualTable].item[ip].paramF.string), ip);
+	  paramF = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
+	  if(boolval(paramF->data) == false){
+	      ip = STacFindLabel( &(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
 	  }
+	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_call){ 
 	  paramF = htableLookup(function, tacTable->list[actualTable].item[ip].paramF.string);
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
-	    destination = htableLookup(mapTable.tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
+	    destination = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
 	  
-	  error = interRekRun(tacTable, mapTable, function, paramF->data.integer, stack);
+	  error = interRekRun(tacTable, mapTable, function, paramF->data.data.integer, stack);
 	  if(error != 0)
 	    return error;
 	  
@@ -56,8 +60,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
 	    destination->data = termStackPop(stack);
 	  else
 	    termStackPop(stack);
+	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
-	  paramF = htableLookup(mapTable.tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
+	  paramF = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
 	  
 	  termStackPush(stack, paramF->data);
 	  
@@ -67,6 +72,8 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
       
       ip++;
   }
+  
+  return 0;
 }
 
 

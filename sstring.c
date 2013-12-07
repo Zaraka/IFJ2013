@@ -168,7 +168,4 @@ SString concate_string(SString fir,SString sec){
     }
     
     return string;
-
-int compare_strings(SString fir, SString sec) {
-    return strcmp(fir.string, sec.string);
 }
