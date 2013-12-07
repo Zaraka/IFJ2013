@@ -104,19 +104,19 @@
       return 0; 
     }
     
-    int STacFindLabel(STacTable *table, int label, int actualItem, int actualList){
-	for(int i = actualItem; i < table->list[actualList].size ; i++){
-	    if( table->list[actualList].item[i].label == label )
+    int STacFindLabel(STacList *list, int label, int actualItem){
+	for(int i = actualItem; i < list->size ; i++){
+	    if( list->item[i].label == label )
 	      return i;
-	    else if(table->list[actualList].item[i].label > label)
+	    else if(list->item[i].label > label)
 	      break;
 	      
 	}
       
 	for(int i = actualItem; i > 0; i--){
-	    if( table->list[actualList].item[i].label == label )
+	    if( list->item[i].label == label )
 	      return i;      
 	}
       
-      return 0;
+      return -1;
     }
