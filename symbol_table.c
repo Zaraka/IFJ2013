@@ -1,17 +1,18 @@
 #include "symbol_table.h"
+#include "error_codes.h"
 
 #define TABALL 64
 
 SMapTable* initSMap() {
     SMapTable* map = (SMapTable*) malloc(sizeof (SMapTable));
     if (map == NULL) {
-        return ERR_INTERNAL;
+        return NULL;
     }
 
-    map->tables = (SHashtTable*) malloc(sizeof (SHashtTable*) * TABALL);
+    map->tables = (SHashtTable**) malloc(sizeof (SHashtTable*) * TABALL);
     if (map->tables == NULL) {
         free(map);
-        return ERR_INTERNAL;
+        return NULL;
     }
 
     return map;
@@ -20,8 +21,8 @@ SMapTable* initSMap() {
 int insertSMap(SMapTable* map) {
     map->size++;
     if (map->size % (TABALL) == 0) {
-        map->tables = (SHashtTable*) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
-        if (map->tables = NULL) {
+        map->tables = (SHashtTable**) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
+        if (map->tables == NULL) {
             //TODO FREE
             return ERR_INTERNAL;
         }
@@ -31,12 +32,13 @@ int insertSMap(SMapTable* map) {
     if (table == NULL) {
         return ERR_INTERNAL;
     }
-    map[map->size] = table;
+    map->tables[map->size] = table;
+    return 0;
 }
 
 void destroySMap(SMapTable* map) {
     for (int i = 0; i < map->size; i++) {
-        hTableFree(map[i]);
+        htableFree(map->tables[i]);
     }
     free(map);
 }
@@ -47,7 +49,7 @@ STable* sTableInit() {
     if (table == NULL) {
         return NULL;
     }
-    table->tables = (SHashtTable*) malloc(sizeof (SHashtTable*) * TABALL);
+    table->tables = (SHashtTable**) malloc(sizeof (SHashtTable*) * TABALL);
     if (table->tables == NULL) {
         free(table);
         return NULL;
@@ -59,7 +61,7 @@ STable* sTableInit() {
 int sTablePush(STable *sTable) {
     sTable->top++;
     if (sTable->top % (TABALL) == 0) {
-        sTable->tables = (SHashtTable*) realloc(sTable->tables, sizeof (SHashtTable*) * TABALL * (1 + (sTable->top / TABALL)));
+        sTable->tables = (SHashtTable**) realloc(sTable->tables, sizeof (SHashtTable*) * TABALL * (1 + (sTable->top / TABALL)));
         if (sTable->tables == NULL) {
             sTableFlush(sTable); //Everything is fucked
             return -1;
@@ -67,7 +69,7 @@ int sTablePush(STable *sTable) {
     }
 
     //need to allocate another table
-    sTable->tables[sTable->top] = hTableInit(HASH_TABLE_SIZE);
+    sTable->tables[sTable->top] = htableInit(HASH_TABLE_SIZE);
     if (sTable->tables[sTable->top] == NULL) {
         return -1;
     }
@@ -77,7 +79,7 @@ int sTablePush(STable *sTable) {
 SHashtTable* sTableTop(STable *sTable) {
     if (sTable->top == -1)
         return NULL;
-    return &(sTable->tables[sTable->top]);
+    return (sTable->tables[sTable->top]);
 }
 
 void sTablePop(STable *sTable) {

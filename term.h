@@ -1,12 +1,8 @@
 #ifndef TERM_H
 #define	TERM_H
 
-#include <stdio.h>
-#include <ctype.h>
-#include <stdbool.h>
-#include <string.h>
-#include <stdlib.h>
 #include "sstring.h"
+#include <stdbool.h>
 
 #ifdef	__cplusplus
 extern "C" {
@@ -42,34 +38,29 @@ extern "C" {
         int type;
     } STerm;
     
-    
-    /**
-     * @param string from what term will create
-     * @param type DATA_TYPE
-     * @return initializited term
-     */
-    STerm initTerm(STerm term);
-    
     /**
      * 
-     * @param size for newString what will be inicialized
-     * @return allocated new string
+     * OMG kdo tohle implementoval by měl dostat facku a nejlépe tak deset, 
+     * tohle je tak moc špatně on so many levels, můj ty bože
+     * Opraveno Nikitou
+     * 
+     * P.S: SAKRA, VŽDYŤ TOHLE MĚLA BÝT NEJLEHČÍ KNIHOVNA Z CELÉHO PARSERU
+     * 
      */
-    STerm initNewString(int size);
     
     
     /**
      * will cleanup STerm
      */
-    void destroyTerm(STerm term);
+    void destroyTerm(STerm *term);
     
-    bool boolval(STerm term);
+    bool boolval(STerm *term);
     
-    double doubleval(STerm term);
+    double doubleval(STerm *term);
     
-    int intval(STerm term);
+    int intval(STerm *term);
     
-    SString strval(STerm term);
+    SString strval(STerm *term);
     
     
 
