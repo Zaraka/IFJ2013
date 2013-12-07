@@ -9,6 +9,8 @@ int interStart(STacTable *tacTable, SMapTable * mapTable, SHashTable *function){
   STermStack *stack;
   
   stack = termStackInit();
+  if(stack == NULL)
+    return ERR_INTERNAL;
   
   returnCode = interRekRun(tacTable, mapTable, function, actualTable, stack)
   
