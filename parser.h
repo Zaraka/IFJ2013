@@ -66,7 +66,7 @@ extern "C" {
     void destroyTree(SASSItem *tree);
 
     //Will this be enough?
-    int precAnalytics(SToken *inputResulToken, SASSItem *resultTree);
+    int precAnalytics(SToken *inputResulToken, SASSItem *resultTree, int table);
 
     int parse(const char* filename);
 
@@ -77,7 +77,7 @@ extern "C" {
      * to IDENT
      * @return 
      */
-    SToken advGetToken();
+    SToken advGetToken(int table);
 
     /**
      * Well I don't really use this

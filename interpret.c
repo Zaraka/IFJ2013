@@ -4,27 +4,27 @@
 
 #define sizeOftermStackBlocks 128
 
-int interStart(STacTable *tacTable, SMapTable * mapTable, SHashTable *function){
+int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function){
   int actualTable = 0, returnCode;
   STermStack *stack;
   
   stack = termStackInit();
   
-  returnCode = interRekRun(tacTable, mapTable, function, actualTable, stack)
+  returnCode = interRekRun(tacTable, mapTable, function, actualTable, stack);
   
   termStackDestroy(stack);
   
-  return returnCode
+  return returnCode;
 }
 
-int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashTable *function, int actualTable, STermStack *stack){
+int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, int actualTable, STermStack *stack){
   int ip = 0, error;
   SHTableItem *destination, *paramF, *paramS;
   
   
   while(ip < tacTable->list[actualTable].size){
       if (tacTable->list[actualTable].item[ip].name <= tac_neq){
-	  error = interDoOperation(tacTable->list[actualTable].item[ip], mapTable.tables[actualTable])
+	  error = interDoOperation(tacTable->list[actualTable].item[ip], mapTable.tables[actualTable]);
 	  if(error != 0 )
 	      return error;
 	  

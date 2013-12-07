@@ -7,34 +7,38 @@ SMapTable* initSMap() {
     if (map == NULL) {
         return ERR_INTERNAL;
     }
-    
+
     map->tables = (SHashtTable*) malloc(sizeof (SHashtTable*) * TABALL);
     if (map->tables == NULL) {
         free(map);
         return ERR_INTERNAL;
     }
-    
+
     return map;
 }
 
 int insertSMap(SMapTable* map) {
-    SHashtTable* table = htableInit(HASH_TABLE_SIZE);
-    if(table == NULL){
-        return ERR_INTERNAL;
-    }
-    
     map->size++;
-    if(map->size % (TABALL) == 0){
+    if (map->size % (TABALL) == 0) {
         map->tables = (SHashtTable*) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
-        if(map->tables = NULL){
+        if (map->tables = NULL) {
             //TODO FREE
             return ERR_INTERNAL;
         }
     }
+
+    SHashtTable* table = htableInit(HASH_TABLE_SIZE);
+    if (table == NULL) {
+        return ERR_INTERNAL;
+    }
+    map[map->size] = table;
 }
 
-void destroySMap() {
-
+void destroySMap(SMapTable* map) {
+    for (int i = 0; i < map->size; i++) {
+        hTableFree(map[i]);
+    }
+    free(map);
 }
 
 STable* sTableInit() {
