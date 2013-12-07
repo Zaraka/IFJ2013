@@ -32,11 +32,6 @@ extern "C" {
         {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', ' ', '>', ' ', '>'},
         {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', ' ', '<', ' '}
     };
-    
-    typedef struct SMapTable{
-        SHashtTable *tables;
-        int size;
-    }SMapTable;
 
     typedef struct SASSItem SASSItem;
 

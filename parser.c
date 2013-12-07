@@ -16,8 +16,9 @@ int ruleIdidList(SToken token, SASSItem *tree);
 int ruleItemList(SToken token, SASSItem *tree);
 
 SHashtTable *_functionsTable;
-STable *_globalTable;
 SASS *_tree;
+SMapTable *map;
+static int functionsNum = 0;
 
 int parse(const char* filename) {
     //Setup Scanner
@@ -28,9 +29,9 @@ int parse(const char* filename) {
     //Initialization
     //Parser should define Symbol table for functions and global symbol table
     _functionsTable = htableInit(HASH_TABLE_SIZE);
-    _globalTable = sTableInit();
-    sTablePush(_globalTable);
+    map = initSMap();
 
+    
     _tree->root = NULL;
 
 
@@ -90,6 +91,10 @@ int ruleStList(SToken token, SASSItem *tree) {
         tokenDestroy(token);
         token = advGetToken();
         if (token.type == LEX_WORD) {
+            // put this into functionsHashTable!
+            SHTableItem *function = htableLookup(_functionsTable, token.data.string);
+            function->data.data.string = stringInit(token.data.string);
+            function->data.type = STRING;
             token.type = LEX_FUNCTION;
             tree->lItem = createTree(token, NULL, NULL);
             token = advGetToken();
@@ -438,6 +443,7 @@ SToken advGetToken() {
         item->data.type = EMPTY;
     } else if (token.type == LEX_WORD) {
         //Handle functions
+        //or do nothing, because this is stupid
     } else if (token.type == LEX_INT) {
         //convert int to string
         char name[10];
