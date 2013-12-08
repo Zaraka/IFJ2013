@@ -146,11 +146,14 @@ int put_string(SString string, ...) {
     return paramCount;
 }
 
+<<<<<<< HEAD
+=======
 
 int compare_strings(SString fir,SString sec){
     return strcmp(fir.string,sec.string);
 }
 
+>>>>>>> f992eae1bf2ac58fcaa4c2658a68348b596913fd
 SString concate_string(SString fir,SString sec){
     int size = fir.stringSize + sec.stringSize;
     SString string;
@@ -168,4 +171,12 @@ SString concate_string(SString fir,SString sec){
     }
     
     return string;
+<<<<<<< HEAD
 }
+int compare_strings(SString fir, SString sec) {
+    return strcmp(fir.string, sec.string);
+
+}
+=======
+}
+>>>>>>> f992eae1bf2ac58fcaa4c2658a68348b596913fd
