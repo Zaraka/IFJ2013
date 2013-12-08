@@ -4,7 +4,7 @@
 #include "symbol_table.h"
 #include "term.h"
 
-#define DEBUG
+#define DEBUG true
 
 char preced_table[15][15] = {
     {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
