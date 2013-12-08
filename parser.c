@@ -289,7 +289,7 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
             tokenDestroy(token);
             token = advGetToken(table);
             if (testExpr(token)) {
-                if (precAnalytics(&token, tree->lItem, table)) {
+                if (precAnalytics(&token, &(tree->lItem), table)) {
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -341,7 +341,7 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
-                if (precAnalytics(&token, tree->lItem, table)) {
+                if (precAnalytics(&token, &(tree->lItem), table)) {
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -479,7 +479,7 @@ int ruleAssignList(SToken token, SASSItem *tree, int table) {
     printf("rule ASSIGN LIST\n");
 #endif
     if (testExpr(token)) {
-        if (precAnalytics(&token, tree, table)) {
+        if (precAnalytics(&token, &tree, table) == 0) {
             return 0;
         } else {
             return ERR_SYNTAX;
@@ -522,7 +522,7 @@ int ruleItemList(SToken token, SASSItem * tree, int table) {
     printf("rule ITEM-LIST\n");
 #endif
     if (testExpr(token)) {
-        if (precAnalytics(&token, tree->lItem, table) == 0) {
+        if (precAnalytics(&token, &(tree->lItem), table) == 0) {
             tokenDestroy(token);
             return ruleItemList(token, tree->rItem, table);
         } else {
@@ -632,11 +632,11 @@ SToken advGetToken(int table) {
     return token;
 }
 
-int precAnalytics(SToken *inputResulToken, SASSItem * resultTree, int table) {
+int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
     SToken input = *inputResulToken;
     SExtenStackData top, current, current2, current3, opener;
 
-    top.token = tokenInit(LEX_SEMICOLON, " ", 0, 0);
+    top.token = tokenInit(LEX_SEMICOLON, ";", 0, 0);
     top.tree = NULL;
 
     opener.token = tokenInit(NON_TERM, "<", 0, 0);
@@ -663,13 +663,13 @@ int precAnalytics(SToken *inputResulToken, SASSItem * resultTree, int table) {
                 input = advGetToken(table);
                 break;
             case '>':
-                if (stack->data[stack->top - 1].token.data.string[0] == '<' && stack->data[stack->top - 1].token.type == LEX_IDENT) {
+                if (stack->data[stack->top].token.type == LEX_IDENT && stack->data[stack->top - 1].token.data.string[0] == '<') {
                     current = stackPop(stack);
                     stackPop(stack);
                     current.tree = createLeaf(current.token);
                     current.token.type = NON_TERM;
                     stackPush(stack, current);
-                } else if (stack->data[stack->top - 2].token.data.string[0] == '<' && stack->data[stack->top - 1].token.type < 12) {
+                } else if (stack->data[stack->top - 1].token.type < 12 && stack->data[stack->top - 2].token.data.string[0] == '<') {
                     current = stackPop(stack);
                     current2 = stackPop(stack);
                     current3 = stackPop(stack);
@@ -692,14 +692,17 @@ int precAnalytics(SToken *inputResulToken, SASSItem * resultTree, int table) {
 	#endif
 	
         top = stackGetFirstTerm(stack);
-    } while (top.token.type != LEX_SEMICOLON && (input.type != LEX_SEMICOLON || input.type != LEX_BRACKET_R_R));
-
+    } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R)));
+    
+    top = stackPop(stack);
+    
     inputResulToken->type = input.type;
     inputResulToken->data = input.data;
     inputResulToken->row = input.row;
     inputResulToken->column = input.column;
 
-    resultTree = top.tree;
+    *resultTree = top.tree;
+
 
     tokenDestroy(top.token);
     stackDestroy(stack);

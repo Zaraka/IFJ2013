@@ -63,7 +63,7 @@ SExtenStackData stackPop(SExtenStack* stack){
       return error;
     }
     
-    return (stack->data[stack->top--]);
+    return (stack->data[(stack->top)--]);
 }
 
 
@@ -76,7 +76,7 @@ SExtenStackData stackGetFirstTerm(SExtenStack* stack){
     
     int current = stack->top;
     
-    while(stack->data[stack->top].token.type == NON_TERM){
+    while(stack->data[current].token.type == NON_TERM){
       current--;
       if(current < 0){
 	return error;	
