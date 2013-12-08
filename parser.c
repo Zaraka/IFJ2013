@@ -289,7 +289,7 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
             tokenDestroy(token);
             token = advGetToken(table);
             if (testExpr(token)) {
-                if (precAnalytics(&token, tree->lItem, table)) {
+                if (precAnalytics(&token, tree->lItem, table) == 0) {
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -341,7 +341,7 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
-                if (precAnalytics(&token, tree->lItem, table)) {
+                if (precAnalytics(&token, tree->lItem, table)  == 0) {
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -479,7 +479,7 @@ int ruleAssignList(SToken token, SASSItem *tree, int table) {
     printf("rule ASSIGN LIST\n");
 #endif
     if (testExpr(token)) {
-        if (precAnalytics(&token, tree, table)) {
+        if (precAnalytics(&token, tree, table)  == 0) {
             return 0;
         } else {
             return ERR_SYNTAX;
