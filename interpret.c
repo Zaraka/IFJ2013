@@ -43,7 +43,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
 	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_if){
 	  paramF = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
-	  if(boolval(paramF->data) == false){
+	  if(boolval(&(paramF->data)) == false){
 	      ip = STacFindLabel( &(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
 	  }
 	  
@@ -93,10 +93,10 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	      destination->data.data.real = paramF->data.data.real * paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real * doubleval(paramS->data);
+	      destination->data.data.real = paramF->data.data.real * doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(paramF->data) * paramS->data.data.real;
+	      destination->data.data.real = doubleval(&(paramF->data)) * paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -116,10 +116,10 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	      destination->data.data.real = paramF->data.data.real / paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real / doubleval(paramS->data);
+	      destination->data.data.real = paramF->data.data.real / doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(paramF->data) / paramS->data.data.real;
+	      destination->data.data.real = doubleval(&(paramF->data)) / paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -134,10 +134,10 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	      destination->data.data.real = paramF->data.data.real + paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real + doubleval(paramS->data);
+	      destination->data.data.real = paramF->data.data.real + doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(paramF->data) + paramS->data.data.real;
+	      destination->data.data.real = doubleval(&(paramF->data)) + paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -152,10 +152,10 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	      destination->data.data.real = paramF->data.data.real - paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real - doubleval(paramS->data);
+	      destination->data.data.real = paramF->data.data.real - doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(paramF->data) - paramS->data.data.real;
+	      destination->data.data.real = doubleval(&(paramF->data)) - paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -164,7 +164,7 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	  
 	case tac_con:
 	    if(paramF->data.type == STRING || paramS->data.type == STRING){
-	      destination->data.data.string = concate_string(strval(paramF->data), strval(paramS->data));
+	      destination->data.data.string = concate_string(strval(&(paramF->data)), strval(&(paramS->data)));
 	    }else{
 	      return ERR_ARR;
 	    }	  	  
@@ -399,64 +399,64 @@ bool interCheckZero(STerm term){
     return false;
 }*/
 
-int checkInBuildFunction(SMapTable * mapTable, SHashtTable *table, STermStack *stack){
+int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
   SHTableItem *destination;
   STerm param, param2, param3;
   int error = 0;
   
-  //item.paramF;
+  //item->paramF;
   destination = htableLookup(table, item->destination.string);
   
-  if(strcmp(item.paramF.string, "boolval")){	//boolval(term)
+  if(strcmp(item->paramF.string, "boolval")){	//boolval(term)
 	param = termStackPop(stack);
-	destination.data.type = BOOL;
-	destination.data.data.boolean = boolval(&param);
+	destination->data.type = BOOL;
+	destination->data.data.boolean = boolval(&param);
 	return error;
 	
-  }else if(strcmp(item.paramF.string, "doubleval")){	//doubleval(term)
+  }else if(strcmp(item->paramF.string, "doubleval")){	//doubleval(term)
 	param = termStackPop(stack);
-	destination.data.type = REAL;
-	destination.data.data.real = doubleval(&param);
+	destination->data.type = REAL;
+	destination->data.data.real = doubleval(&param);
 	return error;
 	
-  }else if(strcmp(item.paramF.string, "intval")){	//intval(term)
+  }else if(strcmp(item->paramF.string, "intval")){	//intval(term)
 	param = termStackPop(stack);
-	destination.data.type = INT;
-	destination.data.data.integer = intval(&param);
+	destination->data.type = INT;
+	destination->data.data.integer = intval(&param);
 	return error;
       
-  }else if(strcmp(item.paramF.string, "strval")){	//strvalval(term)
+  }else if(strcmp(item->paramF.string, "strval")){	//strvalval(term)
 	param = termStackPop(stack);
-	destination.data.type = STRING;
-	destination.data.data.string = strval(&param);
+	destination->data.type = STRING;
+	destination->data.data.string = strval(&param);
 	return error;
       
-  }else if(strcmp(item.paramF.string, "get_string")){	//get_string()
-	destination.data.type = STRING;
-	destination.data.data.string = get_string(&error);
+  }else if(strcmp(item->paramF.string, "get_string")){	//get_string()
+	destination->data.type = STRING;
+	destination->data.data.string = get_string(&error);
 	return error;
 	
-  }else if(strcmp(item.paramF.string, "put_string")){	//put_string(string, string, ...)
+  }else if(strcmp(item->paramF.string, "put_string")){	//put_string(string, string, ...)
 	
 	
-  }else if(strcmp(item.paramF.string, "strlen")){  	//strlen(string)
+  }else if(strcmp(item->paramF.string, "strlen")){  	//strlen(string)
 	param = termStackPop(stack);
-	destination.data.type = INT;
-	destination.data.data.integer = stringStrlen(strval(param));
+	destination->data.type = INT;
+	destination->data.data.integer = stringStrlen(strval(&(param)));
 	return error;
       
-  }else if(strcmp(item.paramF.string, "get_substring")){	//get_substring(string, integer, integer)
+  }else if(strcmp(item->paramF.string, "get_substring")){	//get_substring(string, integer, integer)
 	param3 = termStackPop(stack);
 	param2 = termStackPop(stack);
 	param = termStackPop(stack);
-	destination.data.type = STRING;
-	error = get_substring(strval(param), , intval(param2), intval(param3));
-	destination.data.data.string
+	destination->data.type = STRING;
+	//error = get_substring(strval(&param), , intval(&param2), intval(&param3));
+	//destination->data.data.string;
 	return error;
 	
-  }else if(strcmp(item.paramF.string, "find_string")){	//find_string(string, string)
+  }else if(strcmp(item->paramF.string, "find_string")){	//find_string(string, string)
       
-  }else if(strcmp(item.paramF.string, "sort_string")){	//sort_string(string)
+  }else if(strcmp(item->paramF.string, "sort_string")){	//sort_string(string)
       
   }
   
