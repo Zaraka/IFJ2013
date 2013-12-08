@@ -18,6 +18,11 @@ SMapTable* initSMap() {
     return map;
 }
 
+/**
+ * insertSMap
+ * @param map to insert a table
+ * @return 0 if success ERR_INTERNAL if fail
+ */
 int insertSMap(SMapTable* map) {
     map->size++;
     if (map->size % (TABALL) == 0) {

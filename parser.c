@@ -4,6 +4,26 @@
 #include "symbol_table.h"
 #include "term.h"
 
+#define DEBUG
+
+char preced_table[15][15] = {
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '=', '<', ' '},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '=', '>', ' ', '>'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', ' ', '>', ' ', '>'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', ' ', '<', ' '}
+};
+
 //---------------------LL RULES HERE----------------------------
 int ruleStart(SToken token, SASSItem *tree);
 int ruleStList(SToken token, SASSItem *tree);
@@ -19,11 +39,30 @@ SHashtTable *_functionsTable;
 SASS *_tree;
 SMapTable *_map;
 
+void printASS(SASSItem *item, int indent) {
+    if (item != NULL) {
+        if (item->lItem) printASS(item->lItem, indent + 4);
+        if (item->rItem) printASS(item->rItem, indent + 4);
+        if (indent) {
+            printf("%*c", indent, ' ');
+        }
+        printf("%d\n", item->token.type);
+    }
+}
+
 int parse(const char* filename) {
+#ifdef DEBUG
+    printf("start parser\n");
+#endif
+
     //Setup Scanner
     if (!initScanner(filename)) {
         return ERR_INTERNAL;
     }
+
+#ifdef DEBUG
+    printf("initialize maps and trees\n");
+#endif
 
     //Initialization
     //Parser should define Symbol table for functions and global symbol table
@@ -31,15 +70,23 @@ int parse(const char* filename) {
     _map = initSMap();
     //Let us create global table!
     insertSMap(_map);
-    
+    _tree = (SASS*) malloc(sizeof (SASS));
+    if (_tree == NULL) {
+        return ERR_INTERNAL;
+    }
     _tree->root = NULL;
-
 
     SToken token = advGetToken(0);
     int result = ruleStart(token, _tree->root);
     if (result != 0) {
         return ERR_SYNTAX;
     }
+
+#ifdef DEBUG
+    printf("print ASS\n");
+#endif
+
+    printASS(_tree->root, 0);
 
     //Scanner should be no required after this line
     destroyScanner();
@@ -67,12 +114,13 @@ int testExpr(SToken token) {
  * @return
  */
 int ruleStart(SToken token, SASSItem *tree) {
+#ifdef DEBUG
+    printf("rule START\n");
+#endif
     if (token.type == LEX_PHP_START) {
-        tokenDestroy(token);
-        token = advGetToken(0);
-        token.type = LEX_BEFORE_AFTER;
         tree = createTree(token, NULL, NULL);
-        return ruleStList(token, tree);
+        token = advGetToken(0);
+        return ruleStList(token, tree->lItem);
     } else {
         return -1;
     }
@@ -85,19 +133,33 @@ int ruleStart(SToken token, SASSItem *tree) {
  * @return
  */
 int ruleStList(SToken token, SASSItem *tree) {
+#ifdef DEBUG
+    printf("rule ST-LIST\n");
+#endif
+    printf("%s", getTokenType(token.type));
     if (token.type == LEX_ENDOF) {
         return 0;
-    } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "function") == 0) {
+    } else if (token.type == LEX_KEYWORD && (strcmp("function", token.data.string) == 0)) {
         tokenDestroy(token);
         token = advGetToken(0);
         if (token.type == LEX_WORD) {
             // put this into functionsHashTable!
             SHTableItem *function = htableLookup(_functionsTable, token.data.string);
-            insertSMap(_map); //insert function symbol table
+            if(function == NULL){
+                return ERR_INTERNAL;
+            }
+            //insert function symbol table
+            if(insertSMap(_map) == ERR_INTERNAL){
+                return ERR_INTERNAL;
+            } 
             function->data.data.integer = _map->size;
             function->data.type = INT;
             token.type = LEX_FUNCTION;
             tree->lItem = createTree(token, NULL, NULL);
+            fprintf(stderr, "This is not going to write!!\n");
+            if(tree->lItem == NULL){
+                return ERR_INTERNAL;
+            }
             token = advGetToken(0);
             if (token.type == LEX_BRACKET_R_L) {
                 SToken idToken = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
@@ -130,6 +192,7 @@ int ruleStList(SToken token, SASSItem *tree) {
             return -1;
         }
     } else if (token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
+        printf("stat\n");
         if (ruleStat(token, tree->lItem, 0) == 0) {
             SToken treeToken = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
             tree->rItem = createTree(treeToken, NULL, NULL);
@@ -151,6 +214,9 @@ int ruleStList(SToken token, SASSItem *tree) {
  * @return
  */
 int ruleStat(SToken token, SASSItem *tree, int table) {
+#ifdef DEBUG
+    printf("rule STAT\n");
+#endif
     if (token.type == LEX_KEYWORD && strcmp(token.data.string, "if") == 0) {
         tokenDestroy(token);
         token = advGetToken(table);
@@ -270,6 +336,9 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
  * @return
  */
 int ruleIfList(SToken token, SASSItem *tree, int table) {
+#ifdef DEBUG
+    printf("rule IF-LIST\n");
+#endif
     if (token.type == LEX_BRACKET_C_R) {
         return 0;
     } else if (token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
@@ -295,6 +364,9 @@ int ruleIfList(SToken token, SASSItem *tree, int table) {
  * @return
  */
 int ruleFuncList(SToken token, SASSItem *tree, int table) {
+#ifdef DEBUG
+    printf("rule FUNC-LIST\n");
+#endif
     if (token.type == LEX_WORD) {
         token.type = LEX_FUNCTION_CALL;
         tree = createTree(token, NULL, NULL);
@@ -319,6 +391,9 @@ int ruleFuncList(SToken token, SASSItem *tree, int table) {
  * @return
  */
 int ruleIdList(SToken token, SASSItem *tree, int table) {
+#ifdef DEBUG
+    printf("rule ID-LIST\n");
+#endif
     if (token.type == LEX_IDENT) {
         tree->lItem = createLeaf(token);
         token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
@@ -337,6 +412,9 @@ int ruleIdList(SToken token, SASSItem *tree, int table) {
  * @return
  */
 int ruleAssignList(SToken token, SASSItem *tree, int table) {
+#ifdef DEBUG
+    printf("rule ASSIGN LIST\n");
+#endif
     if (testExpr(token)) {
         if (precAnalytics(&token, tree, table)) {
             return 0;
@@ -357,6 +435,9 @@ int ruleAssignList(SToken token, SASSItem *tree, int table) {
  * @return
  */
 int ruleIdidList(SToken token, SASSItem *tree, int table) {
+#ifdef DEBUG
+    printf("rule IDID-LIST\n");
+#endif
     if (token.type == LEX_COMMA) {
         SToken token = advGetToken(table);
         return ruleIdList(token, tree, table);
@@ -374,6 +455,9 @@ int ruleIdidList(SToken token, SASSItem *tree, int table) {
  * @return
  */
 int ruleItemList(SToken token, SASSItem * tree, int table) {
+#ifdef DEBUG
+    printf("rule ITEM-LIST\n");
+#endif
     if (testExpr(token)) {
         if (precAnalytics(&token, tree->lItem, table) == 0) {
             tokenDestroy(token);
@@ -394,7 +478,7 @@ int ruleItemList(SToken token, SASSItem * tree, int table) {
 }
 
 SASSItem * createLeaf(SToken token) {
-    SASSItem* leaf = (SASSItem*) malloc(sizeof(SASSItem));
+    SASSItem* leaf = (SASSItem*) malloc(sizeof (SASSItem));
     if (leaf == NULL) {
         return NULL;
     } else {
@@ -407,11 +491,13 @@ SASSItem * createLeaf(SToken token) {
 }
 
 SASSItem * createTree(SToken token, SASSItem* left, SASSItem * right) {
-    SASSItem* tree = (SASSItem*) malloc(sizeof(SASSItem));
+    SASSItem* tree = (SASSItem*) malloc(sizeof (SASSItem));
     if (tree == NULL) {
         return NULL;
     } else {
-        tree->token = token;
+        tree->token.type = token.type;
+        tree->token.data.string = token.data.string;
+        tree->token.data.stringSize = token.data.stringSize;
         tree->lItem = left;
         tree->rItem = right;
         tree->type = TREE;
@@ -433,17 +519,20 @@ void destroySASSItem(SASSItem * item) {
 
 SToken advGetToken(int table) {
     SToken token = getToken();
+#ifdef DEBUG
+    if (token.data.string == NULL) {
+        printf("TOKEN TYPE %s\n", getTokenType(token.type));
+    } else {
+        printf("TOKEN TYPE %s %s\n", getTokenType(token.type), token.data.string);
+    }
+#endif    
 
     static int variablesNum = 0;
 
-    
     if (token.type == LEX_IDENT) {
         //Handle Idents!
         SHTableItem *item = htableLookup(_map->tables[table], token.data.string);
         item->data.type = EMPTY;
-    } else if (token.type == LEX_WORD) {
-        //Handle functions
-        //or do nothing, because this is stupid
     } else if (token.type == LEX_INT) {
         //convert int to string
         char name[10];

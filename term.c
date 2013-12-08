@@ -30,10 +30,10 @@ bool boolval(STerm *term) {
             break;
 
         case STRING:
-            if (term->data.string.stringSize > 0 && term->data.string == ' ') {
-                return false;
-            } else {
+            if (term->data.string.stringSize > 0) {
                 return true;
+            } else {
+                return false;
             }
             break;
         case BOOL:
@@ -62,7 +62,7 @@ double doubleval(STerm *term) {
             if (stringStrlen(term->data.string) == 0) {
                 return 0.0;
             } else {
-                return strtod(term->data.string, NULL);
+                return strtod(term->data.string.string, NULL);
             }
             break;
         case REAL:
@@ -89,7 +89,7 @@ int intval(STerm *term) {
             return (int) term->data.real;
             break;
         case STRING:
-            if (stringStrlen(term.data.string) == 0) {
+            if (stringStrlen(term->data.string) == 0) {
                 return result;
             } else {
                 for (int i = 0; i < stringStrlen(term->data.string); i++) {
@@ -100,8 +100,8 @@ int intval(STerm *term) {
                     } else {
                         result = (result * 10) + (term->data.string.string[i] - '0');
                     }
-                    return result;
                 }
+                return result;
             }
             break;
         case INT:
@@ -129,13 +129,14 @@ SString strval(STerm *term) {
             return stringInit(temp);
             break;
         case INT:
-            sprintf(temp, "%d", term->data.real);
+            sprintf(temp, "%d", term->data.integer);
             return stringInit(temp);
             break;
         case STRING:
             return term->data.string;
             break;
         default:
-            return 13;
+            return stringInit("13");
+            break;
     }
 }
