@@ -25,29 +25,78 @@ char preced_table[15][15] = {
 };
 
 //---------------------LL RULES HERE----------------------------
-int ruleStart(SToken token, SASSItem *tree);
-int ruleStList(SToken token, SASSItem *tree);
-int ruleStat(SToken token, SASSItem *tree, int table);
-int ruleIfList(SToken token, SASSItem *tree, int table);
-int ruleFuncList(SToken token, SASSItem *tree, int table);
-int ruleIdList(SToken token, SASSItem *tree, int table);
-int ruleAssignList(SToken token, SASSItem *tree, int table);
-int ruleIdidList(SToken token, SASSItem *tree, int table);
-int ruleItemList(SToken token, SASSItem *tree, int table);
-int ruleFirstId(SToken token, SASSItem *tree, int table);
+int ruleStart(SToken token, SASSItem **tree);
+int ruleStList(SToken token, SASSItem **tree);
+int ruleStat(SToken token, SASSItem **tree, int table);
+int ruleIfList(SToken token, SASSItem **tree, int table);
+int ruleFuncList(SToken token, SASSItem **tree, int table);
+int ruleIdList(SToken token, SASSItem **tree, int table);
+int ruleAssignList(SToken token, SASSItem **tree, int table);
+int ruleIdidList(SToken token, SASSItem **tree, int table);
+int ruleItemList(SToken token, SASSItem **tree, int table);
+int ruleFirstId(SToken token, SASSItem **tree, int table);
 
 SHashtTable *_functionsTable;
 SASS *_tree;
 SMapTable *_map;
 
-void printASS(SASSItem *item, int indent) {
+char* getASSType(SASSItem *item){
+    switch(item->token.type){
+        case LEX_BEFORE_AFTER:
+            return "BA";
+            break;
+        case LEX_FUNCTION:
+            return "FUNC";
+            break;
+        case LEX_BIT_LOGIC:
+            return "BL";
+            break;
+        case LEX_IDENT:
+            return "I";
+            break;
+        case LEX_FUNCTION_CALL:
+            return "CALL";
+            break;
+        case LEX_IF:
+            return "IF";
+            break;
+        case LEX_WHILE:
+            return "WHILE";
+            break;
+        case LEX_ASSIGN:
+            return "=";
+            break;
+        case LEX_PLUS:
+            return "+";
+            break;
+        case LEX_MINUS:
+            return "-";
+            break;
+        case LEX_DIV:
+            return "/";
+            break;
+        case LEX_MUL:
+            return "*";
+            break;
+        default:
+            return "?";
+            break;
+    }
+}
+
+void printASS(SASSItem *item, int indent, bool lf) {
     if (item != NULL) {
-        if (item->lItem) printASS(item->lItem, indent + 4);
-        if (item->rItem) printASS(item->rItem, indent + 4);
         if (indent) {
             printf("%*c", indent, ' ');
         }
-        printf("%d\n", item->token.type);
+        if(lf){
+            printf("l");
+        } else {
+            printf("r");
+        }
+        printf("%s\n", getASSType(item));
+        if (item->lItem) printASS(item->lItem, indent + 4, true);
+        if (item->rItem) printASS(item->rItem, indent + 4, false);
     }
 }
 
@@ -105,7 +154,7 @@ int parse(const char* filename) {
     _tree->root = NULL;
 
     SToken token = advGetToken(0);
-    int result = ruleStart(token, _tree->root);
+    int result = ruleStart(token, &(_tree->root));
     if (result != 0) {
         destroyASS(_tree->root);
         htableFree(_functionsTable);
@@ -115,8 +164,9 @@ int parse(const char* filename) {
     }
 
 #ifdef DEBUG
-    printf("print ASS\n");
-    printASS(_tree->root, 0);
+    printf("------------------------------------------------\n");
+    printASS(_tree->root, 0, false);
+    printf("------------------------------------------------\n");
 #endif
 
     //Scanner should be no required after this line
@@ -144,13 +194,13 @@ int testExpr(SToken token) {
  * @param tree
  * @return
  */
-int ruleStart(SToken token, SASSItem *tree) {
+int ruleStart(SToken token, SASSItem **tree) {
 #ifdef DEBUG
     printf("rule START\n");
 #endif
     if (token.type == LEX_PHP_START) {
         token.type = LEX_BEFORE_AFTER;
-        tree = createTree(token, NULL, NULL);
+        (*tree) = createTree(token, NULL, NULL);
         token = advGetToken(0);
         return ruleStList(token, tree);
     } else {
@@ -164,7 +214,7 @@ int ruleStart(SToken token, SASSItem *tree) {
  * @param tree - this should be always BEFORE_AFTER tree
  * @return
  */
-int ruleStList(SToken token, SASSItem *tree) {
+int ruleStList(SToken token, SASSItem **tree) {
 #ifdef DEBUG
     printf("rule ST-LIST\n");
 #endif
@@ -187,38 +237,38 @@ int ruleStList(SToken token, SASSItem *tree) {
             function->data.data.integer = tableIndex;
             function->data.type = INT;
             token.type = LEX_FUNCTION;
-            tree->lItem = createTree(token, NULL, NULL);
-            if (tree->lItem == NULL) {
+            (*tree)->lItem = createTree(token, NULL, NULL);
+            if ((*tree)->lItem == NULL) {
                 return ERR_INTERNAL;
             }
             token = advGetToken(_map->size -1);
             if (token.type == LEX_BRACKET_R_L) {
                 tokenDestroy(token);
                 token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-                tree->lItem->lItem = createTree(token, NULL, NULL);
-                if(tree->lItem->lItem == NULL){
+                (*tree)->lItem->lItem = createTree(token, NULL, NULL);
+                if((*tree)->lItem->lItem == NULL){
                     return ERR_INTERNAL;
                 }
                 token = advGetToken(tableIndex);
-                if (ruleFirstId(token, tree->lItem->lItem, tableIndex) == 0) {
+                if (ruleFirstId(token, &(*tree)->lItem->lItem, tableIndex) == 0) {
                     token = advGetToken(tableIndex);
                     if (token.type == LEX_BRACKET_C_L) {
                         tokenDestroy(token);
                         token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-                        tree->lItem->rItem = createTree(token, NULL, NULL);
-                        if(tree->lItem->rItem == NULL){
+                        (*tree)->lItem->rItem = createTree(token, NULL, NULL);
+                        if((*tree)->lItem->rItem == NULL){
                             return ERR_INTERNAL;
                         }
                         token = advGetToken(tableIndex);
-                        if (ruleIfList(token, tree->lItem->rItem, tableIndex) == 0) {
+                        if (ruleIfList(token, &(*tree)->lItem->rItem, tableIndex) == 0) {
                             tokenDestroy(token);
                             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-                            tree->rItem = createTree(token, NULL, NULL);
-                            if(tree->rItem){
+                            (*tree)->rItem = createTree(token, NULL, NULL);
+                            if((*tree)->rItem){
                                 return ERR_INTERNAL;
                             }
                             token = advGetToken(tableIndex);
-                            return ruleStList(token, tree->rItem);
+                            return ruleStList(token, &(*tree)->rItem);
                         } else {
                             return ERR_SYNTAX;
                         }
@@ -235,15 +285,15 @@ int ruleStList(SToken token, SASSItem *tree) {
             return ERR_SYNTAX;
         }
     } else if (token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
-        if (ruleStat(token, tree->lItem, 0) == 0) {
+        if (ruleStat(token, &(*tree)->lItem, 0) == 0) {
             tokenDestroy(token);
             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-            tree->rItem = createTree(token, NULL, NULL);
-            if(tree->rItem == NULL){
+            (*tree)->rItem = createTree(token, NULL, NULL);
+            if((*tree)->rItem == NULL){
                 return ERR_INTERNAL;
             }
             SToken token = advGetToken(0);
-            ruleStList(token, tree->rItem);
+            ruleStList(token, &(*tree)->rItem);
             return 0;
         } else {
             return ERR_SYNTAX;
@@ -253,18 +303,18 @@ int ruleStList(SToken token, SASSItem *tree) {
     }
 }
 
-int ruleFirstId(SToken token, SASSItem* tree, int table) {
+int ruleFirstId(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule FIRST-ID\n");
 #endif
     if (token.type == LEX_BRACKET_R_R) {
         return 0;
     } else if (token.type == LEX_IDENT) {
-        tree->lItem = createLeaf(token);
+        (*tree)->lItem = createLeaf(token);
         token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-        tree->rItem = createTree(token, NULL, NULL);
+        (*tree)->rItem = createTree(token, NULL, NULL);
         token = advGetToken(table);
-        return ruleIdidList(token, tree->rItem, table);
+        return ruleIdidList(token, &(*tree)->rItem, table);
     } else {
         return ERR_SYNTAX;
     }
@@ -276,7 +326,7 @@ int ruleFirstId(SToken token, SASSItem* tree, int table) {
  * @param tree
  * @return
  */
-int ruleStat(SToken token, SASSItem *tree, int table) {
+int ruleStat(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule STAT\n");
 #endif
@@ -284,12 +334,12 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         tokenDestroy(token);
         token = advGetToken(table);
         token.type = LEX_IF;
-        tree = createTree(token, NULL, NULL);
+        (*tree) = createTree(token, NULL, NULL);
         if (token.type == LEX_BRACKET_R_L) {
             tokenDestroy(token);
             token = advGetToken(table);
             if (testExpr(token)) {
-                if (precAnalytics(&token, &(tree->lItem), table) == 0) {
+                if (precAnalytics(&token, &((*tree)->lItem), table) == 0) {
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -297,10 +347,10 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
                             tokenDestroy(token);
                             token = advGetToken(table);
                             SToken treeToken = tokenInit(LEX_BIT_LOGIC, NULL, 0, 0);
-                            tree->rItem = createTree(treeToken, NULL, NULL);
+                            (*tree)->rItem = createTree(treeToken, NULL, NULL);
                             treeToken = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-                            tree->rItem->lItem = createTree(treeToken, NULL, NULL);
-                            if (ruleIfList(token, tree->rItem->lItem, table) == 0) {
+                            (*tree)->rItem->lItem = createTree(treeToken, NULL, NULL);
+                            if (ruleIfList(token, &(*tree)->rItem->lItem, table) == 0) {
                                 tokenDestroy(token);
                                 token = advGetToken(table);
                                 if (token.type == LEX_WORD && strcmp(token.data.string, "else") == 0) {
@@ -310,8 +360,8 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
                                         tokenDestroy(token);
                                         token = advGetToken(table);
                                         treeToken = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-                                        tree->rItem->rItem = createTree(treeToken, NULL, NULL);
-                                        return ruleIfList(token, tree->rItem->rItem, table);
+                                        (*tree)->rItem->rItem = createTree(treeToken, NULL, NULL);
+                                        return ruleIfList(token, &(*tree)->rItem->rItem, table);
                                     } else {
                                         return ERR_SYNTAX;
                                     }
@@ -341,7 +391,7 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
-                if (precAnalytics(&token, &(tree->lItem), table) == 0) {
+                if (precAnalytics(&token, &((*tree)->lItem), table) == 0) {
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -349,8 +399,8 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
                             tokenDestroy(token);
                             token = advGetToken(table);
                             SToken treeToken = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-                            tree->rItem = createTree(treeToken, NULL, NULL);
-                            ruleIfList(token, tree->rItem, table);
+                            (*tree)->rItem = createTree(treeToken, NULL, NULL);
+                            ruleIfList(token, &(*tree)->rItem, table);
                         }
                     }
                 } else {
@@ -366,12 +416,12 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         //this will be assign!
         SToken assign = tokenInit(LEX_ASSIGN, NULL, 0, 0);
         SASSItem* leaf = createLeaf(token);
-        tree = createTree(assign, leaf, NULL);
+        (*tree) = createTree(assign, leaf, NULL);
         token = advGetToken(table);
         if (token.type == LEX_ASSIGN) {
             tokenDestroy(token);
             token = advGetToken(table);
-            return ruleAssignList(token, tree->rItem, table);
+            return ruleAssignList(token, &(*tree)->rItem, table);
         } else {
             return ERR_SYNTAX;
         }
@@ -379,12 +429,12 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         return 0;
     } else if (token.type == LEX_WORD) {
         token.type = LEX_FUNCTION_CALL;
-        tree = createTree(token, NULL, NULL);
+        (*tree) = createTree(token, NULL, NULL);
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             tokenDestroy(token);
             token = advGetToken(table);
-            return ruleItemList(token, tree->lItem, table);
+            return ruleItemList(token, &(*tree)->lItem, table);
         }
     } else {
         return ERR_SYNTAX;
@@ -398,19 +448,19 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
  * @param tree - this should be always BEFORE_AFTER
  * @return
  */
-int ruleIfList(SToken token, SASSItem *tree, int table) {
+int ruleIfList(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule IF-LIST\n");
 #endif
     if (token.type == LEX_BRACKET_C_R) {
         return 0;
     } else if (token.type == LEX_WORD || token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
-        if (ruleStat(token, tree->lItem, table) == 0) {
+        if (ruleStat(token, &(*tree)->lItem, table) == 0) {
             tokenDestroy(token);
             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-            tree->rItem = createTree(token, NULL, NULL);
+            (*tree)->rItem = createTree(token, NULL, NULL);
             token = advGetToken(table);
-            return ruleIfList(token, tree->rItem, table);
+            return ruleIfList(token, &(*tree)->rItem, table);
         } else {
             return ERR_SYNTAX;
         }
@@ -426,19 +476,19 @@ int ruleIfList(SToken token, SASSItem *tree, int table) {
  * @param tree
  * @return
  */
-int ruleFuncList(SToken token, SASSItem *tree, int table) {
+int ruleFuncList(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule FUNC-LIST\n");
 #endif
     if (token.type == LEX_WORD) {
         token.type = LEX_FUNCTION_CALL;
-        tree = createTree(token, NULL, NULL);
+        (*tree) = createTree(token, NULL, NULL);
         SToken token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             token.type = LEX_BEFORE_AFTER;
-            tree->lItem = createTree(token, NULL, NULL);
+            (*tree)->lItem = createTree(token, NULL, NULL);
             token = advGetToken(table);
-            return ruleItemList(token, tree->lItem, table);
+            return ruleItemList(token, &(*tree)->lItem, table);
         } else {
             return ERR_SYNTAX;
         }
@@ -453,16 +503,16 @@ int ruleFuncList(SToken token, SASSItem *tree, int table) {
  * @param tree - what the hell??
  * @return
  */
-int ruleIdList(SToken token, SASSItem *tree, int table) {
+int ruleIdList(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule ID-LIST\n");
 #endif
     if (token.type == LEX_IDENT) {
-        tree->lItem = createLeaf(token);
+        (*tree)->lItem = createLeaf(token);
         token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
-        tree->rItem = createTree(token, NULL, NULL);
+        (*tree)->rItem = createTree(token, NULL, NULL);
         token = advGetToken(table);
-        return ruleIdidList(token, tree->rItem, table);
+        return ruleIdidList(token, &(*tree)->rItem, table);
     } else {
         return ERR_SYNTAX;
     }
@@ -474,12 +524,12 @@ int ruleIdList(SToken token, SASSItem *tree, int table) {
  * @param tree
  * @return
  */
-int ruleAssignList(SToken token, SASSItem *tree, int table) {
+int ruleAssignList(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule ASSIGN LIST\n");
 #endif
     if (testExpr(token)) {
-        if (precAnalytics(&token, &tree, table) == 0) {
+        if (precAnalytics(&token, tree, table) == 0) {
             return 0;
         } else {
             return ERR_SYNTAX;
@@ -497,7 +547,7 @@ int ruleAssignList(SToken token, SASSItem *tree, int table) {
  * @param tree
  * @return
  */
-int ruleIdidList(SToken token, SASSItem *tree, int table) {
+int ruleIdidList(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule IDID-LIST\n");
 #endif
@@ -517,22 +567,22 @@ int ruleIdidList(SToken token, SASSItem *tree, int table) {
  * @param tree - should accept BEFORE AFTER
  * @return
  */
-int ruleItemList(SToken token, SASSItem * tree, int table) {
+int ruleItemList(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG
     printf("rule ITEM-LIST\n");
 #endif
     if (testExpr(token)) {
-        if (precAnalytics(&token, &(tree->lItem), table) == 0) {
+        if (precAnalytics(&token, &((*tree)->lItem), table) == 0) {
             tokenDestroy(token);
-            return ruleItemList(token, tree->rItem, table);
+            return ruleItemList(token, &(*tree)->rItem, table);
         } else {
             return ERR_SYNTAX;
         }
-    } else if (token.type == LEX_COMMA && tree->lItem != NULL) {
+    } else if (token.type == LEX_COMMA && (*tree)->lItem != NULL) {
         token.type = LEX_BEFORE_AFTER;
-        tree->rItem = createTree(token, NULL, NULL);
+        (*tree)->rItem = createTree(token, NULL, NULL);
         token = advGetToken(table);
-        return ruleItemList(token, tree->rItem, table);
+        return ruleItemList(token, &(*tree)->rItem, table);
     } else if (token.type == LEX_BRACKET_R_R) {
         return 0;
     } else {
