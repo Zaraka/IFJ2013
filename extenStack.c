@@ -86,4 +86,22 @@ SExtenStackData stackGetFirstTerm(SExtenStack* stack){
     return (stack->data[current]);
 }
 
+void stackInsertAfterFirstTerm(SExtenStack* stack, SExtenStackData token){
 
+    SExtenStackData pom;
+    
+    int current = stack->top;
+    
+    stackPush(stack, token);
+    
+    while(stack->data[current].token.type == NON_TERM){
+      pom = stack->data[current];
+      stack->data[current] = stack->data[current + 1];
+      stack->data[current + 1] = pom;
+      current--;
+      if(current < 0){
+	return ;	
+      }
+    }
+    
+}

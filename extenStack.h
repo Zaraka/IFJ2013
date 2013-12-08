@@ -37,7 +37,7 @@ extern "C" {
  
   SExtenStackData stackGetFirstTerm(SExtenStack* stack);
 
-
+  void stackInsertAfterFirstTerm(SExtenStack* stack, SExtenStackData token);
 #ifdef	__cplusplus
 }
 #endif
