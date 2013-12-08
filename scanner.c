@@ -7,26 +7,29 @@
 #include "sstring.h"
 #include "error_codes.h"
 
+#define DEBUG
 
 FILE *_file;
 int _row, _column;
 
 #define KEYWORDS_NUM 6
-const char *KEYWORDS[KEYWORDS_NUM] = {
+char *KEYWORDS[KEYWORDS_NUM] = {
     "for", "if", "else", "while", "function", "do"
 };
 
-SToken tokenInit(int type, char* data, int row, int column){
+SToken tokenInit(int type, char* data, int row, int column) {
     SToken token;
-    token.type=type;
-    token.data=stringInit(data);
-    token.row=row;
-    token.column=column;
+    token.type = type;
+    token.data = stringInit(data);
+    token.row = row;
+    token.column = column;
     return token;
 }
-    
-void tokenDestroy(SToken token){
-    stringDestroy(&token.data);
+
+void tokenDestroy(SToken token) {
+    if (token.data.stringSize > 0) {
+        stringDestroy(&token.data);
+    }
 }
 
 SToken getToken() {
@@ -118,6 +121,14 @@ SToken getToken() {
                         char ch = '\0';
                         resultToken.data = stringInit(&ch);
                         break;
+                    case ',':
+                        resultToken.type = LEX_COMMA;
+                        loadNext = false;
+                        break;
+                    case '.':
+                        resultToken.type = LEX_DOT;
+                        loadNext = false;
+                        break;
                     default:
                         if (isalpha(character)) {
                             //can be a KEYWORD
@@ -127,7 +138,7 @@ SToken getToken() {
                             resultToken.type = LEX_INT;
                             resultToken.data = stringInit(&ch_character);
                         } else if (isspace(character)) {
-                            if(character == '\n'){
+                            if (character == '\n') {
                                 newline = true;
                             }
                         } else {
@@ -138,9 +149,9 @@ SToken getToken() {
                 }
                 break;
             case LEX_STRING_START:
-                if(character != '"'){
+                if (character != '"') {
                     stringAddChar(&resultToken.data, ch_character);
-                } else if(character == '"'){
+                } else if (character == '"') {
                     resultToken.type = LEX_STRING;
                     loadNext = false;
                 }
@@ -307,6 +318,7 @@ SToken getToken() {
                     for (int i = 0; i < KEYWORDS_NUM; i++) {
                         if (strcmp(KEYWORDS[i], resultToken.data.string) == 0) {
                             resultToken.type = LEX_KEYWORD;
+                            break;
                         }
                     }
 
@@ -355,7 +367,7 @@ SToken getToken() {
 
         resultToken.row = _row;
         resultToken.column = _column;
-        
+
         //lets update global vars and tokens data
         if (newline) {
             _row++;
@@ -373,6 +385,10 @@ bool initScanner(const char* filename) {
     if (_file == NULL) {
         return false;
     }
+
+#ifdef DEBUG
+    printf("file %s opened!\n", filename);
+#endif
     _row = 0;
     _column = 0;
     return true;
@@ -525,5 +541,20 @@ char* getTokenType(int type) {
         default:
             return "not recognized(error)";
             break;
+    }
+}
+
+void printToken(SToken token) {
+    if (token.type == LEX_INT || token.type == LEX_DOUBLE || token.type == LEX_STRING || token.type == LEX_IDENT || token.type == LEX_KEYWORD || token.type == LEX_WORD) {
+        printf("TYPE %s DATA SIZE %d DATA %s ROW %d COLUMN %d\n", getTokenType(token.type), token.data.stringSize, token.data.string, token.row, token.column);
+        for (int i = 0; i < stringStrlen(token.data); i++) {
+            printf("'%c' ", token.data.string[i]);
+        }
+        if (token.data.string[stringStrlen(token.data)] != '\0') {
+            printf("String not ended!\n");
+        }
+        printf("\n");
+    } else {
+        printf("TYPE %s ROW %d COLUMN %d\n", getTokenType(token.type), token.row, token.column);
     }
 }

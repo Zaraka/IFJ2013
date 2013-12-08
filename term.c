@@ -1,211 +1,142 @@
 #include "term.h"
+#include "error_codes.h"
+#include <stdio.h>
+#include <ctype.h>
 
-STerm initTerm(STerm term) {
-    term = (STerm *) malloc(sizeof (STerm));
-    return term;
+#include <string.h>
+#include <stdlib.h>
+
+void destroyTerm(STerm *term) {
+    //OMG kdo to psal????
+    free(term);
 }
 
-char* initNewString(int size) {
-    char* newString;
-    newString = (char *) malloc(sizeof (char)*(size + 1));
-    return newString;
-}
-
-void destroyTerm(STerm term) {
-    free(STerm);
-}
-
-bool boolval(STerm term) {
-    switch (term.type) {
-        case DATA_TYPE.INT:
-            if (term.data.integer == 0) {
+bool boolval(STerm *term) {
+    switch (term->type) {
+        case INT:
+            if (term->data.integer == 0) {
                 return false;
             } else {
                 return true;
             }
             break;
 
-        case DATA_TYPE.REAL:
-            if (term.data.real == 0.0) {
+        case REAL:
+            if (term->data.real == 0.0) {
                 return false;
             } else {
                 return true;
             }
             break;
 
-        case DATA_TYPE.STRING:
-            if (term.data.string == '') {
-                return false;
-            } else {
-
+        case STRING:
+            if (term->data.string.stringSize > 0) {
                 return true;
+            } else {
+                return false;
             }
+            break;
+        case BOOL:
+            return term->data.boolean;
+            break;
+        default:
+            return 13;
+            break;
     }
-    break;
+
 }
 
-double doubleval(STerm term) {
-    switch (term.type) {
-        case DATA_TYPE.BOOL:
-            if (term.data.real == 0.0) {
-                return false;
+double doubleval(STerm *term) {
+    switch (term->type) {
+        case BOOL:
+            if (term->data.boolean) {
+                return 1.0;
             } else {
-                if (term.data.real == 1.0) {
-                    return true;
-                }
-
+                return 0.0;
             }
             break;
-
-        case DATA_TYPE.INT:
-            return (double) term.data.integer;
-
+        case INT:
+            return (double) term->data.integer;
             break;
+        case STRING:
+            if (stringStrlen(term->data.string) == 0) {
+                return 0.0;
+            } else {
+                return strtod(term->data.string.string, NULL);
+            }
+            break;
+        case REAL:
+            return term->data.real;
+            break;
+        default:
+            return 13;
+            break;
+    }
 
-        case DATA_TYPE.STRING:
-            int size, end, realSizeString;
-            int start = 0;
-            double resultD;
-            char* newString;
+}
 
-            size = term.data.string.stringSize;
-            for (int i = 0; i < size; i++) {
-                if (term.data.string->string[i] != ' ') {
-                    if (start == 0) {
-                        start = i;
+int intval(STerm *term) {
+    int result = 0;
+    switch (term->type) {
+        case BOOL:
+            if (term->data.boolean) {
+                return 1;
+            } else {
+                return 0;
+            }
+            break;
+        case REAL:
+            return (int) term->data.real;
+            break;
+        case STRING:
+            if (stringStrlen(term->data.string) == 0) {
+                return result;
+            } else {
+                for (int i = 0; i < stringStrlen(term->data.string); i++) {
+                    if (term->data.string.string[i] == ' ') {
+                        continue;
+                    } else if (term->data.string.string[i] < 48 && term->data.string.string[i] > 57) {
+                        break;
                     } else {
-                        if (start != 0) {
-                            end = i;
-                            realSizeString = (end - start) + 1;
-                            break;
-                        }
-                        if ((size - 1) == i) {
-                            return 0;
-                            break;
-                        }
+                        result = (result * 10) + (term->data.string.string[i] - '0');
                     }
                 }
-            }
-
-            newString = initNewString(realSizeString);
-
-            int j = 0;
-            for (int i = start; i <= end; i++) {
-                newString[j] = term.data.string->string[i];
-                j++;
-            }
-            resultD = strtod(newString, NULL);
-            free(newString);
-            return resultD;
-
-            break;
-    }
-
-}
-
-int intval(STerm term) {
-    switch (term.type) {
-        case DATA_TYPE.BOOL:
-            if (term.data.integer == 0) {
-                return false;
-            } else {
-                if (term.data.integer == 1) {
-                    return true;
-                }
-
-
+                return result;
             }
             break;
-
-        case DATA_TYPE.REAL:
-            return (int) term.data.real;
-
+        case INT:
+            return term->data.integer;
             break;
-
-        case DATA_TYPE.STRING:
-            int size, end, realSizeString;
-            int start = 0;
-            double resultI;
-            char* newString;
-            size = term.data.string.stringSize;
-            for (int i = 0; i < size; i++) {
-                if (term.data.string->string[i] != ' ') {
-                    if (start == 0) {
-                        start = i;
-                    }
-                } else {
-                    if (start != 0) {
-                        end = i;
-                        realSizeString = (end - start) + 1;
-                        break;
-                    }
-                    if ((size - 1) == i) {
-                        return 0;
-                        break;
-                    }
-                }
-            }
-
-            newString = initNewString(realSizeString);
-
-            int j = 0;
-            for (int i = start; i <= end; i++) {
-                newString[j] = term.data.string->string[i];
-                j++;
-            }
-
-            resultI = strtol(newString, NULL, 10);
-            free(newString);
-            return resultI;
-
+        default:
+            return 13;
             break;
     }
 }
 
-STerm strval(STerm term) {
-    int realSizeString;
-    char* newString;
-    STerm term = initTerm();
+SString strval(STerm *term) {
+    char temp[20];
 
-    switch (term.type) {
-        case DATA_TYPE.BOOL:
-            if (term.data.string->string == '') {
-                return false;
+    switch (term->type) {
+        case BOOL:
+            if (term->data.boolean) {
+                return stringInit("1");
             } else {
-                if (term.data.string->string == '1') {
-                    return true;
-                }
-
+                return stringInit("0");
             }
             break;
-
-        case DATA_TYPE.REAL:
-            realSizeString = 12;
-
-            newString = initNewString(realSizeString);
-            sprintf(newString, "%g", term.data.real);
-
-            term.data.string = stringInit(newString);
-            free(newString);
-            return term;
-
+        case REAL:
+            sprintf(temp, "%g", term->data.real);
+            return stringInit(temp);
             break;
-
-        case DATA_TYPE.INT:
-            int count = 0;
-            while (term.data.integer != 0) {
-                term.data.integer /= 10;
-                count++;
-            }
-
-            newString = initNewString(count);
-
-            sprintf(newString, "%d", term.data.integer);
-            term.data.string = stringInit(newString);
-            free(newString);
-            return term;
-
+        case INT:
+            sprintf(temp, "%d", term->data.integer);
+            return stringInit(temp);
             break;
-
+        case STRING:
+            return term->data.string;
+            break;
+        default:
+            return stringInit("13");
+            break;
     }
 }

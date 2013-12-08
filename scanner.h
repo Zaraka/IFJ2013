@@ -346,8 +346,8 @@ extern "C" {
         LEX_IF,
         LEX_WHILE,
         LEX_BIT_LOGIC,
-                LEX_FUNCTION_CALL,
-                LEX_BEFORE_AFTER,
+        LEX_FUNCTION_CALL,
+        LEX_BEFORE_AFTER,
         NON_TERM
     } TOKEN_TYPE;
 
@@ -390,6 +390,11 @@ extern "C" {
      */
     char* getTokenType(int type);
 
+    /**
+     * This is somewhat buggy
+     * @param token
+     */
+    void printToken(SToken token);
 
 #ifdef	__cplusplus
 }

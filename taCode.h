@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
     enum name{
-        tac_mul,
+        tac_mul = 0,
 	tac_div,
 	tac_add,
 	tac_sub,
@@ -24,8 +24,8 @@ extern "C" {
 	tac_call,
 	tac_pop,
 	tac_ret,
-	tac_Goto,
-	tac_If
+	tac_goto,
+	tac_if
     }ETacName;
     
     //struct of three adress code
@@ -63,7 +63,7 @@ extern "C" {
     int STacItemInsert(STacList *list, STacItem item);
     int STacListInsert(STacTable *table, STacList list);
     
-    int STacFindLabel(STacTable *table, int label, int actualItem, int actualList);
+    int STacFindLabel(STacList *list, int label, int actualItem);
     
 #ifdef	__cplusplus
 }
