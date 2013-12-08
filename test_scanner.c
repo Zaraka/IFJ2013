@@ -1,4 +1,4 @@
-/* 
+/*
  * File:   test_scanner.c
  * Author: nikita.vanku
  *
@@ -12,10 +12,10 @@
 
 
 /*
- * 
+ *
  */
 int main(int argc, char** argv) {
-    
+
     if(argc < 2){
         fprintf(stderr, "Not enough parameters");
         //writeUsage();
@@ -30,10 +30,10 @@ int main(int argc, char** argv) {
         token = getToken();
         printToken(token);
     } while (token.type != LEX_ENDOF);
-    
+
     destroyScanner();
     */
-    
+
     SString hello_world = stringInit("Hello World!");
     //SString look = stringInit("I dont know!");
     get_substring(hello_world, &hello_world, 6, 10);

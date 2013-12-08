@@ -44,7 +44,7 @@ extern "C" {
      */
     SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
 
-    void destroyTree(SASSItem *tree);
+    void destroyASS(SASSItem* root);
 
     //Will this be enough?
     int precAnalytics(SToken *inputResulToken, SASSItem *resultTree, int table);

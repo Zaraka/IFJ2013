@@ -14,6 +14,7 @@ SMapTable* initSMap() {
         free(map);
         return NULL;
     }
+    map->size = 0;
 
     return map;
 }
@@ -24,28 +25,36 @@ SMapTable* initSMap() {
  * @return 0 if success ERR_INTERNAL if fail
  */
 int insertSMap(SMapTable* map) {
-    map->size++;
-    if (map->size % (TABALL) == 0) {
-        map->tables = (SHashtTable**) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
-        if (map->tables == NULL) {
-            //TODO FREE
+    if (map == NULL) {
+        return ERR_INTERNAL;
+    } else {
+        if (map->size % (TABALL) == 0) {
+            map->tables = (SHashtTable**) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
+            if (map->tables == NULL) {
+                //TODO FREE
+                return ERR_INTERNAL;
+            }
+        }
+
+        SHashtTable* table = htableInit(HASH_TABLE_SIZE);
+        if (table == NULL) {
             return ERR_INTERNAL;
         }
+        map->tables[map->size] = table;
+        map->size++;
+        return 0;
     }
-
-    SHashtTable* table = htableInit(HASH_TABLE_SIZE);
-    if (table == NULL) {
-        return ERR_INTERNAL;
-    }
-    map->tables[map->size] = table;
-    return 0;
 }
 
 void destroySMap(SMapTable* map) {
-    for (int i = 0; i < map->size; i++) {
-        htableFree(map->tables[i]);
+    if (map == NULL) {
+        return;
+    } else {
+        for (int i = 0; i < map->size; i++) {
+            htableFree(map->tables[i]);
+        }
+        free(map);
     }
-    free(map);
 }
 
 STable* sTableInit() {

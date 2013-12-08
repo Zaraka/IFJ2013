@@ -10,9 +10,12 @@ all: clean main.o controller.o parser.o interpret.o sstring.o scanner.o hash_tab
 test_scan: test_scanner.o sstring.o scanner.o
 	$(CC) $(CFLAGS) test_scanner.o sstring.o scanner.o -o $(BIN)
 	
+test_stacks: test_stacks.o extenStack.o sstring.o symbol_table.o
+	$(CC) $(CFLAGS) test_stacks.o extenStack.o sstring.o symbol_table.o -o $(BIN)
+	
 test_parse: test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o
 	$(CC) $(CFLAGS) test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o -o $(BIN)
-	
+
 main.o:
 	$(CC) $(CFLAGS) -c main.c
 controller.o:
@@ -41,6 +44,8 @@ taCode.o:
 	$(CC) $(CFLAGS) -c taCode.c
 symbol_table.o:
 	$(CC) $(CFLAGS) -c symbol_table.c
+test_stacks.o:
+	$(CC) $(CFLAGS) -c test_stacks.c
 interpret.o:	
 	$(CC) $(CFLAGS) -c interpret.c
 test_parser.o:

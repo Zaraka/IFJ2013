@@ -18,22 +18,25 @@ unsigned int hashFunction(const char *str, unsigned htable_size) {
  * will clear hash table
  */
 void htableClear(SHashtTable *t) {
-    SHTableItem *item, *next_item;
+    if (t == NULL) {
+        return;
+    } else {
+        SHTableItem *item, *next_item;
 
-    for (unsigned i = 0; i < t->htable_size; i++) {
-        item = t->ptr[i];
+        for (unsigned i = 0; i < t->htable_size; i++) {
+            item = t->ptr[i];
 
-        /*uvolneni vsech polozek ze seznamu*/
-        while (item != NULL) {
-            next_item = item->next;
-            free(item->key);
-            free(item);
-            item = next_item;
+            /*uvolneni vsech polozek ze seznamu*/
+            while (item != NULL) {
+                next_item = item->next;
+                free(item->key);
+                free(item);
+                item = next_item;
+            }
+
+            t->ptr[i] = NULL;
         }
-
-        t->ptr[i] = NULL;
     }
-
 }
 
 /**
@@ -57,10 +60,12 @@ void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item)) {
  * clear hashtable
  */
 void htableFree(SHashtTable *t) {
-
-    htableClear(t);
-    free(t);
-
+    if (t == NULL) {
+        return;
+    } else {
+        htableClear(t);
+        free(t);
+    }
 }
 
 /**
