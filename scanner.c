@@ -118,6 +118,14 @@ SToken getToken() {
                         char ch = '\0';
                         resultToken.data = stringInit(&ch);
                         break;
+                    case ',':
+                        resultToken.type = LEX_COMMA;
+                        loadNext = false;
+                        break;
+                    case '.':
+                        resultToken.type = LEX_DOT;
+                        loadNet = false;
+                        break;
                     default:
                         if (isalpha(character)) {
                             //can be a KEYWORD
