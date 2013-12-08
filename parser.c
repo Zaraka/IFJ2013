@@ -686,9 +686,13 @@ int precAnalytics(SToken *inputResulToken, SASSItem * resultTree, int table) {
                 return ERR_SYNTAX;
                 break;
         }
-
+        
+	#ifdef DEBUG
+	stackPrint(stack);
+	#endif
+	
         top = stackGetFirstTerm(stack);
-    } while (top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R));
+    } while (top.token.type != LEX_SEMICOLON && (input.type != LEX_SEMICOLON || input.type != LEX_BRACKET_R_R));
 
     inputResulToken->type = input.type;
     inputResulToken->data = input.data;
