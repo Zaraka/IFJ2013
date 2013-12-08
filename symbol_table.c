@@ -28,7 +28,6 @@ int insertSMap(SMapTable* map) {
     if (map == NULL) {
         return ERR_INTERNAL;
     } else {
-        map->size++;
         if (map->size % (TABALL) == 0) {
             map->tables = (SHashtTable**) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
             if (map->tables == NULL) {
@@ -42,6 +41,7 @@ int insertSMap(SMapTable* map) {
             return ERR_INTERNAL;
         }
         map->tables[map->size] = table;
+        map->size++;
         return 0;
     }
 }

@@ -6,6 +6,9 @@
 #define ALLOCATED 10
 
 int sstrlen(char* character) {
+    if(character == NULL){
+        return -1;
+    }
     int i = 0;
     while ((character[i] >= SPACE)&&(character[i] <= TILDE)) {
         i++;

@@ -60,10 +60,12 @@ void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item)) {
  * clear hashtable
  */
 void htableFree(SHashtTable *t) {
-
-    htableClear(t);
-    free(t);
-
+    if (t == NULL) {
+        return;
+    } else {
+        htableClear(t);
+        free(t);
+    }
 }
 
 /**

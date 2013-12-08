@@ -20,7 +20,12 @@ char *KEYWORDS[KEYWORDS_NUM] = {
 SToken tokenInit(int type, char* data, int row, int column) {
     SToken token;
     token.type = type;
-    token.data = stringInit(data);
+    if(data != NULL){
+        token.data = stringInit(data);
+    } else {
+        token.data.string = NULL;
+        token.data.stringSize = 0;
+    }
     token.row = row;
     token.column = column;
     return token;
@@ -38,6 +43,7 @@ SToken getToken() {
     resultToken.row = 0;
     resultToken.type = LEX_START;
     resultToken.data.string = NULL;
+    resultToken.data.stringSize = 0;
 
     bool loadNext = true;
 
