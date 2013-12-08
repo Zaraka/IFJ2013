@@ -656,7 +656,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
                 input = advGetToken(table);
                 break;
             case '<':
-                stackPush(stack, opener);
+                stackInsertAfterFirstTerm(stack, opener);
                 current.tree = NULL;
                 current.token = input;
                 stackPush(stack, current);
@@ -669,7 +669,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
                     current.tree = createLeaf(current.token);
                     current.token.type = NON_TERM;
                     stackPush(stack, current);
-                } else if (stack->data[stack->top - 1].token.type < 12 && stack->data[stack->top - 2].token.data.string[0] == '<') {
+                } else if (stack->data[stack->top - 1].token.type < 12 && stack->data[stack->top - 3].token.data.string[0] == '<') {
                     current = stackPop(stack);
                     current2 = stackPop(stack);
                     current3 = stackPop(stack);
