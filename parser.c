@@ -50,6 +50,21 @@ void printASS(SASSItem *item, int indent) {
     }
 }
 
+void destroyASS(SASSItem* root) {
+    if (root == NULL) {
+        return;
+    }
+    if (root->lItem != NULL) {
+        destroyASS(root->lItem);
+    }
+    if (root->rItem != NULL) {
+        destroyASS(root->rItem);
+    }
+    tokenDestroy(root->token);
+    free(root);
+    root = NULL;
+}
+
 int parse(const char* filename) {
 #ifdef DEBUG
     printf("start parser\n");
@@ -67,11 +82,23 @@ int parse(const char* filename) {
     //Initialization
     //Parser should define Symbol table for functions and global symbol table
     _functionsTable = htableInit(HASH_TABLE_SIZE);
+    if(_functionsTable == NULL){
+        destroyScanner();
+        return ERR_INTERNAL;
+    }
     _map = initSMap();
+    if(_map == NULL){
+        htableFree(_functionsTable);
+        destroyScanner();
+        return ERR_INTERNAL;
+    }
     //Let us create global table!
     insertSMap(_map);
     _tree = (SASS*) malloc(sizeof (SASS));
     if (_tree == NULL) {
+        htableFree(_functionsTable);
+        destroySMap(_map);
+        destroyScanner();
         return ERR_INTERNAL;
     }
     _tree->root = NULL;
@@ -79,14 +106,17 @@ int parse(const char* filename) {
     SToken token = advGetToken(0);
     int result = ruleStart(token, _tree->root);
     if (result != 0) {
+        destroyASS(_tree->root);
+        htableFree(_functionsTable);
+        destroySMap(_map);
+        destroyScanner();
         return ERR_SYNTAX;
     }
 
 #ifdef DEBUG
     printf("print ASS\n");
-#endif
-
     printASS(_tree->root, 0);
+#endif
 
     //Scanner should be no required after this line
     destroyScanner();
@@ -120,7 +150,8 @@ int ruleStart(SToken token, SASSItem *tree) {
     if (token.type == LEX_PHP_START) {
         tree = createTree(token, NULL, NULL);
         token = advGetToken(0);
-        return ruleStList(token, tree->lItem);
+        token.type = LEX_BEFORE_AFTER;
+        return ruleStList(token, tree);
     } else {
         return -1;
     }

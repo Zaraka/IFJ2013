@@ -37,6 +37,7 @@ SToken getToken() {
     resultToken.column = 0;
     resultToken.row = 0;
     resultToken.type = LEX_START;
+    resultToken.data.string = NULL;
 
     bool loadNext = true;
 
