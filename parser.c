@@ -66,7 +66,7 @@ void destroyASS(SASSItem* root) {
     root = NULL;
 }
 
-int parse(const char* filename) {
+int parse(const char* filename) {    
 #ifdef DEBUG
     printf("start parser\n");
 #endif
