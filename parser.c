@@ -289,7 +289,11 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
             tokenDestroy(token);
             token = advGetToken(table);
             if (testExpr(token)) {
+<<<<<<< HEAD
                 if (precAnalytics(&token, &(tree->lItem), table)) {
+=======
+                if (precAnalytics(&token, tree->lItem, table) == 0) {
+>>>>>>> cddfef322258d656e446b3981b503a8978143e97
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -341,7 +345,11 @@ int ruleStat(SToken token, SASSItem *tree, int table) {
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
+<<<<<<< HEAD
                 if (precAnalytics(&token, &(tree->lItem), table)) {
+=======
+                if (precAnalytics(&token, tree->lItem, table)  == 0) {
+>>>>>>> cddfef322258d656e446b3981b503a8978143e97
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
