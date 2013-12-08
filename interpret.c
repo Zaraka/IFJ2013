@@ -398,3 +398,69 @@ bool interCheckZero(STerm term){
   
     return false;
 }*/
+
+int checkInBuildFunction(SMapTable * mapTable, SHashtTable *table, STermStack *stack){
+  SHTableItem *destination;
+  STerm param, param2, param3;
+  int error = 0;
+  
+  //item.paramF;
+  destination = htableLookup(table, item->destination.string);
+  
+  if(strcmp(item.paramF.string, "boolval")){	//boolval(term)
+	param = termStackPop(stack);
+	destination.data.type = BOOL;
+	destination.data.data.boolean = boolval(&param);
+	return error;
+	
+  }else if(strcmp(item.paramF.string, "doubleval")){	//doubleval(term)
+	param = termStackPop(stack);
+	destination.data.type = REAL;
+	destination.data.data.real = doubleval(&param);
+	return error;
+	
+  }else if(strcmp(item.paramF.string, "intval")){	//intval(term)
+	param = termStackPop(stack);
+	destination.data.type = INT;
+	destination.data.data.integer = intval(&param);
+	return error;
+      
+  }else if(strcmp(item.paramF.string, "strval")){	//strvalval(term)
+	param = termStackPop(stack);
+	destination.data.type = STRING;
+	destination.data.data.string = strval(&param);
+	return error;
+      
+  }else if(strcmp(item.paramF.string, "get_string")){	//get_string()
+	destination.data.type = STRING;
+	destination.data.data.string = get_string(&error);
+	return error;
+	
+  }else if(strcmp(item.paramF.string, "put_string")){	//put_string(string, string, ...)
+	
+	
+  }else if(strcmp(item.paramF.string, "strlen")){  	//strlen(string)
+	param = termStackPop(stack);
+	destination.data.type = INT;
+	destination.data.data.integer = stringStrlen(strval(param));
+	return error;
+      
+  }else if(strcmp(item.paramF.string, "get_substring")){	//get_substring(string, integer, integer)
+	param3 = termStackPop(stack);
+	param2 = termStackPop(stack);
+	param = termStackPop(stack);
+	destination.data.type = STRING;
+	error = get_substring(strval(param), , intval(param2), intval(param3));
+	destination.data.data.string
+	return error;
+	
+  }else if(strcmp(item.paramF.string, "find_string")){	//find_string(string, string)
+      
+  }else if(strcmp(item.paramF.string, "sort_string")){	//sort_string(string)
+      
+  }
+  
+  
+  
+  return 0;
+}
