@@ -643,7 +643,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem * resultTree, int table) {
     opener.tree = NULL;
 
     SExtenStack* stack = NULL;
-    stackInit(stack);
+    stack = stackInit();
 
     stackPush(stack, top);
 
