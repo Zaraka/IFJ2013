@@ -84,8 +84,47 @@ char* getASSType(SASSItem *item) {
     }
 }
 
-void printASS(SASSItem *item, int indent, bool lf) {
-    if (item != NULL) {
+void Print_tree2(SASSItem *TempTree, char* sufix, char fromdir)
+/* vykresli sktrukturu binarniho stromu */
+{
+     if (TempTree != NULL)
+     {
+	char* suf2 = (char*) malloc(strlen(sufix) + 4);
+	strcpy(suf2, sufix);
+        if (fromdir == 'L')
+	{
+	   suf2 = strcat(suf2, "  |");
+	   printf("%s\n", suf2);
+	}
+	else
+	   suf2 = strcat(suf2, "   ");
+	Print_tree2(TempTree->rItem, suf2, 'R');
+        printf("%s  +-[%s]\n", sufix, getASSType(TempTree));
+	strcpy(suf2, sufix);
+        if (fromdir == 'R')
+	   suf2 = strcat(suf2, "  |");	
+	else
+	   suf2 = strcat(suf2, "   ");
+	Print_tree2(TempTree->lItem, suf2, 'L');
+	if (fromdir == 'R') printf("%s\n", suf2);
+	free(suf2);
+    }
+}
+
+void printASS(SASSItem *TempTree) {
+    printf("Struktura binarniho stromu:\n");
+    printf("\n");
+    if (TempTree != NULL)
+      Print_tree2(TempTree, "", 'X');
+    else
+      printf("strom je prazdny\n");
+    printf("\n");
+    printf("=================================================\n");
+  
+}
+
+
+/*    if (item != NULL) {
         if (indent) {
             printf("%*c", indent, ' ');
         }
@@ -97,8 +136,8 @@ void printASS(SASSItem *item, int indent, bool lf) {
         printf("%s\n", getASSType(item));
         if (item->lItem) printASS(item->lItem, indent + 4, true);
         if (item->rItem) printASS(item->rItem, indent + 4, false);
-    }
-}
+    }*/
+
 
 void destroyASS(SASSItem* root) {
     if (root == NULL) {
@@ -158,7 +197,7 @@ int parse(const char* filename) {
     if (result != 0) {
 #ifdef DEBUG
         printf("------------------------------------------------\n");
-        printASS(_tree->root, 0, false);
+        printASS(_tree->root);
         printf("------------------------------------------------\n");
 #endif
         destroyASS(_tree->root);
@@ -170,7 +209,7 @@ int parse(const char* filename) {
 
 #ifdef DEBUG
     printf("------------------------------------------------\n");
-    printASS(_tree->root, 0, false);
+    printASS(_tree->root);
     printf("------------------------------------------------\n");
 #endif
 
