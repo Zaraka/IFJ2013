@@ -23,6 +23,7 @@ int stringStrlen(SString string) {
 SString stringInit(char* str) {
     SString string;
     string.stringSize = sstrlen(str);
+
     string.string = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
 
     if (string.string == NULL) {

@@ -371,94 +371,89 @@ int termStackPush(STermStack *stack, STerm term){
   stack->data[stack->size] = term;
   return 0;
 }
-/*
-bool interCheckZero(STerm term){
-    if(term.type == INT){
-	if(term.data.integer == 0)
-	  return true
-    }else if(term.type == REAL){
-      	if(term.data.real == 0.0)
-	  return true
-		       
-    }else if(term.type == STRING){
-      
-      
-    }else if(term.type == NIL){
-      return true;
-      
-    }else if(term.type == BOOL){
-      if (paramF->data.data.boolean == paramS->data.data.boolean)
-	destination->data.data.boolean = false;  
-      else
-	destination->data.data.boolean = true;
-      
-    }else{
-      destination->data.data.boolean = true;
-    } 
-  
-    return false;
-}*/
 
 int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
   SHTableItem *destination;
+  SHTableItem forNull;
   STerm param, param2, param3;
   int error = 0;
   
-  //item->paramF;
-  destination = htableLookup(table, item->destination.string);
+  forNull
   
-  if(strcmp(item->paramF.string, "boolval")){	//boolval(term)
-	param = termStackPop(stack);
-	destination->data.type = BOOL;
-	destination->data.data.boolean = boolval(&param);
-	return error;
-	
-  }else if(strcmp(item->paramF.string, "doubleval")){	//doubleval(term)
-	param = termStackPop(stack);
-	destination->data.type = REAL;
-	destination->data.data.real = doubleval(&param);
-	return error;
-	
-  }else if(strcmp(item->paramF.string, "intval")){	//intval(term)
-	param = termStackPop(stack);
-	destination->data.type = INT;
-	destination->data.data.integer = intval(&param);
-	return error;
-      
-  }else if(strcmp(item->paramF.string, "strval")){	//strvalval(term)
-	param = termStackPop(stack);
-	destination->data.type = STRING;
-	destination->data.data.string = strval(&param);
-	return error;
-      
-  }else if(strcmp(item->paramF.string, "get_string")){	//get_string()
-	destination->data.type = STRING;
-	destination->data.data.string = get_string(&error);
-	return error;
-	
-  }else if(strcmp(item->paramF.string, "put_string")){	//put_string(string, string, ...)
-	
-	
-  }else if(strcmp(item->paramF.string, "strlen")){  	//strlen(string)
-	param = termStackPop(stack);
-	destination->data.type = INT;
-	destination->data.data.integer = stringStrlen(strval(&(param)));
-	return error;
-      
-  }else if(strcmp(item->paramF.string, "get_substring")){	//get_substring(string, integer, integer)
-	param3 = termStackPop(stack);
-	param2 = termStackPop(stack);
-	param = termStackPop(stack);
-	destination->data.type = STRING;
-	//error = get_substring(strval(&param), , intval(&param2), intval(&param3));
-	//destination->data.data.string;
-	return error;
-	
-  }else if(strcmp(item->paramF.string, "find_string")){	//find_string(string, string)
-      
-  }else if(strcmp(item->paramF.string, "sort_string")){	//sort_string(string)
-      
+  //item->paramF;
+  if(item->destination.string != NULL){
+      destination = htableLookup(table, item->destination.string);
+  } else {
+      destination = &forNull;
   }
+      
+      if(strcmp(item->paramF.string, "boolval")){	//boolval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = BOOL;
+	    destination->data.data.boolean = boolval(&param);
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "doubleval")){	//doubleval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = REAL;
+	    destination->data.data.real = doubleval(&param);
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "intval")){	//intval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = INT;
+	    destination->data.data.integer = intval(&param);
+	    return error;
+	  
+      }else if(strcmp(item->paramF.string, "strval")){	//strvalval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = STRING;
+	    destination->data.data.string = strval(&param);
+	    return error;
+	  
+      }else if(strcmp(item->paramF.string, "get_string")){	//get_string()
+	    destination->data.type = STRING;
+	    destination->data.data.string = get_string(&error);
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "put_string")){	//put_string(string, string, ...)
+	    int i = 0;
+	    param = termStackPop(stack);
+	    while(param.type != NIL){
+		put_string(strval(&(param)), NULL);
+		param = termStackPop(stack);
+		i++;
+	    }
+	    estination->data.type = INT;
+	    destination->data.data.integer = i;
+	    
+      }else if(strcmp(item->paramF.string, "strlen")){  	//strlen(string)
+	    param = termStackPop(stack);
+	    destination->data.type = INT;
+	    destination->data.data.integer = stringStrlen(strval(&(param)));
+	    return error;
+	  
+      }else if(strcmp(item->paramF.string, "get_substring")){	//get_substring(string, integer, integer)
+	    param3 = termStackPop(stack);
+	    param2 = termStackPop(stack);
+	    param = termStackPop(stack);
+	    destination->data.type = STRING;
+	    error = get_substring(strval(&param), &(destination->data.data.string), intval(&param2), intval(&param3));
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "find_string")){	//find_string(string, string)
+	    param2 = termStackPop(stack);
+	    param = termStackPop(stack);
+	    destination->data.type = INT;
+	    destination->data.data.integer = find_string(strval(&param), strval(&param2));	
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "sort_string")){	//sort_string(string)
+	    param = termStackPop(stack);
+	    destination->data.type = STRING;
+	    destination->data.data.string = sort_string( strval(&param));	
+	    return error;
+      }
   
   
   
