@@ -561,6 +561,12 @@ char* getTokenType(int type) {
         case LEX_NULL:
             return "null";
             break;
+        case NON_TERM:
+            return "E";
+            break;
+        case LEX_OPENER:
+            return "opener";
+            break;            
         default:
             return "not recognized(error)";
             break;

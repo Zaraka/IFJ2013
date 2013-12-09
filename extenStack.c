@@ -9,7 +9,7 @@ void stackPrint( SExtenStack* ptrstack) {
 
 	printf ("--- BOTTOM [ ");
 	for ( int i=0; i<=maxi; i++ )
-		put_string(ptrstack->data[i].token.data, NULL);
+		printf("%s ", getTokenType(ptrstack->data[i].token.type));
 	printf (" ] TOP ---\n");
 }
 
