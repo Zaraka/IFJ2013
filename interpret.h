@@ -31,7 +31,8 @@ extern "C" {
 	
 	int termStackPush(STermStack *stack, STerm term);
 	
-	//bool interCheckZero(STerm term);
+	int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack);
+	
 	
 #ifdef	__cplusplus
 }

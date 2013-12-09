@@ -47,7 +47,7 @@ extern "C" {
     void destroyASS(SASSItem* root);
 
     //Will this be enough?
-    int precAnalytics(SToken *inputResulToken, SASSItem *resultTree, int table);
+    int precAnalytics(SToken *inputResulToken, SASSItem **resultTree, int table);
 
     int parse(const char* filename);
 

@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-std=c99 -Wall -pedantic -g
+CFLAGS=-std=c99 -Wall -Wextra -pedantic -g
 BIN=ifj
 
 .PHONY: clean
@@ -10,10 +10,10 @@ all: clean main.o controller.o parser.o interpret.o sstring.o scanner.o hash_tab
 test_scan: test_scanner.o sstring.o scanner.o
 	$(CC) $(CFLAGS) test_scanner.o sstring.o scanner.o -o $(BIN)
 	
-test_stacks: test_stacks.o extenStack.o sstring.o symbol_table.o
+test_stacks: clean test_stacks.o extenStack.o sstring.o symbol_table.o
 	$(CC) $(CFLAGS) test_stacks.o extenStack.o sstring.o symbol_table.o -o $(BIN)
 	
-test_parse: test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o
+test_parse: clean test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o
 	$(CC) $(CFLAGS) test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o -o $(BIN)
 
 test_term: test_term.o sstring.o term.o

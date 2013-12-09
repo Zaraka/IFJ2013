@@ -9,14 +9,6 @@ extern "C" {
     
 #include "parser.h"       
 
-    /**
-     * parser controller
-     * @param filename string
-     * @return returns ERR_CODES
-     */
-    int coffee(char* filename);
-
-
 #ifdef	__cplusplus
 }
 #endif

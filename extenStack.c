@@ -63,7 +63,7 @@ SExtenStackData stackPop(SExtenStack* stack){
       return error;
     }
     
-    return (stack->data[stack->top--]);
+    return (stack->data[(stack->top)--]);
 }
 
 
@@ -76,7 +76,7 @@ SExtenStackData stackGetFirstTerm(SExtenStack* stack){
     
     int current = stack->top;
     
-    while(stack->data[stack->top].token.type == NON_TERM){
+    while(stack->data[current].token.type == NON_TERM || stack->data[current].token.type == LEX_OPENER){
       current--;
       if(current < 0){
 	return error;	
@@ -86,4 +86,22 @@ SExtenStackData stackGetFirstTerm(SExtenStack* stack){
     return (stack->data[current]);
 }
 
+void stackInsertAfterFirstTerm(SExtenStack* stack, SExtenStackData token){
 
+    SExtenStackData pom;
+    
+    int current = stack->top;
+    
+    stackPush(stack, token);
+    
+    while(stack->data[current].token.type == NON_TERM || stack->data[current].token.type == LEX_OPENER){
+      pom = stack->data[current];
+      stack->data[current] = stack->data[current + 1];
+      stack->data[current + 1] = pom;
+      current--;
+      if(current < 0){
+	return ;	
+      }
+    }
+    
+}
