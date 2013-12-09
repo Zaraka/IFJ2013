@@ -332,8 +332,7 @@ int ruleStList(SToken token, SASSItem **tree) {
                 return ERR_INTERNAL;
             }
             SToken token = advGetToken(0);
-            ruleStList(token, &(*tree)->rItem);
-            return 0;
+            return ruleStList(token, &(*tree)->rItem);
         } else {
             return ERR_SYNTAX;
         }
@@ -426,12 +425,14 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
             return ERR_SYNTAX;
         }
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "while") == 0) {
+        printf("in while\n");
         tokenDestroy(token);
         token.type = LEX_WHILE;
         (*tree) = createTree(token, NULL, NULL);
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
+                printf("start prec\n");
                 if (precAnalytics(&token, &(*tree)->lItem, table) == 0) {
                     printf("prec\n");
                     if (token.type == LEX_BRACKET_R_R) {
@@ -442,7 +443,9 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
                             SToken treeToken = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
                             (*tree)->rItem = createTree(treeToken, NULL, NULL);
                             token = advGetToken(table);
-                            ruleIfList(token, &(*tree)->rItem, table);
+                            return(ruleIfList(token, &(*tree)->rItem, table));
+                        } else {
+                            return ERR_SYNTAX;
                         }
                     } else {
                         return ERR_SYNTAX;
@@ -481,11 +484,12 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
             (*tree)->lItem = createTree(token, NULL, NULL);
             token = advGetToken(table);
             return ruleItemList(token, &(*tree)->lItem, table);
+        } else {
+            return ERR_SYNTAX;
         }
     } else {
         return ERR_SYNTAX;
     }
-    return 0;
 }
 
 /**
@@ -513,7 +517,6 @@ int ruleIfList(SToken token, SASSItem **tree, int table) {
     } else {
         return ERR_SYNTAX;
     }
-    return 0;
 }
 
 /**
