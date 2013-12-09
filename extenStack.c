@@ -76,7 +76,7 @@ SExtenStackData stackGetFirstTerm(SExtenStack* stack){
     
     int current = stack->top;
     
-    while(stack->data[current].token.type == NON_TERM){
+    while(stack->data[current].token.type == NON_TERM || stack->data[current].token.type == LEX_OPENER){
       current--;
       if(current < 0){
 	return error;	
@@ -94,7 +94,7 @@ void stackInsertAfterFirstTerm(SExtenStack* stack, SExtenStackData token){
     
     stackPush(stack, token);
     
-    while(stack->data[current].token.type == NON_TERM){
+    while(stack->data[current].token.type == NON_TERM || stack->data[current].token.type == LEX_OPENER){
       pom = stack->data[current];
       stack->data[current] = stack->data[current + 1];
       stack->data[current + 1] = pom;

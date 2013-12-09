@@ -348,7 +348,8 @@ extern "C" {
         LEX_BIT_LOGIC,
         LEX_FUNCTION_CALL,
         LEX_BEFORE_AFTER,
-        NON_TERM
+        NON_TERM,
+	LEX_OPENER
     } TOKEN_TYPE;
 
     typedef struct SToken {

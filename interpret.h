@@ -32,7 +32,7 @@ extern "C" {
 	int termStackPush(STermStack *stack, STerm term);
 	
 	int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack);
-	//bool interCheckZero(STerm term);
+	
 	
 #ifdef	__cplusplus
 }
