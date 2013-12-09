@@ -16,6 +16,8 @@ test_stacks: test_stacks.o extenStack.o sstring.o symbol_table.o
 test_parse: test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o
 	$(CC) $(CFLAGS) test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o extenStack.o taCode.o symbol_table.o term.o -o $(BIN)
 
+test_term: test_term.o sstring.o term.o
+	$(CC) $(CFLAGS) test_term.o sstring.o term.o -o $(BIN)
 main.o:
 	$(CC) $(CFLAGS) -c main.c
 controller.o:
