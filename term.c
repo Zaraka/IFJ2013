@@ -2,7 +2,6 @@
 #include "error_codes.h"
 #include <stdio.h>
 #include <ctype.h>
-
 #include <string.h>
 #include <stdlib.h>
 
@@ -39,6 +38,9 @@ bool boolval(STerm *term) {
         case BOOL:
             return term->data.boolean;
             break;
+        case NIL:
+            return false;
+            break;
         default:
             return 13;
             break;
@@ -67,6 +69,9 @@ double doubleval(STerm *term) {
             break;
         case REAL:
             return term->data.real;
+            break;
+        case NIL:
+            return 0.0;
             break;
         default:
             return 13;
@@ -107,6 +112,9 @@ int intval(STerm *term) {
         case INT:
             return term->data.integer;
             break;
+        case NIL:
+            return 0;
+            break;
         default:
             return 13;
             break;
@@ -134,6 +142,9 @@ SString strval(STerm *term) {
             break;
         case STRING:
             return term->data.string;
+            break;
+        case NIL:
+            return stringInit(" ");
             break;
         default:
             return stringInit("13");

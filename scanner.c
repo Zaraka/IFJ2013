@@ -20,7 +20,7 @@ char *KEYWORDS[KEYWORDS_NUM] = {
 SToken tokenInit(int type, char* data, int row, int column) {
     SToken token;
     token.type = type;
-    if(data != NULL){
+    if (data != NULL) {
         token.data = stringInit(data);
     } else {
         token.data.string = NULL;
@@ -51,7 +51,7 @@ SToken getToken() {
         int character = fgetc(_file);
         char ch_character = (char) character;
         bool newline = false;
-#ifdef SCANNER_STEP
+#ifdef DEBUG_SCANNER_STEP
         printf("\nscanning %c\n", character);
         getchar();
 #endif        
@@ -329,9 +329,19 @@ SToken getToken() {
                         }
                     }
 
+                    if (strcmp("true", resultToken.data.string) == 0 || strcmp("false", resultToken.data.string) == 0) {
+                        resultToken.type = LEX_BOOL;;
+                    }
+
+                    if (strcmp("null", resultToken.data.string) == 0) {
+                        resultToken.type = LEX_NULL;
+                        stringDestroy(&resultToken.data);
+                    }
+
                     if (resultToken.type == LEX_WORD_START) {
                         resultToken.type = LEX_WORD;
                     }
+
                     ungetc(character, _file);
                     loadNext = false;
                 }
@@ -383,7 +393,7 @@ SToken getToken() {
             _column++;
         }
     }
-
+    
     return resultToken;
 }
 
@@ -544,6 +554,12 @@ char* getTokenType(int type) {
             break;
         case LEX_INT:
             return "integer";
+            break;
+        case LEX_BOOL:
+            return "boolean";
+            break;
+        case LEX_NULL:
+            return "null";
             break;
         default:
             return "not recognized(error)";

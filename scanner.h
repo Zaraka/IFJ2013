@@ -172,6 +172,20 @@ extern "C" {
          */
         LEX_DOUBLE,
         /**
+         * data type NULL (null) CASE SENSITIVE
+         * <blockquote>
+         * $foo = <b>null</b>;
+         * </blockquote>
+         */
+        LEX_NULL,
+        /**
+         * data type BOOL (true or false) CASE SENSITIVE
+         * <blockquote>
+         * $foo = <b>true</b>;
+         * </blockquote>
+         */
+        LEX_BOOL,
+        /**
          * data type String
          * <blockquote>
          * $foo = <b>"hello"</b>;
@@ -349,7 +363,7 @@ extern "C" {
         LEX_FUNCTION_CALL,
         LEX_BEFORE_AFTER,
         NON_TERM,
-	LEX_OPENER
+        LEX_OPENER
     } TOKEN_TYPE;
 
     typedef struct SToken {
