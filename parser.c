@@ -835,7 +835,8 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
     inputResulToken->column = input.column;
 
     *resultTree = top.tree;
-
+    
+    printf("ZABIT NIKITU\n");
 
     tokenDestroy(top.token);
     stackDestroy(stack);
