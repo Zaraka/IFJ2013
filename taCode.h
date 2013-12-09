@@ -25,7 +25,8 @@ extern "C" {
 	tac_pop,
 	tac_ret,
 	tac_goto,
-	tac_if
+	tac_if,
+        tac_mov
     }ETacName;
     
     //struct of three adress code

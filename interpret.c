@@ -67,6 +67,12 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
 	  termStackPush(stack, paramF->data);
 	  
 	  return 0;	
+      }else if (tacTable->list[actualTable].item[ip].name == tac_mov){
+	  paramF = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
+          destination = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
+          
+          destination->data.type = paramF->data.type;
+          destination->data.data = paramF->data.data;
       }
       
       
@@ -378,7 +384,7 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
   STerm param, param2, param3;
   int error = 0;
   
-  forNull
+  //forNull
   
   //item->paramF;
   if(item->destination.string != NULL){
@@ -424,7 +430,7 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
 		param = termStackPop(stack);
 		i++;
 	    }
-	    estination->data.type = INT;
+	    destination->data.type = INT;
 	    destination->data.data.integer = i;
 	    
       }else if(strcmp(item->paramF.string, "strlen")){  	//strlen(string)
@@ -451,7 +457,9 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
       }else if(strcmp(item->paramF.string, "sort_string")){	//sort_string(string)
 	    param = termStackPop(stack);
 	    destination->data.type = STRING;
-	    destination->data.data.string = sort_string( strval(&param));	
+            param.data.string = strval(&param);
+	    error = sort_string( &(param.data.string));
+            destination->data.data.string = param.data.string;
 	    return error;
       }
   
