@@ -574,15 +574,15 @@ int ruleItemList(SToken token, SASSItem **tree, int table) {
     if (testExpr(token)) {
         if (precAnalytics(&token, &((*tree)->lItem), table) == 0) {
             tokenDestroy(token);
+            token.type = LEX_BEFORE_AFTER;
+            (*tree)->rItem = createTree(token, NULL, NULL);
+            token = advGetToken(table);
             return ruleItemList(token, &(*tree)->rItem, table);
         } else {
             return ERR_SYNTAX;
         }
-    } else if (token.type == LEX_COMMA && (*tree)->lItem != NULL) {
-        token.type = LEX_BEFORE_AFTER;
-        (*tree)->rItem = createTree(token, NULL, NULL);
-        token = advGetToken(table);
-        return ruleItemList(token, &(*tree)->rItem, table);
+    } else if (token.type == LEX_COMMA) {
+        return ruleItemList(token, tree, table);
     } else if (token.type == LEX_BRACKET_R_R) {
         return 0;
     } else {
