@@ -40,8 +40,8 @@ SHashtTable *_functionsTable;
 SASS *_tree;
 SMapTable *_map;
 
-char* getASSType(SASSItem *item){
-    switch(item->token.type){
+char* getASSType(SASSItem *item) {
+    switch (item->token.type) {
         case LEX_BEFORE_AFTER:
             return "BA";
             break;
@@ -89,7 +89,7 @@ void printASS(SASSItem *item, int indent, bool lf) {
         if (indent) {
             printf("%*c", indent, ' ');
         }
-        if(lf){
+        if (lf) {
             printf("l");
         } else {
             printf("r");
@@ -115,7 +115,7 @@ void destroyASS(SASSItem* root) {
     root = NULL;
 }
 
-int parse(const char* filename) {    
+int parse(const char* filename) {
 #ifdef DEBUG
     printf("start parser\n");
 #endif
@@ -156,6 +156,11 @@ int parse(const char* filename) {
     SToken token = advGetToken(0);
     int result = ruleStart(token, &(_tree->root));
     if (result != 0) {
+#ifdef DEBUG
+        printf("------------------------------------------------\n");
+        printASS(_tree->root, 0, false);
+        printf("------------------------------------------------\n");
+#endif
         destroyASS(_tree->root);
         htableFree(_functionsTable);
         destroySMap(_map);
@@ -241,12 +246,12 @@ int ruleStList(SToken token, SASSItem **tree) {
             if ((*tree)->lItem == NULL) {
                 return ERR_INTERNAL;
             }
-            token = advGetToken(_map->size -1);
+            token = advGetToken(_map->size - 1);
             if (token.type == LEX_BRACKET_R_L) {
                 tokenDestroy(token);
                 token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
                 (*tree)->lItem->lItem = createTree(token, NULL, NULL);
-                if((*tree)->lItem->lItem == NULL){
+                if ((*tree)->lItem->lItem == NULL) {
                     return ERR_INTERNAL;
                 }
                 token = advGetToken(tableIndex);
@@ -256,7 +261,7 @@ int ruleStList(SToken token, SASSItem **tree) {
                         tokenDestroy(token);
                         token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
                         (*tree)->lItem->rItem = createTree(token, NULL, NULL);
-                        if((*tree)->lItem->rItem == NULL){
+                        if ((*tree)->lItem->rItem == NULL) {
                             return ERR_INTERNAL;
                         }
                         token = advGetToken(tableIndex);
@@ -264,7 +269,7 @@ int ruleStList(SToken token, SASSItem **tree) {
                             tokenDestroy(token);
                             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
                             (*tree)->rItem = createTree(token, NULL, NULL);
-                            if((*tree)->rItem){
+                            if ((*tree)->rItem) {
                                 return ERR_INTERNAL;
                             }
                             token = advGetToken(tableIndex);
@@ -289,7 +294,7 @@ int ruleStList(SToken token, SASSItem **tree) {
             tokenDestroy(token);
             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
             (*tree)->rItem = createTree(token, NULL, NULL);
-            if((*tree)->rItem == NULL){
+            if ((*tree)->rItem == NULL) {
                 return ERR_INTERNAL;
             }
             SToken token = advGetToken(0);
@@ -433,6 +438,8 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             tokenDestroy(token);
+            token.type = LEX_BEFORE_AFTER;
+            (*tree)->lItem = createTree(token, NULL, NULL);
             token = advGetToken(table);
             return ruleItemList(token, &(*tree)->lItem, table);
         }
@@ -736,16 +743,16 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
                 return ERR_SYNTAX;
                 break;
         }
-        
-	#ifdef DEBUG
-	stackPrint(stack);
-	#endif
-	
+
+#ifdef DEBUG
+        stackPrint(stack);
+#endif
+
         top = stackGetFirstTerm(stack);
     } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R)));
-    
+
     top = stackPop(stack);
-    
+
     inputResulToken->type = input.type;
     inputResulToken->data = input.data;
     inputResulToken->row = input.row;
