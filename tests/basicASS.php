@@ -15,4 +15,7 @@ if($foo > 2){
 
 while($bla > 2){
     put_string("bla?");
+    while(5+ 6 > 7 / 2){
+        put_string("do nothing!");
+    }
 }

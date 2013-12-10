@@ -44,6 +44,8 @@ SString stringInit(char* str) {
 void stringDestroy(SString *string) {
     if (string->string != NULL) {
         free(string->string);
+        string->string = NULL;
+        string->stringSize = 0;
     }
 }
 
