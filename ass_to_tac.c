@@ -1,10 +1,10 @@
 #include "ass_to_tac.h"
 
-int ident;
+int _ident;
 
 int convStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree){
     int *ip = 0, actualTable = 0;
-    ident = 0;
+    _ident = 0;
     
     
     return 0;
@@ -12,7 +12,7 @@ int convStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, 
 
 int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int actualTable, int *ip){
     char buffer[32];
-    
+    STacItem item;
     /*switch(tree.token.type){
   case LEX_PLUS:**/
     if(tree.token.type <= LEX_NOT_EQUAL){
@@ -20,65 +20,76 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
               convRekRun(tacTable, mapTable, function, tree->lItem, actualTable, ip);
               convRekRun(tacTable, mapTable, function, tree->rItem, actualTable, ip);
 
-              sprintf(buffer, "%d", ident - 2);
-              tacTable->list[actualTable].item[ip].paramF = stringInit(buffer);
-              sprintf(buffer, "%d", ident - 1);
-              tacTable->list[actualTable].item[ip].paramS = stringInit(buffer);
-              sprintf(buffer, "%d", ident);
+              sprintf(buffer, "%d", _ident - 1);
+              item.paramF = stringInit(buffer);
+              sprintf(buffer, "%d", _ident);
+              item.paramS = stringInit(buffer);
+              _ident++;
+              sprintf(buffer, "%d", _ident);
+              item.destination = stringInit(buffer);
 
           }else if(tree->rItem->token.type != LEX_IDENT){
               convRekRun(tacTable, mapTable, function, tree->rItem, actualTable, ip);
 
-
-              tacTable->list[actualTable].item[ip].paramF = tree->lItem->token.data;
-              sprintf(buffer, "%d", ident - 1);
-              tacTable->list[actualTable].item[ip].paramS = stringInit(buffer);
-              sprintf(buffer, "%d", ident);
-
+              item.paramF = tree->lItem->token.data;
+              sprintf(buffer, "%d", _ident);
+              item.paramS = stringInit(buffer);
+              _ident++;
+              sprintf(buffer, "%d", _ident);
+              item.destination = stringInit(buffer);
+                      
           }else if(tree->lItem->token.type != LEX_IDENT){
               convRekRun(tacTable, mapTable, function, tree->lItem, actualTable, ip);
 
-              tacTable->list[actualTable].item[ip].paramS = tree->rItem->token.data;
-              sprintf(buffer, "%d", ident - 1);
-              tacTable->list[actualTable].item[ip].paramF = stringInit(buffer);
-              sprintf(buffer, "%d", ident);
+              item.paramS = tree->rItem->token.data;
+              sprintf(buffer, "%d", _ident);
+              item.paramF = stringInit(buffer);
+              _ident++;
+              sprintf(buffer, "%d", _ident);
+              item.destination = stringInit(buffer);
 
           }else{
-              tacTable->list[actualTable].item[ip].paramF = tree->lItem->token.data;
-              tacTable->list[actualTable].item[ip].paramS = tree->rItem->token.data;
-              tacTable->list[actualTable].item[ip].paramF = stringInit(buffer);
-              sprintf(buffer, "%d", ident);
+              item.paramF = tree->lItem->token.data;
+              item.paramS = tree->rItem->token.data;
+              _ident++;
+              sprintf(buffer, "%d", _ident);
+              item.paramF = stringInit(buffer);
+              
           }
           switch(tree.token.type){
                 case LEX_MUL:
-                    tacTable->list[actualTable].item[ip].name = tac_mul;
+                    item.name = tac_mul;
                 break;
                 case LEX_DIV:
-                    tacTable->list[actualTable].item[ip].name = tac_div;
-                break;                
+                    item.name = tac_div;
+                break;    
                 case LEX_PLUS:
-                    tacTable->list[actualTable].item[ip].name = tac_add;
+                    item.name = tac_add;
                 break;
+               case LEX_MINUS:
+                    item.name = tac_sub;
+                break; 
                 case LEX_LESS_THAN:
-                    tacTable->list[actualTable].item[ip].name = tac_ls;
+                    item.name = tac_ls;
                 break;
                 case LEX_MORE_THAN:
-                    tacTable->list[actualTable].item[ip].name = tac_gr;
+                    item.name = tac_gr;
                 break;
                 case LEX_LESS_E_THAN:
-                    tacTable->list[actualTable].item[ip].name = tac_lse;
+                    item.name = tac_lse;
                 break;
                 case LEX_MORE_E_THAN:
-                    tacTable->list[actualTable].item[ip].name = tac_gre;
+                    item.name = tac_gre;
                 break;   
                 case LEX_EQUAL:
-                    tacTable->list[actualTable].item[ip].name = tac_eq;
+                    item.name = tac_eq;
                 break;
                 case LEX_NOT_EQUAL:
-                    tacTable->list[actualTable].item[ip].name = tac_neq;
+                    item.name = tac_neq;
                 break;                
     
           }
+          STacItemInsert(tacTable->list[actualTable], item);
       
     }
       //tacTable->list->item[ip].;
