@@ -9,14 +9,14 @@ extern "C" {
 #define HASH_TABLE_SIZE 256
 
     //struktura pro polozku v seznamu
+    typedef struct SHTableItem SHTableItem;
 
-    typedef struct htable_listitem {
+    struct SHTableItem {
         char *key;
         STerm data;
         //data will be Term
-        struct htable_listitem *next;
-
-    } SHTableItem;
+        struct SHTableItem *next;
+    };
 
 
     //struktura pro seznam

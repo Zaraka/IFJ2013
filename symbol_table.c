@@ -58,20 +58,21 @@ void destroySMap(SMapTable* map) {
     map = NULL;
 }
 
+void printHTItem(SHTableItem *item) {
+    
+    printf("%s\t%u ", item->key, item->data);
+    printTerm(&item->data);
+    printf("\n");
+}
+
 void printSMap(SMapTable* map) {
     if (map == NULL) {
         return;
     }
-    for(int i = 0; i < map->size; i++){
+    for (int i = 0; i < map->size; i++) {
         printf("Table [%d]", i);
-        for(int j = 0; j < map->tables[i]; j++){
-            htableForeach(map->tables[i],,);
-        }
+        htableForeach(map->tables[i], printHTItem);
     }
-}
-
-void printHTItem(htable_listitem *item){
-    printf("%s|%d");
 }
 
 STable* sTableInit() {

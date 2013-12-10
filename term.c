@@ -193,7 +193,7 @@ void printTerm(STerm* term){
             printf("%s\n", getTermType(term));
             break;
         default:
-            return "Unknown";
+            printf("Unknown\n");
             break;
     }
 }
