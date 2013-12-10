@@ -49,12 +49,29 @@ int insertSMap(SMapTable* map) {
 void destroySMap(SMapTable* map) {
     if (map == NULL) {
         return;
-    } else {
-        for (int i = 0; i < map->size; i++) {
-            htableFree(map->tables[i]);
-        }
-        free(map);
     }
+
+    for (int i = 0; i < map->size; i++) {
+        htableFree(map->tables[i]);
+    }
+    free(map);
+    map = NULL;
+}
+
+void printSMap(SMapTable* map) {
+    if (map == NULL) {
+        return;
+    }
+    for(int i = 0; i < map->size; i++){
+        printf("Table [%d]", i);
+        for(int j = 0; j < map->tables[i]; j++){
+            htableForeach(map->tables[i],,);
+        }
+    }
+}
+
+void printHTItem(htable_listitem *item){
+    printf("%s|%d");
 }
 
 STable* sTableInit() {
@@ -108,4 +125,3 @@ void sTableFlush(STable *sTable) {
     free(sTable);
     sTable = NULL;
 }
-

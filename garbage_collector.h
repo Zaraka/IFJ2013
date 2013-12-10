@@ -10,17 +10,19 @@
 
 #include <stdlib.h>
 
+#include "sstring.h"
+
 #ifdef	__cplusplus
 extern "C" {
 #endif
 
-    typedef struct STokenCollector{
-        SToken **collection;
-    }STokenCollector;
+    typedef struct SStringCollector{
+        SString **collection;
+    }SStringCollector;
 
-    STokenCollector* initCollection();
-    void insertToCollector(SToken *token);
-    void flushCollector(STokenCollector *collector);
+    SStringCollector* initCollection();
+    void insertToCollector(SString *token);
+    void flushCollector(SStringCollector *collector);
     
 
 #ifdef	__cplusplus

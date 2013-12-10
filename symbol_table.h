@@ -36,7 +36,7 @@ extern "C" {
     SMapTable* initSMap();
     int insertSMap(SMapTable* map);
     void destroySMap(SMapTable* map);
-    
+    void printSMap(SMapTable* map);
     /**
      * Will initialize Symbol Table
      * @return new symbol table
