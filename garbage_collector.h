@@ -8,6 +8,8 @@
 #ifndef GARBAGE_COLLECTOR_H
 #define	GARBAGE_COLLECTOR_H
 
+#include <stdlib.h>
+
 #ifdef	__cplusplus
 extern "C" {
 #endif
