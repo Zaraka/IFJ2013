@@ -1,11 +1,11 @@
 #include "ass_to_tac.h"
 
-int _ident;
+int _ident, _label;
 
 int convStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree){
     int *ip = 0, actualTable = 0;
     _ident = 0;
-    
+    _label = 0;
     
     return 0;
 }
@@ -13,6 +13,8 @@ int convStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, 
 int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int actualTable, int *ip){
     char buffer[32];
     STacItem item;
+    int lastLabel, lastIdent;
+    
     /*switch(tree.token.type){
   case LEX_PLUS:**/
     if(tree.token.type <= LEX_NOT_EQUAL){
@@ -91,7 +93,34 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
           }
           STacItemInsert(tacTable->list[actualTable], item);
       
-    }
+    }else if(tree.token.type == LEX_BEFORE_AFTER){
+          convRekRun(tacTable, mapTable, function, tree->lItem, actualTable, ip);
+          convRekRun(tacTable, mapTable, function, tree->rItem, actualTable, ip);   
+          
+    }else if(tree.token.type == LEX_IF){
+          convRekRun(tacTable, mapTable, function, tree->lItem, actualTable, ip);
+          item.name = tac_if;
+          item.destination = NULL;
+          sprintf(buffer, "%d", _ident);
+          item.paramF = stringInit(buffer);
+          sprintf(buffer, "%d", _label);
+          item.paramS = stringInit(buffer);
+          STacItemInsert(tacTable->list[actualTable], item);
+          
+          convRekRun(tacTable, mapTable, function, tree->rItem, actualTable, ip); 
+        
+          
+     
+    }else if(tree.token.type == LEX_BIT_LOGIC){
+        lastLabel = _label;
+        convRekRun(tacTable, mapTable, function, tree->lItem, actualTable, ip);
+        
+        lastIdent = _ident
+                
+        convRekRun(tacTable, mapTable, function, tree->rItem, actualTable, ip); 
+        
+        tacTable->list[actualTable].item[lastIdent+1].label =lastLabel;  
+    } 
       //tacTable->list->item[ip].;
       
   /*break;

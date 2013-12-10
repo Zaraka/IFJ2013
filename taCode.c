@@ -81,6 +81,7 @@
       }
       
       list->item[list->size] = item;
+      (list->size)++;
       return 0; 
     }
     
@@ -99,7 +100,7 @@
       }
       
       table->list[table->size] = list;
-      return 0;       
+      (table->size)++;       
       
       return 0; 
     }
