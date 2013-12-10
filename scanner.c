@@ -32,7 +32,7 @@ SToken tokenInit(int type, char* data, int row, int column) {
 }
 
 void tokenDestroy(SToken token) {
-    if (token.data.stringSize > 0) {
+    if (token.data.string != NULL) {
         stringDestroy(&token.data);
     }
 }
