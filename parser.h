@@ -4,11 +4,15 @@
 #include "scanner.h"
 #include "extenStack.h"
 #include "hash_table.h"
+#include "globals.h"
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
 
+    /**
+     * UNUSED at the moment
+     */
     enum ASS_TYPE {
         LEAF,
         TREE
@@ -18,12 +22,14 @@ extern "C" {
 
     struct SASSItem {
         SToken token;
-        //TODO data
         int type;
         SASSItem *lItem;
         SASSItem *rItem;
     };
 
+    /**
+     * Container for a tree
+     */
     typedef struct SASS {
         SASSItem *root;
     } SASS;
@@ -44,12 +50,28 @@ extern "C" {
      */
     SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
 
+    
+    /**
+     * Destroy and frees ASS tree
+     * @param root
+     */
     void destroyASS(SASSItem* root);
 
-    //Will this be enough?
+    /**
+     * 
+     * @param inputResulToken
+     * @param resultTree
+     * @param table
+     * @return 
+     */
     int precAnalytics(SToken *inputResulToken, SASSItem **resultTree, int table);
 
-    int parse(const char* filename);
+    /**
+     * will create Abstract Syntax Symbol tree
+     * @param filename
+     * @return 
+     */
+    int getASS(const char* filename, SASS *tree);
 
     /**
      * Wrapper for getToken() 

@@ -151,3 +151,49 @@ SString strval(STerm *term) {
             break;
     }
 }
+
+char* getTermType(STerm* term){
+    switch(term->type){
+        case INT:
+            return "Integer";
+            break;
+        case BOOL:
+            return "Bool";
+            break;
+        case REAL:
+            return "Real";
+            break;
+        case STRING:
+            return "String";
+            break;
+        case NIL:
+            return "Null";
+            break;
+        default:
+            return "Unknown";
+            break;
+    }
+}
+
+void printTerm(STerm* term){
+    switch(term->type){
+       case INT:
+           printf("%s = %d\n", getTermType(term), term->data.integer);
+            break;
+        case BOOL:
+            printf("%s = %d\n", getTermType(term), term->data.boolean);
+            break;
+        case REAL:
+            printf("%s = %g\n", getTermType(term), term->data.real);
+            break;
+        case STRING:
+            printf("%s = %s\n", getTermType(term), term->data.string.string);
+            break;
+        case NIL:
+            printf("%s\n", getTermType(term));
+            break;
+        default:
+            printf("Unknown\n");
+            break;
+    }
+}

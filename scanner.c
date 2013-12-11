@@ -7,8 +7,6 @@
 #include "sstring.h"
 #include "error_codes.h"
 
-#define DEBUG
-
 FILE *_file;
 int _row, _column;
 
@@ -51,7 +49,7 @@ SToken getToken() {
         int character = fgetc(_file);
         char ch_character = (char) character;
         bool newline = false;
-#ifdef DEBUG_SCANNER_STEP
+#ifdef DEBUG_SCANNER
         printf("\nscanning %c\n", character);
         getchar();
 #endif        

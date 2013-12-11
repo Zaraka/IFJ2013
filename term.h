@@ -62,7 +62,9 @@ extern "C" {
     
     SString strval(STerm *term);
     
+    char* getTermType(STerm *term);
     
+    void printTerm(STerm *term);
 
 #ifdef	__cplusplus
 }

@@ -2,6 +2,7 @@
 #ifndef SCANNER_H
 #define	SCANNER_H
 
+#include "globals.h"
 #include "sstring.h"
 #include <stdbool.h>
 
