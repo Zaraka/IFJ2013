@@ -52,6 +52,8 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
 	  
+          
+          
 	  error = interRekRun(tacTable, mapTable, function, paramF->data.data.integer, stack);
 	  if(error != 0)
 	    return error;
