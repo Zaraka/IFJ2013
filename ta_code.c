@@ -17,7 +17,7 @@
 	return item;
     }
 
-    STacList STacList_Init(){
+    STacList STacListInit(){
 	STacList list;
 	//list = (STacList*) malloc(sizeof(STacList));
 	//if (list == NULL)
@@ -72,7 +72,7 @@
 	    return ERR_INTERNAL;
       }
       
-      if((++(list->size) % TacBlockList) == 0){
+      if(((list->size) % TacBlockList) == 0){
 	  list->item = (STacItem*) realloc(list->item, sizeof(STacItem) * TacBlockList * (list->size / TacBlockList + 1));
 	  if(list->item == NULL){
 	    //free(list);
@@ -91,7 +91,7 @@
 	    return ERR_INTERNAL;
       }
       
-      if((++(table->size) % TacBlockTable) == 0){
+      if(((table->size) % TacBlockTable) == 0){
 	  table->list = (STacList*) realloc(table->list, sizeof(STacList) * TacBlockTable * (table->size / TacBlockTable + 1));
 	  if(table->list == NULL){
 	    //free(table);

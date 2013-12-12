@@ -56,7 +56,7 @@ extern "C" {
     STacItem STacCreateItem(int name, SString destination, SString paramF, SString paramS, int label);
     
     STacTable STacTableInit();
-    STacList STacList_Init();
+    STacList STacListInit();
     //dealocation table & set table to NULL
     void STacTableDestroy(STacTable *table);
     void STacListDestroy(STacList *list);

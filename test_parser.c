@@ -41,7 +41,7 @@ char* getErrorMessage(int msg) {
  */
 int main(int argc, char** argv) {
     printf("-----------------------TEST START-----------------\n");
-    int result = parse("tests/basicASS.php");
+    int result = parse("tests/expr.php");
     printf("Return code: %s\n", getErrorMessage(result));
     return (EXIT_SUCCESS);
 }
