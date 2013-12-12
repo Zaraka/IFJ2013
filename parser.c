@@ -152,9 +152,6 @@ int getASS(const char* filename, SASS *tree) {
 
     SToken token = advGetToken(0);
     int result = ruleStart(token, &(tree->root));
-#ifdef DEBUG_PARSER_RULES
-    printASS(tree->root);
-#endif
     if (result != 0) {
         destroyASS(tree->root);
     }
@@ -631,7 +628,10 @@ void destroySASSItem(SASSItem * item) {
 }
 
 SToken advGetToken(int table) {
-    SToken token = getToken();
+    SToken token;
+    do {
+        token = getToken();
+    } while (token.type == LEX_COMMENT_SIMPLE || token.type == LEX_COMMENT_COMPLEX);
 #ifdef DEBUG_TOKENS
     if (token.data.string == NULL) {
         printf("TOKEN TYPE %s\n", getTokenType(token.type));
