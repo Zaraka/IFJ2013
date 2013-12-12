@@ -19,7 +19,7 @@ extern "C" {
   
 	int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function);
   
-	int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, int actualTable, STermStack *stack);
+	int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalTable, SHashtTable *function, int actualTable, STermStack *stack);
 	
 	int interDoOperation(STacItem *item, SHashtTable *table); 
 
