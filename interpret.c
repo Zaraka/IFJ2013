@@ -56,7 +56,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           SMapTable *functionTable;
           functionTable = initSMap();
           insertSMap(functionTable);
-          memcpy(functionTable->tables[0]->ptr, originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * SHTableItem);        
+          memcpy(functionTable->tables[0]->ptr, originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
           
           actualTable = paramF->data.data.integer;
           
