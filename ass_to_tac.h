@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-  int convASS2TAC(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int lastIdent);
+  int convASS2TAC(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree);
   
   int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int actualTable);
 

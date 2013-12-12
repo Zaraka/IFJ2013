@@ -5,6 +5,7 @@
 
 SHashtTable *_functionsTable;
 SMapTable *_map;
+int _localVariable;
 
 int initializeGlobals() {
     _functionsTable = htableInit(HASH_TABLE_SIZE);
@@ -18,6 +19,8 @@ int initializeGlobals() {
         destroyScanner();
         return ERR_INTERNAL;
     }
+    
+    _localVariable = 0;
 
     return 0;
 }

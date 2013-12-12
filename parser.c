@@ -371,16 +371,13 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
             return ERR_SYNTAX;
         }
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "while") == 0) {
-        printf("in while\n");
         tokenDestroy(token);
         token.type = LEX_WHILE;
         (*tree) = createTree(token, NULL, NULL);
         token = advGetToken(table);
         if (token.type == LEX_BRACKET_R_L) {
             if (testExpr(token)) {
-                printf("start prec\n");
                 if (precAnalytics(&token, &(*tree)->lItem, table) == 0) {
-                    printf("prec\n");
                     if (token.type == LEX_BRACKET_R_R) {
                         tokenDestroy(token);
                         token = advGetToken(table);
@@ -640,7 +637,6 @@ SToken advGetToken(int table) {
     }
 #endif    
 
-    static int variablesNum = 0;
 
     if (token.type == LEX_IDENT) {
         //Handle Idents!
@@ -649,8 +645,8 @@ SToken advGetToken(int table) {
     } else if (token.type == LEX_INT) {
         //convert int to string
         char name[10];
-        variablesNum++;
-        sprintf(name, "%d", variablesNum);
+        sprintf(name, "%d", _localVariable);
+        _localVariable++;
         SHTableItem *item = htableLookup(_map->tables[table], name);
         item->data.type = INT;
         item->data.data.integer = atoi(token.data.string);
@@ -660,8 +656,8 @@ SToken advGetToken(int table) {
         token.data = stringInit(name);
     } else if (token.type == LEX_DOUBLE) {
         char name[10];
-        variablesNum++;
-        sprintf(name, "%d", variablesNum);
+        sprintf(name, "%d", _localVariable);
+        _localVariable++;
         SHTableItem *item = htableLookup(_map->tables[table], name);
         item->data.type = REAL;
         item->data.data.real = strtod(token.data.string, NULL);
@@ -670,8 +666,8 @@ SToken advGetToken(int table) {
         token.data = stringInit(name);
     } else if (token.type == LEX_STRING) {
         char name[10];
-        variablesNum++;
-        sprintf(name, "%d", variablesNum);
+        sprintf(name, "%d", _localVariable);
+        _localVariable++;
         SHTableItem *item = htableLookup(_map->tables[table], name);
         item->data.type = STRING;
         item->data.data.string = stringInit(token.data.string);
@@ -680,8 +676,8 @@ SToken advGetToken(int table) {
         token.data = stringInit(name);
     } else if (token.type == LEX_BOOL) {
         char name[10];
-        variablesNum++;
-        sprintf(name, "%d", variablesNum);
+        sprintf(name, "%d", _localVariable);
+        _localVariable++;
         SHTableItem *item = htableLookup(_map->tables[table], name);
         item->data.type = BOOL;
         if (strcmp("true", token.data.string) == 0) {
@@ -694,8 +690,8 @@ SToken advGetToken(int table) {
         token.data = stringInit(name);
     } else if (token.type == LEX_NULL) {
         char name[10];
-        variablesNum++;
-        sprintf(name, "%d", variablesNum);
+        sprintf(name, "%d", _localVariable);
+        _localVariable++;
         SHTableItem *item = htableLookup(_map->tables[table], name);
         item->data.type = NIL;
         token.type = LEX_IDENT;
@@ -720,7 +716,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
     stackPush(stack, top);
 
     do {
-#ifdef DEBUG_PREC
+#ifdef DEBUG_PARSER_PREC
         printf("%s %d\n", getTokenType(input.type), input.type);
         printf("%s %d\n", getTokenType(top.token.type), top.token.type);
         printf("pravidlo %c \n", preced_table[top.token.type][input.type]);
