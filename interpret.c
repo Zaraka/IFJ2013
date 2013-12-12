@@ -52,17 +52,24 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].destination.string);
 	  
+          SMapTable *functionTable;
+          functionTable = initSMap();
+          insertSMap(functionTable);
+          memcpy(functionTable->tables[0]->ptr, mapTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size);        
           
-          
-	  error = interRekRun(tacTable, mapTable, function, paramF->data.data.integer, stack);
+	  error = interRekRun(tacTable, functionTable, function, 0, stack);
 	  if(error != 0)
 	    return error;
 	  
+          destroySMap(functionTable);
+          
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination->data = termStackPop(stack);
 	  else
 	    termStackPop(stack);
 	  
+          
+          
       }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
 	  paramF = htableLookup(mapTable->tables[actualTable], tacTable->list[actualTable].item[ip].paramF.string);
 	  
