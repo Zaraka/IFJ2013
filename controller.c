@@ -1,8 +1,9 @@
 #include "controller.h"
 #include "error_codes.h"     
+#include "ass_to_tac.h"
 
-char* getErrType(int code){
-    switch(code){
+char* getErrType(int code) {
+    switch (code) {
         case ERR_ARR:
             return "ERROR: Term has wrong type";
             break;
@@ -39,7 +40,7 @@ char* getErrType(int code){
     }
 }
 
-void writeError(int code){
+void writeError(int code) {
     fprintf(stderr, "%s\n", getErrType(code));
 }
 
@@ -79,10 +80,25 @@ int parse(const char *filename) {
     printASS(tree->root);
     printSMap(_map);
 #endif
-    if(result != 0){
+    if (result != 0) {
         writeError(result);
+        freeGlobals();
+        free(tree);
+        return result;
     }
+
+    STacTable table = STacTableInit();
+    result = convASS2TAC(&table, _map, _functionsTable, tree->root);
+    if (result != 0) {
+        writeError(result);
+        freeGlobals();
+        free(tree);
+        STacTableDestroy(&table);
+        return result;
+    }
+
     
+    STacTableDestroy(&table);
     freeGlobals();
     free(tree);
     return result;

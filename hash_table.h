@@ -32,7 +32,8 @@ extern "C" {
     SHashtTable* htableInit(unsigned size);
     void htableClear(SHashtTable *t);
     void htableFree(SHashtTable *t);
-    SHTableItem * htableLookup(SHashtTable *t, const char *key);
+    SHTableItem* htableLookup(SHashtTable *t, const char *key);
+    SHTableItem* htableFind(SHashtTable *t, const char *key);
     void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item));
     void htableRemove(SHashtTable *t, const char *key);
     void htableStatistics(SHashtTable *t);
