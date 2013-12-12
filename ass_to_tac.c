@@ -2,12 +2,12 @@
 
 int _ident, _label;
 
-int convASS2TAC(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree) {
+int convASS2TAC(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int lastIdent) {
     int actualTable = 0;
-    _ident = 0;
+    _ident = lastIdent;
     _label = 0;
     
-    convRekRun(tacTable, mapTable, function,tree, actualTable );
+    convRekRun(tacTable, mapTable, function, tree, actualTable );
     
     return 0;
 }
@@ -16,11 +16,14 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
     char buffer[32];
     STacItem item;
     int lastLabel, lastPos;
-    SHTableItem tableItem;
+    SHTableItem *tableItem;
+    SString emptyString;
+    emptyString.string = NULL;
+    emptyString.stringSize = 0;
     
-    /*switch(tree.token.type){
-  case LEX_PLUS:**/
-    if (tree.token.type <= LEX_NOT_EQUAL) {
+    
+
+    if (tree->token.type <= LEX_NOT_EQUAL) {
         if (tree->lItem->token.type != LEX_IDENT && tree->rItem->token.type != LEX_IDENT) {
             convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
             sprintf(buffer, "%d", _ident);
@@ -62,7 +65,7 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
             item.paramF = stringInit(buffer);
 
         }
-        switch (tree.token.type) {
+        switch (tree->token.type) {
             case LEX_MUL:
                 item.name = tac_mul;
                 break;
@@ -95,29 +98,29 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
                 break;
 
         }
-        STacItemInsert(tacTable->list[actualTable], item);
+        STacItemInsert(&(tacTable->list[actualTable]), item);
 
-    } else if (tree.token.type == LEX_BEFORE_AFTER) {
+    } else if (tree->token.type == LEX_BEFORE_AFTER) {
         if(tree->lItem != NULL)
                 convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
         if(tree->rItem != NULL)
                 convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
 
-    } else if (tree.token.type == LEX_IF) {
+    } else if (tree->token.type == LEX_IF) {
         convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
 
         item.name = tac_if;
-        item.destination = NULL;
+        item.destination = emptyString;
         sprintf(buffer, "%d", _ident);
         item.paramF = stringInit(buffer);
         sprintf(buffer, "%d", ++_label);
         item.paramS = stringInit(buffer);
-        STacItemInsert(tacTable->list[actualTable], item);
+        STacItemInsert(&(tacTable->list[actualTable]), item);
         _ident++;
 
         convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
 
-    } else if (tree.token.type == LEX_BIT_LOGIC) {
+    } else if (tree->token.type == LEX_BIT_LOGIC) {
         lastLabel = _label;
         convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
 
@@ -127,7 +130,7 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
 
         tacTable->list[actualTable].item[lastPos + 1].label = lastLabel;
 
-    } else if (tree.token.type == LEX_ASSIGN) {
+    } else if (tree->token.type == LEX_ASSIGN) {
         if (tree->rItem->token.type != LEX_IDENT) {
             convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
             printf(buffer, "%d", _ident);
@@ -141,12 +144,12 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
 
         item.name = tac_mov;
         item.destination = tree->lItem->token.data;
-        item.paramS = NULL;
+        item.paramS = emptyString;
 
-        STacItemInsert(tacTable->list[actualTable], item);
+        STacItemInsert(&(tacTable->list[actualTable]), item);
         _ident++;
 
-    } else if (tree.token.type == LEX_WHILE) {
+    } else if (tree->token.type == LEX_WHILE) {
         _label++;
         lastLabel = _label;
         lastPos = tacTable->list[actualTable].size;
@@ -156,38 +159,95 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
         _label++;
         lastLabel = _label;
         item.name = tac_if;
-        item.destination = NULL;
+        item.destination = emptyString;
         sprintf(buffer, "%d", _ident);
         item.paramF = stringInit(buffer);
         sprintf(buffer, "%d", lastLabel);
         item.paramS = stringInit(buffer);
-        STacItemInsert(tacTable->list[actualTable], item);
+        STacItemInsert(&(tacTable->list[actualTable]), item);
         _ident++;
 
         convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
-
-        tacTable->list[actualTable].item[tacTable->list[actualTable].size - 1].label = lastLabel;
-
-    } else if (tree.token.type == LEX_FUNCTION) {
         
-        tableItem = htableLookup(function, tree->token.data);
-        actualTable = tableItem.data.data.integer;
+        tacTable->list[actualTable].item[tacTable->list[actualTable].size - 1].label = lastLabel;
+    
+   
+    } else if (tree->token.type == LEX_FUNCTION) {
+        
+        tableItem = htableLookup(function, tree->token.data.string);
+        actualTable = tableItem->data.data.integer;
+        
+        convRekParam(tacTable, mapTable, function, tree->lItem, actualTable);
         
         if(tree->rItem != NULL)
                 convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
         
+        actualTable = 0;
         
+    } else if (tree->token.type == LEX_FUNCTION_CALL) {
         
-    } else if (tree.token.type == LEX_FUNCTION_CALL) {
+        convRekParamCall(tacTable, mapTable, function, tree->lItem, actualTable);
         
+        item.destination = emptyString;
+        item.paramF = tree->token.data;       
+        item.paramS = emptyString;
+        item.name = tac_call;
+        
+        STacItemInsert(&(tacTable->list[actualTable]), item);
+        //_ident++;
     }
 
-    //tacTable->list->item[ip].;
 
-    /*break;
+
+    return 0;
+}
+
+int convRekParam(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int actualTable){
+    STacItem item;
     
-      }*/
+    SString emptyString;
+    emptyString.string = NULL;
+    emptyString.stringSize = 0;
+    
+    
+    if(tree->rItem == NULL)
+        return 0;
+    
+    convRekParam(tacTable, mapTable, function, tree, actualTable);
+    
+    item.destination = tree->lItem->token.data;
+    item.paramF = emptyString;
+    item.paramS = emptyString;
+    item.name = tac_pop;
+    STacItemInsert(&(tacTable->list[actualTable]), item);
+    
+    return 0;
+}
 
+int convRekParamCall(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, SASSItem *tree, int actualTable){
+    SString emptyString;
+    emptyString.string = NULL;
+    emptyString.stringSize = 0;
+    
+    STacItem item;
+    char buffer[32];
+    
+    if(tree->rItem == NULL)
+        return 0;
+    
+    convRekParamCall(tacTable, mapTable, function, tree, actualTable);
 
+    if(tree->lItem->token.type == LEX_IDENT)
+        item.paramF = tree->lItem->token.data;
+    else{
+        convRekRun(tacTable, mapTable, function, tree, actualTable);
+        sprintf(buffer, "%d", _ident);
+        item.paramF = stringInit(buffer);       
+    }
+    item.destination = emptyString;
+    item.paramS = emptyString;
+    item.name = tac_push;
+    STacItemInsert(&(tacTable->list[actualTable]), item);
+    
     return 0;
 }

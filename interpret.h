@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 #include "sstring.h"
-#include "taCode.h"
+#include "ta_code.h"
 #include "term.h"
 #include "symbol_table.h"
 #include "hash_table.h"

@@ -2,7 +2,7 @@
 #define	PARSER_H
 
 #include "scanner.h"
-#include "extenStack.h"
+#include "exten_stack.h"
 #include "hash_table.h"
 #include "globals.h"
 
