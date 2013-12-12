@@ -211,7 +211,12 @@ int ruleStList(SToken token, SASSItem **tree) {
         token = advGetToken(0);
         if (token.type == LEX_WORD) {
             // put this into functionsHashTable!
-            SHTableItem *function = htableLookup(_functionsTable, token.data.string);
+            SHTableItem *function = htableFind(_functionsTable, token.data.string);
+            if(function != NULL){
+                return ERR_SEMAN;
+            }
+            
+            function = htableLookup(_functionsTable, token.data.string);
             if (function == NULL) {
                 return ERR_INTERNAL;
             }

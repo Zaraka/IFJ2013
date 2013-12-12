@@ -130,6 +130,32 @@ SHTableItem * htableLookup(SHashtTable *t, const char *key) {
     return item;
 }
 
+SHTableItem * htableFind(SHashtTable *t, const char *key) {
+    unsigned position, key_size;
+    SHTableItem *item, *last;
+
+    position = hashFunction(key, t->htable_size);
+
+    item = t->ptr[position];
+    key_size = sizeof (char) * (strlen(key) + 1);
+
+    /*hledani klice v tabulce*/
+    while (item != NULL) {
+        if (strcmp(item->key, key) == 0) {
+            return item;
+        }
+        last = item;
+        item = item->next;
+    }
+
+    item = (SHTableItem*) malloc(sizeof (SHTableItem));
+    item->key = (char *) malloc(key_size);
+
+    if (item == NULL) {
+        return NULL;
+    }
+}
+
 void htableRemove(SHashtTable *t, const char *key) {
     SHTableItem *item, *last = NULL;
     unsigned position;
