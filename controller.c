@@ -89,6 +89,7 @@ int parse(const char *filename) {
 
     STacTable table = STacTableInit();
     result = convASS2TAC(&table, _map, _functionsTable, tree->root);
+    STacPrintTable(&table);
     if (result != 0) {
         writeError(result);
         freeGlobals();
