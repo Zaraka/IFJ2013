@@ -170,7 +170,7 @@ char* getTermType(STerm* term){
             return "Null";
             break;
         default:
-            return "Unknown";
+            return "Unitiliazed";
             break;
     }
 }

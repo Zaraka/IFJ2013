@@ -1,6 +1,48 @@
 #include "controller.h"
 #include "error_codes.h"     
 
+char* getErrType(int code){
+    switch(code){
+        case ERR_ARR:
+            return "ERROR: Term has wrong type";
+            break;
+        case ERR_DIVIDE_ZERO:
+            return "ERROR: Division by zero";
+            break;
+        case ERR_FLOAT2INT:
+            return "ERROR: Cannot convert integer to double";
+            break;
+        case ERR_INTERNAL:
+            return "ERROR: Internal error";
+            break;
+        case ERR_LEX:
+            return "ERROR: Invalid token";
+            break;
+        case ERR_MISS_PARAM:
+            return "ERROR: Missing param";
+            break;
+        case ERR_NOT_DECLARED:
+            return "ERROR: Variable not declared";
+            break;
+        case ERR_SEMAN:
+            return "ERRPR: Function not declared or redeclared";
+            break;
+        case ERR_SEMAN_OTHERS:
+            return "ERROR: Some other Semantic error";
+            break;
+        case ERR_SYNTAX:
+            return "ERROR: Syntax Error";
+            break;
+        default:
+            return "Unknown";
+            break;
+    }
+}
+
+void writeError(int code){
+    fprintf(stderr, "%s\n", getErrType(code));
+}
+
 int parse(const char *filename) {
 #ifdef DEBUG_CONTROLLER
     printf("start parser %s %s\n", __DATE__, __TIME__);
@@ -13,11 +55,13 @@ int parse(const char *filename) {
     //Initialization
     //Controller should define Symbol table for functions and global symbol table
     if (initializeGlobals() == ERR_INTERNAL) {
+        writeError(ERR_INTERNAL);
         return ERR_INTERNAL;
     }
 
     //Let us create global table!
     if (insertSMap(_map) == ERR_INTERNAL) {
+        writeError(ERR_INTERNAL);
         return ERR_INTERNAL;
     }
 
@@ -25,12 +69,19 @@ int parse(const char *filename) {
     tree = (SASS*) malloc(sizeof (SASS));
     if (tree == NULL) {
         freeGlobals();
+        writeError(ERR_INTERNAL);
         return ERR_INTERNAL;
     }
     tree->root = NULL;
 
     int result = getASS(filename, tree);
-    
+#ifdef DEBUG_CONTROLLER
+    printASS(tree->root);
+    printSMap(_map);
+#endif
+    if(result != 0){
+        writeError(result);
+    }
     
     freeGlobals();
     free(tree);

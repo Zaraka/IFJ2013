@@ -73,6 +73,8 @@ extern "C" {
      */
     int getASS(const char* filename, SASS *tree);
 
+    void printASS(SASSItem* item);
+    
     /**
      * Wrapper for getToken() 
      * THIS SHOULD BE CALLED INSTEAD OF getToken()

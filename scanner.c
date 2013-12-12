@@ -219,6 +219,12 @@ SToken getToken() {
                         resultToken.type = LEX_ASSIGN_DIV;
                         loadNext = false;
                         break;
+                    case '/':
+                        resultToken.type = LEX_COMMENT_SIMPLE;
+                        break;
+                    case '*':
+                        resultToken.type = LEX_COMMENT_COMPLEX;
+                        break;
                     default:
                         ungetc(character, _file);
                         loadNext = false;
@@ -328,7 +334,8 @@ SToken getToken() {
                     }
 
                     if (strcmp("true", resultToken.data.string) == 0 || strcmp("false", resultToken.data.string) == 0) {
-                        resultToken.type = LEX_BOOL;;
+                        resultToken.type = LEX_BOOL;
+                        ;
                     }
 
                     if (strcmp("null", resultToken.data.string) == 0) {
@@ -375,6 +382,21 @@ SToken getToken() {
                         loadNext = false;
                 }
                 break;
+            case LEX_COMMENT_SIMPLE:
+                if(character == '\n'){
+                    loadNext = false;
+                }
+            case LEX_COMMENT_COMPLEX:
+                if(character == '*'){
+                    resultToken.type = LEX_COMMENT_COMPLEX_END;
+                }
+            case LEX_COMMENT_COMPLEX_END:
+                if(character == '/'){
+                    resultToken.type = LEX_COMMENT_COMPLEX;
+                    loadNext = false;
+                } else {
+                    resultToken.type = LEX_COMMENT_COMPLEX;
+                }
             default:
                 resultToken.type = LEX_ERROR;
                 loadNext = false;
@@ -391,7 +413,7 @@ SToken getToken() {
             _column++;
         }
     }
-    
+
     return resultToken;
 }
 
@@ -564,7 +586,7 @@ char* getTokenType(int type) {
             break;
         case LEX_OPENER:
             return "opener";
-            break;            
+            break;
         default:
             return "not recognized(error)";
             break;
