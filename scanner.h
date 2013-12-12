@@ -366,6 +366,7 @@ extern "C" {
         LEX_BIT_LOGIC,
         LEX_FUNCTION_CALL,
         LEX_BEFORE_AFTER,
+                LEX_RETURN,
         NON_TERM,
         LEX_OPENER
     } TOKEN_TYPE;

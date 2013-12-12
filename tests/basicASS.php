@@ -2,6 +2,7 @@
 
 function foo(){
     put_string("hello");
+    return true;
 }
 
 $foo = 5;

@@ -10,9 +10,9 @@
 FILE *_file;
 int _row, _column;
 
-#define KEYWORDS_NUM 6
+#define KEYWORDS_NUM 7
 char *KEYWORDS[KEYWORDS_NUM] = {
-    "for", "if", "else", "while", "function", "do"
+    "for", "if", "else", "while", "function", "do", "return"
 };
 
 SToken tokenInit(int type, char* data, int row, int column) {

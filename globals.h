@@ -20,9 +20,9 @@ extern "C" {
 #define DEBUG_CONTROLLER    
     //#define DEBUG_SCANNER
 //#define DEBUG_PARSER_PREC
-//#define DEBUG_PARSER_RULES
+#define DEBUG_PARSER_RULES
 #define DEBUG_PARSER_ASS2TAC
-    //#define DEBUG_TOKENS
+    #define DEBUG_TOKENS
 #define DEBUG_INTERPRET
 
     //I Know this is horrible!!! I'm sorry

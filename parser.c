@@ -87,6 +87,9 @@ char* getASSType(SASSItem *item) {
         case LEX_MORE_THAN:
             return ">";
             break;
+        case LEX_RETURN:
+            return "RETURN";
+            break;
         default:
             return "?";
             break;
@@ -317,7 +320,7 @@ int ruleFirstId(SToken token, SASSItem **tree, int table) {
  */
 int ruleStat(SToken token, SASSItem **tree, int table) {
 #ifdef DEBUG_PARSER_RULES
-    printf("rule STAT\n");
+    printf("rule STAT %s\n", getTokenType(token.type));
 #endif
     if (token.type == LEX_KEYWORD && strcmp(token.data.string, "if") == 0) {
         tokenDestroy(token);
@@ -375,6 +378,24 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
         } else {
             return ERR_SYNTAX;
         }
+    } else if(token.type == LEX_KEYWORD && strcmp(token.data.string, "return") == 0){
+        tokenDestroy(token);
+      token.type = LEX_RETURN;
+      (*tree) = createTree(token, NULL, NULL);
+      token = advGetToken(table);
+      if(testExpr(token)){
+          if(precAnalytics(&token,  &((*tree)->lItem), table) == 0){
+              if(token.type == LEX_SEMICOLON){
+                  return 0;
+              } else {
+                  return ERR_SYNTAX;
+              }
+          } else {
+              return ERR_SYNTAX;
+          }
+      } else {
+          return ERR_SYNTAX;
+      }
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "while") == 0) {
         tokenDestroy(token);
         token.type = LEX_WHILE;
@@ -454,7 +475,7 @@ int ruleIfList(SToken token, SASSItem **tree, int table) {
         return 0;
     } else if (token.type == LEX_WORD || token.type == LEX_IDENT || token.type == LEX_SEMICOLON || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
         if (ruleStat(token, &(*tree)->lItem, table) == 0) {
-            tokenDestroy(token);
+            //tokenDestroy(token);
             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
             (*tree)->rItem = createTree(token, NULL, NULL);
             token = advGetToken(table);
