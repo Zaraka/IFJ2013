@@ -152,8 +152,8 @@ int getASS(const char* filename, SASS *tree) {
     if (!initScanner(filename)) {
         return ERR_INTERNAL;
     }
-
-    SToken token = advGetToken(0);
+    
+    SToken token = advGetToken(0); 
     int result = ruleStart(token, &(tree->root));
     if (result != 0) {
         destroyASS(tree->root);

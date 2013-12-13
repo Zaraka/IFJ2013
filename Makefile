@@ -18,6 +18,10 @@ test_parse: clean test_parser.o controller.o parser.o sstring.o scanner.o hash_t
 
 test_term: test_term.o sstring.o term.o
 	$(CC) $(CFLAGS) test_term.o sstring.o term.o -o $(BIN)
+	
+test_hashtable: test_hashTable.o hash_table.o term.o sstring.o scanner.o parser.o exten_stack.o globals.o symbol_table.o
+	$(CC) $(CFLAGS) test_hashTable.o hash_table.o term.o sstring.o scanner.o parser.o exten_stack.o globals.o symbol_table.o -o $(BIN)
+	
 main.o:
 	$(CC) $(CFLAGS) -c main.c
 controller.o:
@@ -56,6 +60,8 @@ globals.o:
 	$(CC) $(CFLAGS) -c globals.c
 ass_to_tac.o:
 	$(CC) $(CFLAGS) -c ass_to_tac.c	
+test_hashTable.o:
+	$(CC) $(CFLAGS) -c test_hashTable.c
 	
 clean:
 	rm -f *.o $(BIN)
