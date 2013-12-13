@@ -50,6 +50,7 @@ extern "C" {
      */
     SASSItem* createTree(SToken token, SASSItem* left, SASSItem* right);
 
+    void destroyTree(SASSItem* root);
     
     /**
      * Destroy and frees ASS tree

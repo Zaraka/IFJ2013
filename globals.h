@@ -25,6 +25,8 @@ extern "C" {
 #define DEBUG_TOKENS
 #define DEBUG_INTERPRET
     //#define DEBUG_STRING
+#define DEBUG_TREE
+#define UNIX_COLORS
 
     //I Know this is horrible!!! I'm sorry
     extern SHashtTable *_functionsTable;

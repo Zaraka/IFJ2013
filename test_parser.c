@@ -39,7 +39,7 @@ char* getErrorMessage(int msg) {
 /*
  * 
  */
-int main(int argc, char** argv) {
+int main(void) {
     printf("-----------------------TEST START-----------------\n");
     int result = parse("tests/return.php");
     printf("Return code: %s\n", getErrorMessage(result));

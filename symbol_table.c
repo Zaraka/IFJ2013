@@ -31,7 +31,7 @@ int insertSMap(SMapTable* map) {
         if (map->size % (TABALL) == 0) {
             map->tables = (SHashtTable**) realloc(map->tables, sizeof (SHashtTable*) * TABALL * (1 + (map->size / TABALL)));
             if (map->tables == NULL) {
-                //TODO FREE
+                free(map->tables);
                 return ERR_INTERNAL;
             }
         }

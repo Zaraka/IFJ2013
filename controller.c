@@ -83,6 +83,7 @@ int parse(const char *filename) {
     if (result != 0) {
         writeError(result);
         freeGlobals();
+        destroyTree(tree->root);
         free(tree);
         return result;
     }
@@ -93,6 +94,7 @@ int parse(const char *filename) {
     if (result != 0) {
         writeError(result);
         freeGlobals();
+        destroyTree(tree->root);
         free(tree);
         STacTableDestroy(&table);
         return result;
@@ -101,6 +103,7 @@ int parse(const char *filename) {
     
     STacTableDestroy(&table);
     freeGlobals();
+    destroyTree(tree->root);
     free(tree);
     return result;
 }
