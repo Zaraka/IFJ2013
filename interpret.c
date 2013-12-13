@@ -85,6 +85,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           
           destination->data.type = paramF->data.type;
           destination->data.data = paramF->data.data;
+          
+      //}else if (tacTable->list[actualTable].item[ip].name == tac_label){
+          
       }
       
       

@@ -125,9 +125,9 @@
     int STacPrintTable(STacTable *table){
         
         for(int i = 0; i < table->size; i++){
-            printf("\n\tfunction %d\n", i);
+            printf("\nfunction %d\n", i);
             for(int p = 0; p < table->list[i].size; p ++){
-                printf("%d:  %s\t%s\t%s\t%s\n", table->list[i].item[p].label, STacGetItemName(table->list[i].item[p].name), table->list[i].item[p].destination.string, table->list[i].item[p].paramF.string, table->list[i].item[p].paramS.string);
+                printf("%d:\t%s\t%s\t%s\t%s\n", table->list[i].item[p].label, STacGetItemName(table->list[i].item[p].name), table->list[i].item[p].destination.string, table->list[i].item[p].paramF.string, table->list[i].item[p].paramS.string);
             }
         }
         
@@ -191,6 +191,9 @@
             case tac_mov: 
                 return "MOV"; 
                 break;
+            case tac_label: 
+                return "LABEL"; 
+                break;                
             default:
                 return "UNKNOWN"; 
                 break;
