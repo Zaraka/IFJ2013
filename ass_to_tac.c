@@ -226,7 +226,8 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
         
         convRekParamCall(tacTable, mapTable, function, tree->lItem, actualTable);
         
-        item.destination = emptyString;
+        sprintf(buffer, "%d", ++_localVariable);
+        item.destination = stringInit(buffer);
         item.paramF = tree->token.data;       
         item.paramS = emptyString;
         item.name = tac_call;
