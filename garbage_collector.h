@@ -18,11 +18,13 @@ extern "C" {
 
     typedef struct SStringCollector{
         SString **collection;
+        int size;
     }SStringCollector;
 
     SStringCollector* initCollection();
-    void insertToCollector(SString *token);
+    void insertToCollector(SString *string);
     void flushCollector(SStringCollector *collector);
+    void destroyFromCollector(SString *string);
     
 
 #ifdef	__cplusplus

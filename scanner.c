@@ -138,10 +138,14 @@ SToken getToken() {
                         if (isalpha(character)) {
                             //can be a KEYWORD
                             resultToken.type = LEX_WORD_START;
-                            resultToken.data = stringInit(&ch_character);
+                            char ch = '\0';
+                            resultToken.data = stringInit(&ch);
+                            stringAddChar(&resultToken.data, ch_character);
                         } else if (isdigit(character)) {
                             resultToken.type = LEX_INT;
-                            resultToken.data = stringInit(&ch_character);
+                            char ch = '\0';
+                            resultToken.data = stringInit(&ch);
+                            stringAddChar(&resultToken.data, ch_character);
                         } else if (isspace(character)) {
                             if (character == '\n') {
                                 newline = true;
@@ -307,7 +311,9 @@ SToken getToken() {
             case LEX_IDENT_START:
                 if (isalpha(character) || character == '_') {
                     resultToken.type = LEX_IDENT;
-                    resultToken.data = stringInit(&ch_character);
+                    char ch = '\0';
+                            resultToken.data = stringInit(&ch);
+                            stringAddChar(&resultToken.data, ch_character);
                 } else {
                     resultToken.type = LEX_ERROR;
                     loadNext = false;
@@ -383,15 +389,15 @@ SToken getToken() {
                 }
                 break;
             case LEX_COMMENT_SIMPLE:
-                if(character == '\n'){
+                if (character == '\n') {
                     loadNext = false;
                 }
             case LEX_COMMENT_COMPLEX:
-                if(character == '*'){
+                if (character == '*') {
                     resultToken.type = LEX_COMMENT_COMPLEX_END;
                 }
             case LEX_COMMENT_COMPLEX_END:
-                if(character == '/'){
+                if (character == '/') {
                     resultToken.type = LEX_COMMENT_COMPLEX;
                     loadNext = false;
                 } else {
