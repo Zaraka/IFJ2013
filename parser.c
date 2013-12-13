@@ -748,7 +748,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
         printf("pravidlo %c \n", preced_table[top.token.type][input.type]);
 #endif
 
-        if (top.token.type > 14 || input.type > 14)
+        if (top.token.type > LEX_SEMICOLON || input.type > LEX_SEMICOLON)
             return ERR_SYNTAX;
 
         switch (preced_table[top.token.type][input.type]) {
@@ -772,7 +772,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
                     current.tree = createLeaf(current.token);
                     current.token.type = NON_TERM;
                     stackPush(stack, current);
-                } else if (stack->data[stack->top - 1].token.type < 12 && stack->data[stack->top - 3].token.type == LEX_OPENER) {
+                } else if (stack->data[stack->top - 1].token.type <=  LEX_NOT_EQUAL && stack->data[stack->top - 3].token.type == LEX_OPENER) {
                     current = stackPop(stack);
                     current2 = stackPop(stack);
                     current3 = stackPop(stack);
@@ -807,7 +807,10 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
     } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || input.type == LEX_BRACKET_R_R)));
 
     top = stackPop(stack);
-
+    
+    if(stack->top != 0)
+        return ERR_SYNTAX;
+    
     inputResulToken->type = input.type;
     inputResulToken->data = input.data;
     inputResulToken->row = input.row;
@@ -815,7 +818,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table) {
 
     *resultTree = top.tree;
 
-    tokenDestroy(top.token);
+    //tokenDestroy(top.token);
     stackDestroy(stack);
     return 0;
 }
