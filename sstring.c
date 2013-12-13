@@ -5,38 +5,31 @@
 #define TILDE 126
 #define ALLOCATED 10
 
-int sstrlen(char* character) {
-    if(character == NULL){
-        return -1;
-    }
-    int i = 0;
-    while ((character[i] >= SPACE)&&(character[i] <= TILDE)) {
-        i++;
-    }
-    return i;
-}
-
 int stringStrlen(SString string) {
     return string.stringSize;
 }
 
 SString stringInit(char* str) {
     SString string;
-    string.stringSize = sstrlen(str);
 
+    string.stringSize = strlen(str);
+    
     string.string = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
 
     if (string.string == NULL) {
         stringDestroy(&string);
+        string.stringSize = -1; //this is like Error
         return string;
     }
     strcpy(string.string, str);
     if (string.string[string.stringSize] != '\0') {
-#ifdef WHINY_STRING
+#ifdef DEBUG_STRING
         fprintf(stderr, "Warning. string does not have end! corrected.\n");
 #endif
         string.string[string.stringSize] = '\0';
+        string.stringSize++;
     }
+    
     return string;
 
 }
