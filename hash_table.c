@@ -94,9 +94,9 @@ SHashtTable* htableInit(unsigned size) {
 SHTableItem * htableLookup(SHashtTable *t, const char *key) {
     unsigned position, key_size;
     SHTableItem *item, *last;
-
+    
     position = hashFunction(key, t->htable_size);
-
+    
     item = t->ptr[position];
     key_size = sizeof (char) * (strlen(key) + 1);
 
