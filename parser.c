@@ -106,7 +106,11 @@ void printTree(SASSItem *TempTree, char* sufix, char fromdir) {
         } else
             suf2 = strcat(suf2, "   ");
         printTree(TempTree->rItem, suf2, 'R');
-        printf("%s  +-[%s]\n", sufix, getASSType(TempTree));
+        if(TempTree->token.type == LEX_IDENT || TempTree->token.type == LEX_FUNCTION_CALL || TempTree->token.type == LEX_FUNCTION){
+            printf("%s  +-[%s|%s]\n", sufix, getASSType(TempTree), TempTree->token.data.string);
+        } else {
+            printf("%s  +-[%s]\n", sufix, getASSType(TempTree));
+        }
         strcpy(suf2, sufix);
         if (fromdir == 'R')
             suf2 = strcat(suf2, "  |");
@@ -722,6 +726,9 @@ SToken advGetToken(int table) {
         item->data.type = NIL;
         token.type = LEX_IDENT;
         token.data = stringInit(name);
+    }
+    if(token.type == LEX_IDENT){
+        printf("New token %s\n", token.data.string);
     }
     return token;
 }
