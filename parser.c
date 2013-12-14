@@ -480,6 +480,7 @@ int ruleIfList(SToken token, SASSItem **tree, int table) {
     printf("rule IF-LIST\n");
 #endif
     if (token.type == LEX_BRACKET_C_R) {
+        printf("here\n");
         return 0;
     } else if (token.type == LEX_WORD || token.type == LEX_IDENT || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0 || strcmp(token.data.string, "return") == 0))) {
         if (ruleStat(token, &(*tree)->lItem, table) == 0) {

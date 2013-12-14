@@ -269,13 +269,22 @@ SToken getToken() {
             case LEX_NOT:
                 switch (character) {
                     case '=':
-                        resultToken.type = LEX_NOT_EQUAL;
-                        loadNext = false;
+                        resultToken.type = LEX_NOT_EQUAL_START;
                         break;
                     default:
                         ungetc(character, _file);
                         loadNext = false;
                         break;
+                }
+                break;
+            case LEX_NOT_EQUAL_START:
+                if(character == '='){
+                    resultToken.type = LEX_NOT_EQUAL;
+                    loadNext = false;
+                } else {
+                    ungetc(character, _file);
+                    loadNext = false;
+                    resultToken.type = LEX_ERROR;
                 }
                 break;
             case LEX_LESS_THAN:
