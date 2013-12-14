@@ -103,9 +103,17 @@ int parse(const char *filename) {
         STacTableDestroy(&table);
         return result;
     }
-
+#ifdef DEBUG_CONTROLLER
+#ifdef UNIX_COLORS
+    printf("\033[31m");
+#endif
+    printf("--------------INTERPRET START-------------\n");
+#ifdef UNIX_COLORS
+    printf("\033[39m");
+#endif
+#endif    
     result = interStart(&table, _map, _functionsTable);
-    if(result != 0){
+    if (result != 0) {
         writeError(result);
         freeGlobals();
         destroyTree(tree->root);
@@ -113,7 +121,15 @@ int parse(const char *filename) {
         STacTableDestroy(&table);
         return result;
     }
-    
+#ifdef DEBUG_CONTROLLER
+#ifdef UNIX_COLORS
+    printf("\033[31m");
+#endif
+    printf("\n--------------INTERPRET END-------------\n");
+#ifdef UNIX_COLORS
+    printf("\033[39m");
+#endif
+#endif      
     STacTableDestroy(&table);
     freeGlobals();
     destroyTree(tree->root);
