@@ -1,10 +1,9 @@
 #include "ial.h"
-#include "sstring.h"
 
 int boyerMoore(SString source, SString look) {
     int l;
-    int lenghtString = (sstrlen(source.string));
-    int lenghtSearch = (sstrlen(look.string)) - 1;
+    int lenghtString = (strlen(source.string));
+    int lenghtSearch = (strlen(look.string)) - 1;
     int i = lenghtSearch;
     int j = lenghtSearch;
     while (1) {

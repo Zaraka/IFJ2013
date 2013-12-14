@@ -11,10 +11,7 @@
 extern "C" {
 #endif
 
-    typedef struct SString{
-        char* string;
-        int stringSize;
-    } SString;
+    
 
     SString stringInit(char* str);
         
