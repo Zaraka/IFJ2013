@@ -33,7 +33,7 @@ parser.o:
 #inter.o:
 #	$(CC) $(CFLAGS) -c inter.c
 ial.o:
-#	$(CC) $(CFLAGS) -c ial.c
+	$(CC) $(CFLAGS) -c ial.c
 sstring.o:
 	$(CC) $(CFLAGS) -c sstring.c
 term.o:

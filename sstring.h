@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ial.h"
 
 #ifdef	__cplusplus
 extern "C" {
@@ -16,12 +17,11 @@ extern "C" {
     } SString;
 
     SString stringInit(char* str);
-    
-    
+        
     void stringDestroy(SString *string);
-    
+        
     int stringAddChar(SString *string, char ch);
-    
+        
     int stringRemoveChar(SString *string);
     
     SString get_string(int *err_code);
@@ -34,7 +34,7 @@ extern "C" {
     
     int find_string(SString source, SString look);
     
-    int sort_string(SString *string);
+    SString sort_string(SString string);
     
     int compare_strings(SString fir,SString sec);
     
