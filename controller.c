@@ -1,6 +1,7 @@
 #include "controller.h"
 #include "error_codes.h"     
 #include "ass_to_tac.h"
+#include "interpret.h"
 
 char* getErrType(int code) {
     switch (code) {
@@ -101,6 +102,14 @@ int parse(const char *filename) {
         return result;
     }
 
+    result = interStart(&table, _map, _functionsTable);
+    if(result != 0){
+        writeError(result);
+        freeGlobals();
+        destroyTree(tree->root);
+        free(tree);
+        STacTableDestroy(&table);
+    }
     
     STacTableDestroy(&table);
     freeGlobals();

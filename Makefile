@@ -13,8 +13,8 @@ test_scan: test_scanner.o sstring.o scanner.o
 test_stacks: clean test_stacks.o exten_stack.o sstring.o symbol_table.o
 	$(CC) $(CFLAGS) test_stacks.o exten_stack.o sstring.o symbol_table.o -o $(BIN)
 	
-test_parse: clean test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o exten_stack.o ta_code.o symbol_table.o term.o globals.o ass_to_tac.o ial.o
-	$(CC) $(CFLAGS) test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o exten_stack.o ta_code.o symbol_table.o term.o globals.o ass_to_tac.o ial.o -o $(BIN)
+test_parse: clean test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o exten_stack.o ta_code.o symbol_table.o term.o globals.o ass_to_tac.o ial.o interpret.o
+	$(CC) $(CFLAGS) test_parser.o controller.o parser.o sstring.o scanner.o hash_table.o exten_stack.o ta_code.o symbol_table.o term.o globals.o ass_to_tac.o ial.o interpret.o -o $(BIN)
 
 test_term: test_term.o sstring.o term.o
 	$(CC) $(CFLAGS) test_term.o sstring.o term.o -o $(BIN)
@@ -30,8 +30,6 @@ scanner.o:
 	$(CC) $(CFLAGS) -c scanner.c
 parser.o:
 	$(CC) $(CFLAGS) -c parser.c
-#inter.o:
-#	$(CC) $(CFLAGS) -c inter.c
 ial.o:
 	$(CC) $(CFLAGS) -c ial.c
 sstring.o:
