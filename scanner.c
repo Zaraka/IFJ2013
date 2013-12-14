@@ -50,7 +50,7 @@ SToken getToken() {
         char ch_character = (char) character;
         bool newline = false;
 #ifdef DEBUG_SCANNER
-        printf("\nscanning %c\n", character);
+        printf("\nscanning %c", character);
         getchar();
 #endif        
         switch (resultToken.type) {
@@ -422,10 +422,12 @@ SToken getToken() {
                 if (character == '\n') {
                     loadNext = false;
                 }
+                break;
             case LEX_COMMENT_COMPLEX:
                 if (character == '*') {
                     resultToken.type = LEX_COMMENT_COMPLEX_END;
                 }
+                break;
             case LEX_COMMENT_COMPLEX_END:
                 if (character == '/') {
                     resultToken.type = LEX_COMMENT_COMPLEX;
@@ -433,6 +435,7 @@ SToken getToken() {
                 } else {
                     resultToken.type = LEX_COMMENT_COMPLEX;
                 }
+                break;
             default:
                 resultToken.type = LEX_ERROR;
                 loadNext = false;

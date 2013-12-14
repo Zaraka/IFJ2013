@@ -47,7 +47,7 @@ void writeError(int code) {
 
 int parse(const char *filename) {
 #ifdef DEBUG_CONTROLLER
-    printf("start parser %s %s\n", __DATE__, __TIME__);
+    printf("start parser %s %s %s\n", __DATE__, __TIME__, filename);
 #endif
 
 
