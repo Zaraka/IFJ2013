@@ -203,3 +203,63 @@ void htableStatistics(SHashtTable *t) {
     printf("prumerna delka seznamu je: %f\n", (double) all / t->htable_size);
 }
 
+SHashtTable* htableCopy(SHashtTable *input){
+    SHTableItem *item, *itemInput;
+    
+    SHashtTable *output;
+    output = htableInit(input->htable_size);
+    
+    for(unsigned i = 0; i < input->htable_size; i++){
+         
+         itemInput = input->ptr[i];
+         
+         
+         if(itemInput != NULL){
+                item = (SHTableItem*) malloc(sizeof (SHTableItem));
+                if(item == NULL)
+                    return NULL;
+                
+                item->data.type = itemInput->data.type;
+                if(item->data.type == STRING)
+                    item->data.data.string = stringInit(itemInput->data.data.string.string);
+                else
+                    item->data.data = itemInput->data.data;
+                
+                item->key = (char*) malloc(sizeof(char) * (strlen(itemInput->key)+1) );
+                if(item->key == NULL)
+                    return NULL;
+                strcpy(item->key, itemInput->key);
+                
+                
+                itemInput = itemInput->next;
+
+                output->ptr[i] = item;
+                item = item->next;
+         }
+         
+         
+         while(itemInput != NULL){
+                item = (SHTableItem*) malloc(sizeof (SHTableItem));
+                if(item == NULL)
+                    return NULL;
+                item->data.type = itemInput->data.type;
+                if(item->data.type == STRING)
+                    item->data.data.string = stringInit(itemInput->data.data.string.string);
+                else
+                    item->data.data = itemInput->data.data;
+                
+                item->key = (char*) malloc(sizeof(char) * (strlen(itemInput->key)+1) );
+                if(item->key == NULL)
+                    return NULL;
+                strcpy(item->key, itemInput->key);                
+                
+                itemInput = itemInput->next;
+                item = item->next;
+         }
+        
+        
+        
+    }
+    
+    return output;
+}

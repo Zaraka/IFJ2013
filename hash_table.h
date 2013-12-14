@@ -24,7 +24,6 @@ extern "C" {
     
     struct SHashtTable {
         unsigned htable_size;
-        SHashtTable* parent;
         SHTableItem * ptr[];
     };
 
@@ -37,6 +36,7 @@ extern "C" {
     void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item));
     void htableRemove(SHashtTable *t, const char *key);
     void htableStatistics(SHashtTable *t);
+    SHashtTable* htableCopy(SHashtTable *input);
 
 #ifdef	__cplusplus
 }

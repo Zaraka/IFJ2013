@@ -56,7 +56,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           SMapTable *functionTable;
           functionTable = initSMap();
           insertSMap(functionTable);
-          memcpy(functionTable->tables[0]->ptr, originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
+          functionTable->tables[0] = memcpy(functionTable->tables[0], originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHashtTable) + mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
+          
+          printSMap(functionTable);
           
           actualTable = paramF->data.data.integer;
           
@@ -473,8 +475,7 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
 	    param = termStackPop(stack);
 	    destination->data.type = STRING;
             param.data.string = strval(&param);
-	    error = sort_string( &(param.data.string));
-            destination->data.data.string = param.data.string;
+	    destination->data.data.string = sort_string(param.data.string);
 	    return error;
       }
   
