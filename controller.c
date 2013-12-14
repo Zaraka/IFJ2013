@@ -62,6 +62,7 @@ int parse(const char *filename) {
 
     //Let us create global table!
     if (insertSMap(_map) == ERR_INTERNAL) {
+        freeGlobals();
         writeError(ERR_INTERNAL);
         return ERR_INTERNAL;
     }

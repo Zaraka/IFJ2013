@@ -1,7 +1,7 @@
 #include "symbol_table.h"
 #include "error_codes.h"
 
-#define TABALL 64
+#define TABALL 32
 
 SMapTable* initSMap() {
     SMapTable* map = (SMapTable*) malloc(sizeof (SMapTable));
@@ -54,6 +54,7 @@ void destroySMap(SMapTable* map) {
     for (int i = 0; i < map->size; i++) {
         htableFree(map->tables[i]);
     }
+    free(map->tables);
     free(map);
     map = NULL;
 }
