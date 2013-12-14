@@ -50,8 +50,7 @@ SToken getToken() {
         char ch_character = (char) character;
         bool newline = false;
 #ifdef DEBUG_SCANNER
-        printf("\nscanning %c", character);
-        getchar();
+        printf("\nscanning %c\n", character);
 #endif        
         switch (resultToken.type) {
             case LEX_START:
@@ -158,7 +157,9 @@ SToken getToken() {
                 }
                 break;
             case LEX_STRING_START:
-                if (character == '\\') {
+                if (character == '$'){
+                    //do nothing?
+                } else if (character == '\\') {
                     resultToken.type = LEX_BACKSLASH;
                 } else if (character != '"') {
                     stringAddChar(&resultToken.data, ch_character);
@@ -371,7 +372,6 @@ SToken getToken() {
 
                     if (strcmp("true", resultToken.data.string) == 0 || strcmp("false", resultToken.data.string) == 0) {
                         resultToken.type = LEX_BOOL;
-                        ;
                     }
 
                     if (strcmp("null", resultToken.data.string) == 0) {
@@ -393,6 +393,9 @@ SToken getToken() {
                 } else if (character == '.') {
                     resultToken.type = LEX_DOUBLE;
                     stringAddChar(&resultToken.data, ch_character);
+                } else if(character == 'e' || character == 'E') {
+                    stringAddChar(&resultToken.data, ch_character);
+                    resultToken.type = LEX_DOUBLE_POW_START;
                 } else {
                     ungetc(character, _file);
                     loadNext = false;
@@ -401,9 +404,31 @@ SToken getToken() {
             case LEX_DOUBLE:
                 if (isdigit(character)) {
                     stringAddChar(&resultToken.data, ch_character);
+                } else if(character == 'e' || character == 'E'){
+                    stringAddChar(&resultToken.data, ch_character);
+                    resultToken.type = LEX_DOUBLE_POW_START;
+                }else {
+                    ungetc(character, _file);
+                    loadNext = false;
+                }
+                break;
+            case LEX_DOUBLE_POW_START:
+                if(character == '-' || character == '+' || isdigit(character)){
+                    resultToken.type = LEX_DOUBLE_POW;
+                    stringAddChar(&resultToken.data, ch_character);
                 } else {
                     ungetc(character, _file);
                     loadNext = false;
+                    resultToken.type = LEX_ERROR;
+                }
+                break;
+            case LEX_DOUBLE_POW:
+                if(isdigit(character)){
+                    stringAddChar(&resultToken.data, ch_character);
+                } else {
+                    ungetc(character, _file);
+                    loadNext = false;
+                    resultToken.type = LEX_DOUBLE;
                 }
                 break;
             case LEX_QUESTION:
@@ -463,6 +488,7 @@ SToken getToken() {
 bool initScanner(const char* filename) {
     _file = fopen(filename, "r");
     if (_file == NULL) {
+        fprintf(stderr, "File not found or cannot be opened\n");
         return false;
     }
 

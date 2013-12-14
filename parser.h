@@ -65,7 +65,7 @@ extern "C" {
      * @param table
      * @return 
      */
-    int precAnalytics(SToken *inputResulToken, SASSItem **resultTree, int table);
+    int precAnalytics(SToken *inputResulToken, SASSItem **resultTree, int table, bool isExpr);
 
     /**
      * will create Abstract Syntax Symbol tree

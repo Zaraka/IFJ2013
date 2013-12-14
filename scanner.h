@@ -353,6 +353,8 @@ extern "C" {
         LEX_COMMENT_SIMPLE,
         LEX_COMMENT_COMPLEX,
         LEX_COMMENT_COMPLEX_END,
+                LEX_DOUBLE_POW,
+                LEX_DOUBLE_POW_START,
                 /**
          * @parser
          * <b>FALSE</b>
