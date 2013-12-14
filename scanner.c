@@ -7,20 +7,41 @@
 #include "sstring.h"
 #include "error_codes.h"
 
-
 FILE *_file;
 int _row, _column;
 
-#define KEYWORDS_NUM 6
-const char *KEYWORDS[KEYWORDS_NUM] = {
-    "for", "if", "else", "while", "function", "do"
+#define KEYWORDS_NUM 7
+char *KEYWORDS[KEYWORDS_NUM] = {
+    "for", "if", "else", "while", "function", "do", "return"
 };
+
+SToken tokenInit(int type, char* data, int row, int column) {
+    SToken token;
+    token.type = type;
+    if (data != NULL) {
+        token.data = stringInit(data);
+    } else {
+        token.data.string = NULL;
+        token.data.stringSize = 0;
+    }
+    token.row = row;
+    token.column = column;
+    return token;
+}
+
+void tokenDestroy(SToken token) {
+    if (token.data.string != NULL) {
+        stringDestroy(&token.data);
+    }
+}
 
 SToken getToken() {
     SToken resultToken;
     resultToken.column = 0;
     resultToken.row = 0;
     resultToken.type = LEX_START;
+    resultToken.data.string = NULL;
+    resultToken.data.stringSize = 0;
 
     bool loadNext = true;
 
@@ -28,7 +49,7 @@ SToken getToken() {
         int character = fgetc(_file);
         char ch_character = (char) character;
         bool newline = false;
-#ifdef SCANNER_STEP
+#ifdef DEBUG_SCANNER
         printf("\nscanning %c\n", character);
         getchar();
 #endif        
@@ -105,16 +126,28 @@ SToken getToken() {
                         char ch = '\0';
                         resultToken.data = stringInit(&ch);
                         break;
+                    case ',':
+                        resultToken.type = LEX_COMMA;
+                        loadNext = false;
+                        break;
+                    case '.':
+                        resultToken.type = LEX_DOT;
+                        loadNext = false;
+                        break;
                     default:
                         if (isalpha(character)) {
                             //can be a KEYWORD
                             resultToken.type = LEX_WORD_START;
-                            resultToken.data = stringInit(&ch_character);
+                            char ch = '\0';
+                            resultToken.data = stringInit(&ch);
+                            stringAddChar(&resultToken.data, ch_character);
                         } else if (isdigit(character)) {
                             resultToken.type = LEX_INT;
-                            resultToken.data = stringInit(&ch_character);
+                            char ch = '\0';
+                            resultToken.data = stringInit(&ch);
+                            stringAddChar(&resultToken.data, ch_character);
                         } else if (isspace(character)) {
-                            if(character == '\n'){
+                            if (character == '\n') {
                                 newline = true;
                             }
                         } else {
@@ -125,9 +158,9 @@ SToken getToken() {
                 }
                 break;
             case LEX_STRING_START:
-                if(character != '"'){
+                if (character != '"') {
                     stringAddChar(&resultToken.data, ch_character);
-                } else if(character == '"'){
+                } else if (character == '"') {
                     resultToken.type = LEX_STRING;
                     loadNext = false;
                 }
@@ -189,6 +222,12 @@ SToken getToken() {
                     case '=':
                         resultToken.type = LEX_ASSIGN_DIV;
                         loadNext = false;
+                        break;
+                    case '/':
+                        resultToken.type = LEX_COMMENT_SIMPLE;
+                        break;
+                    case '*':
+                        resultToken.type = LEX_COMMENT_COMPLEX;
                         break;
                     default:
                         ungetc(character, _file);
@@ -272,7 +311,9 @@ SToken getToken() {
             case LEX_IDENT_START:
                 if (isalpha(character) || character == '_') {
                     resultToken.type = LEX_IDENT;
-                    resultToken.data = stringInit(&ch_character);
+                    char ch = '\0';
+                            resultToken.data = stringInit(&ch);
+                            stringAddChar(&resultToken.data, ch_character);
                 } else {
                     resultToken.type = LEX_ERROR;
                     loadNext = false;
@@ -294,12 +335,24 @@ SToken getToken() {
                     for (int i = 0; i < KEYWORDS_NUM; i++) {
                         if (strcmp(KEYWORDS[i], resultToken.data.string) == 0) {
                             resultToken.type = LEX_KEYWORD;
+                            break;
                         }
+                    }
+
+                    if (strcmp("true", resultToken.data.string) == 0 || strcmp("false", resultToken.data.string) == 0) {
+                        resultToken.type = LEX_BOOL;
+                        ;
+                    }
+
+                    if (strcmp("null", resultToken.data.string) == 0) {
+                        resultToken.type = LEX_NULL;
+                        stringDestroy(&resultToken.data);
                     }
 
                     if (resultToken.type == LEX_WORD_START) {
                         resultToken.type = LEX_WORD;
                     }
+
                     ungetc(character, _file);
                     loadNext = false;
                 }
@@ -335,6 +388,21 @@ SToken getToken() {
                         loadNext = false;
                 }
                 break;
+            case LEX_COMMENT_SIMPLE:
+                if (character == '\n') {
+                    loadNext = false;
+                }
+            case LEX_COMMENT_COMPLEX:
+                if (character == '*') {
+                    resultToken.type = LEX_COMMENT_COMPLEX_END;
+                }
+            case LEX_COMMENT_COMPLEX_END:
+                if (character == '/') {
+                    resultToken.type = LEX_COMMENT_COMPLEX;
+                    loadNext = false;
+                } else {
+                    resultToken.type = LEX_COMMENT_COMPLEX;
+                }
             default:
                 resultToken.type = LEX_ERROR;
                 loadNext = false;
@@ -342,7 +410,7 @@ SToken getToken() {
 
         resultToken.row = _row;
         resultToken.column = _column;
-        
+
         //lets update global vars and tokens data
         if (newline) {
             _row++;
@@ -360,6 +428,10 @@ bool initScanner(const char* filename) {
     if (_file == NULL) {
         return false;
     }
+
+#ifdef DEBUG
+    printf("file %s opened!\n", filename);
+#endif
     _row = 0;
     _column = 0;
     return true;
@@ -509,8 +581,35 @@ char* getTokenType(int type) {
         case LEX_INT:
             return "integer";
             break;
+        case LEX_BOOL:
+            return "boolean";
+            break;
+        case LEX_NULL:
+            return "null";
+            break;
+        case NON_TERM:
+            return "E";
+            break;
+        case LEX_OPENER:
+            return "opener";
+            break;
         default:
             return "not recognized(error)";
             break;
+    }
+}
+
+void printToken(SToken token) {
+    if (token.type == LEX_INT || token.type == LEX_DOUBLE || token.type == LEX_STRING || token.type == LEX_IDENT || token.type == LEX_KEYWORD || token.type == LEX_WORD) {
+        printf("TYPE %s DATA SIZE %d DATA %s ROW %d COLUMN %d\n", getTokenType(token.type), token.data.stringSize, token.data.string, token.row, token.column);
+        for (int i = 0; i < stringStrlen(token.data); i++) {
+            printf("'%c' ", token.data.string[i]);
+        }
+        if (token.data.string[stringStrlen(token.data)] != '\0') {
+            printf("String not ended!\n");
+        }
+        printf("\n");
+    } else {
+        printf("TYPE %s ROW %d COLUMN %d\n", getTokenType(token.type), token.row, token.column);
     }
 }

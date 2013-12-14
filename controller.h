@@ -7,13 +7,14 @@
 extern "C" {
 #endif
 
-    /**
-     * parser controller
-     * @param filename string
-     * @return returns ERR_CODES
-     */
-    int coffee(char* filename);
+#include "parser.h"  
 
+    /**
+     * Main controller function
+     * @param filename to parse
+     * @return 0 in case of success, ERR_CODES otherwise
+     */
+    int parse(const char *filename);
 
 #ifdef	__cplusplus
 }

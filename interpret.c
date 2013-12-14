@@ -1,0 +1,484 @@
+#include "interpret.h"
+#include <stdlib.h>
+#include "error_codes.h" 
+
+#define sizeOftermStackBlocks 128
+
+int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function){
+  int actualTable = 0, returnCode;
+  STermStack *stack;
+  
+  stack = termStackInit();
+  if(stack == NULL)
+    return ERR_INTERNAL;
+  
+  returnCode = interRekRun(tacTable, mapTable, mapTable, function, actualTable, stack);
+  
+  termStackDestroy(stack);
+  
+  return returnCode;
+}
+
+int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalTable, SHashtTable *function, int actualTable, STermStack *stack){
+  int ip = 0, error;
+  SHTableItem *destination, *paramF;
+  
+  
+  while(ip < tacTable->list[actualTable].size){
+      if (tacTable->list[actualTable].item[ip].name <= tac_neq){
+	  error = interDoOperation( &(tacTable->list[actualTable].item[ip]), mapTable->tables[0]);
+	  if(error != 0 )
+	      return error;
+	  
+      }else if (tacTable->list[actualTable].item[ip].name == tac_push){
+	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+	  termStackPush(stack, paramF->data);
+	  
+      }else if (tacTable->list[actualTable].item[ip].name == tac_pop){
+	  destination = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].destination.string);
+	  destination->data = termStackPop(stack);
+	  
+      }else if (tacTable->list[actualTable].item[ip].name == tac_goto){ 
+	  ip = STacFindLabel(&(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
+	  
+      }else if (tacTable->list[actualTable].item[ip].name == tac_if){
+	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+	  if(boolval(&(paramF->data)) == false){
+	      ip = STacFindLabel( &(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
+	  }
+	  
+      }else if (tacTable->list[actualTable].item[ip].name == tac_call){ 
+	  paramF = htableLookup(function, tacTable->list[actualTable].item[ip].paramF.string);
+	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
+	    destination = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].destination.string);
+	  
+          
+          SMapTable *functionTable;
+          functionTable = initSMap();
+          insertSMap(functionTable);
+          memcpy(functionTable->tables[0]->ptr, originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
+          
+          actualTable = paramF->data.data.integer;
+          
+	  error = interRekRun(tacTable, functionTable, originalTable, function, actualTable, stack);
+	  if(error != 0)
+	    return error;
+	  
+          destroySMap(functionTable);
+          
+	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
+	    destination->data = termStackPop(stack);
+	  else
+	    termStackPop(stack);
+	  
+          
+          
+      }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
+	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+	  
+	  termStackPush(stack, paramF->data);
+	  
+	  return 0;	
+      }else if (tacTable->list[actualTable].item[ip].name == tac_mov){
+	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+          destination = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].destination.string);
+          
+          destination->data.type = paramF->data.type;
+          destination->data.data = paramF->data.data;
+          
+      //}else if (tacTable->list[actualTable].item[ip].name == tac_label){
+          
+      }
+      
+      
+      ip++;
+  }
+  
+  return 0;
+}
+
+
+int interDoOperation(STacItem *item, SHashtTable *table){
+     SHTableItem *destination, *paramF, *paramS;
+    
+     destination = htableLookup(table, item->destination.string);
+     paramF = htableLookup(table, item->paramF.string); 
+     paramS = htableLookup(table, item->paramS.string); 
+
+    switch(item->name){
+	case tac_mul:
+	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+		destination->data.data.integer = paramF->data.data.integer * paramS->data.data.integer;
+	    
+	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+	      destination->data.data.real = paramF->data.data.real * paramS->data.data.real;
+	      
+	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
+	      destination->data.data.real = paramF->data.data.real * doubleval(&(paramS->data));
+	    
+	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
+	      destination->data.data.real = doubleval(&(paramF->data)) * paramS->data.data.real;
+	      
+	    }else{
+	      return ERR_ARR;
+	    }	 
+	  break;
+	  
+	case tac_div: 
+	    if (paramS->data.type == INT && paramS->data.data.integer == 0)
+	      return ERR_DIVIDE_ZERO;
+	    else if(paramS->data.type == REAL && paramS->data.data.real == 0.0)
+	      return ERR_DIVIDE_ZERO;
+	      
+	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+		destination->data.data.integer = paramF->data.data.integer / paramS->data.data.integer;
+	    
+	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+	      destination->data.data.real = paramF->data.data.real / paramS->data.data.real;
+	      
+	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
+	      destination->data.data.real = paramF->data.data.real / doubleval(&(paramS->data));
+	    
+	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
+	      destination->data.data.real = doubleval(&(paramF->data)) / paramS->data.data.real;
+	      
+	    }else{
+	      return ERR_ARR;
+	    }	  
+	  break;
+	  
+	case tac_add: 
+	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+		destination->data.data.integer = paramF->data.data.integer + paramS->data.data.integer;
+	    
+	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+	      destination->data.data.real = paramF->data.data.real + paramS->data.data.real;
+	      
+	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
+	      destination->data.data.real = paramF->data.data.real + doubleval(&(paramS->data));
+	    
+	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
+	      destination->data.data.real = doubleval(&(paramF->data)) + paramS->data.data.real;
+	      
+	    }else{
+	      return ERR_ARR;
+	    }	   
+	  break;
+	  
+	case tac_sub:
+	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+		destination->data.data.integer = paramF->data.data.integer - paramS->data.data.integer;
+	    
+	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+	      destination->data.data.real = paramF->data.data.real - paramS->data.data.real;
+	      
+	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
+	      destination->data.data.real = paramF->data.data.real - doubleval(&(paramS->data));
+	    
+	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
+	      destination->data.data.real = doubleval(&(paramF->data)) - paramS->data.data.real;
+	      
+	    }else{
+	      return ERR_ARR;
+	    } 
+	  break;
+	  
+	case tac_con:
+	    if(paramF->data.type == STRING || paramS->data.type == STRING){
+	      destination->data.data.string = concate_string(strval(&(paramF->data)), strval(&(paramS->data)));
+	    }else{
+	      return ERR_ARR;
+	    }	  	  
+	  break;
+	  
+	case tac_ls:
+		  if(paramF->data.type == INT && paramS->data.type == INT){
+			destination->data.data.boolean = paramF->data.data.integer < paramS->data.data.integer;
+		      
+		  }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+			destination->data.data.boolean = paramF->data.data.integer < paramS->data.data.real;
+		       
+		  }else if(paramF->data.type == STRING && paramS->data.type == STRING){
+			if(compare_strings(paramF->data.data.string, paramS->data.data.string) < 0)
+			    destination->data.data.boolean = true;
+			else
+			    destination->data.data.boolean = false;
+		       
+		  }else if(paramF->data.type == NIL && paramS->data.type == NIL){
+			destination->data.data.boolean = false;
+			
+		  }else if(paramF->data.type == BOOL && paramS->data.type == BOOL){
+			if (paramF->data.data.boolean == false && paramS->data.data.boolean == true)
+			    destination->data.data.boolean = true;  
+			else
+			    destination->data.data.boolean = false;
+			  
+		  }else{
+		    return ERR_ARR;
+		  }
+	  break;
+	case tac_gr: 
+		  if(paramF->data.type == INT && paramS->data.type == INT){
+			destination->data.data.boolean = paramF->data.data.integer > paramS->data.data.integer;
+		      
+		  }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+			destination->data.data.boolean = paramF->data.data.integer > paramS->data.data.real;
+		       
+		  }else if(paramF->data.type == STRING && paramS->data.type == STRING){
+			if(compare_strings(paramF->data.data.string, paramS->data.data.string) > 0)
+			    destination->data.data.boolean = true;
+			else
+			    destination->data.data.boolean = false;
+		       
+		  }else if(paramF->data.type == NIL && paramS->data.type == NIL){
+			destination->data.data.boolean = false;
+			
+		  }else if(paramF->data.type == BOOL && paramS->data.type == BOOL){
+			if (paramF->data.data.boolean == true && paramS->data.data.boolean == false)
+			    destination->data.data.boolean = true;  
+			else
+			    destination->data.data.boolean = false;
+			  
+		  }else{
+		    return ERR_ARR;
+		  }  
+	  break;
+	case tac_lse: 
+		  if(paramF->data.type == INT && paramS->data.type == INT){
+			destination->data.data.boolean = paramF->data.data.integer <= paramS->data.data.integer;
+		      
+		  }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+			destination->data.data.boolean = paramF->data.data.integer <= paramS->data.data.real;
+		       
+		  }else if(paramF->data.type == STRING && paramS->data.type == STRING){
+			if(compare_strings(paramF->data.data.string, paramS->data.data.string) <= 0)
+			    destination->data.data.boolean = true;
+			else
+			    destination->data.data.boolean = false;
+		       
+		  }else if(paramF->data.type == NIL && paramS->data.type == NIL){
+			destination->data.data.boolean = true;
+			
+		  }else if(paramF->data.type == BOOL && paramS->data.type == BOOL){
+			if (paramF->data.data.boolean == true && paramS->data.data.boolean == false)
+			    destination->data.data.boolean = false;  
+			else
+			    destination->data.data.boolean = true;
+			  
+		  }else{
+		    return ERR_ARR;
+		  }  
+	  break;
+	case tac_gre: 
+		  if(paramF->data.type == INT && paramS->data.type == INT){
+			destination->data.data.boolean = paramF->data.data.integer >= paramS->data.data.integer;
+		      
+		  }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+			destination->data.data.boolean = paramF->data.data.integer >= paramS->data.data.real;
+		       
+		  }else if(paramF->data.type == STRING && paramS->data.type == STRING){
+			if(compare_strings(paramF->data.data.string, paramS->data.data.string) >= 0)
+			    destination->data.data.boolean = true;
+			else
+			    destination->data.data.boolean = false;
+		       
+		  }else if(paramF->data.type == NIL && paramS->data.type == NIL){
+			destination->data.data.boolean = true;
+			
+		  }else if(paramF->data.type == BOOL && paramS->data.type == BOOL){
+			if (paramF->data.data.boolean == false && paramS->data.data.boolean == true)
+			    destination->data.data.boolean = false;  
+			else
+			    destination->data.data.boolean = true;
+			  
+		  }else{
+		    return ERR_ARR;
+		  }  	  
+	  break;
+	case tac_eq: 
+		  if(paramF->data.type == INT && paramS->data.type == INT){
+			destination->data.data.boolean = paramF->data.data.integer == paramS->data.data.integer;
+		      
+		  }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+			destination->data.data.boolean = paramF->data.data.integer == paramS->data.data.real;
+		       
+		  }else if(paramF->data.type == STRING && paramS->data.type == STRING){
+			if(compare_strings(paramF->data.data.string, paramS->data.data.string) == 0)
+			    destination->data.data.boolean = true;
+			else
+			    destination->data.data.boolean = false;
+		       
+		  }else if(paramF->data.type == NIL && paramS->data.type == NIL){
+			destination->data.data.boolean = true;
+			
+		  }else if(paramF->data.type == BOOL && paramS->data.type == BOOL){
+			if (paramF->data.data.boolean == paramS->data.data.boolean)
+			    destination->data.data.boolean = true;  
+			else
+			    destination->data.data.boolean = false;
+			  
+		  }else{
+		    destination->data.data.boolean = false;
+		  } 	  
+	  break;
+	case tac_neq: 
+		  if(paramF->data.type == INT && paramS->data.type == INT){
+			destination->data.data.boolean = paramF->data.data.integer != paramS->data.data.integer;
+		      
+		  }else if(paramF->data.type == REAL && paramS->data.type == REAL){
+			destination->data.data.boolean = paramF->data.data.integer != paramS->data.data.real;
+		       
+		  }else if(paramF->data.type == STRING && paramS->data.type == STRING){
+			if(compare_strings(paramF->data.data.string, paramS->data.data.string) == 0)
+			    destination->data.data.boolean = false;
+			else
+			    destination->data.data.boolean = true;
+		       
+		  }else if(paramF->data.type == NIL && paramS->data.type == NIL){
+			destination->data.data.boolean = false;
+			
+		  }else if(paramF->data.type == BOOL && paramS->data.type == BOOL){
+			if (paramF->data.data.boolean == paramS->data.data.boolean)
+			    destination->data.data.boolean = false;  
+			else
+			    destination->data.data.boolean = true;
+			  
+		  }else{
+		    destination->data.data.boolean = true;
+		  } 	  	  
+	  break;
+    }
+    return 0;
+}
+
+
+STermStack* termStackInit(){
+  STermStack *stack;
+
+  stack = (STermStack*) malloc(sizeof(STermStack));
+  if(stack == NULL)
+    return NULL;
+  
+  stack->data = (STerm*) malloc(sizeof(STerm) * sizeOftermStackBlocks);
+  if(stack->data == NULL){
+    free(stack);
+    return NULL;
+  }
+  
+  stack->size = -1;
+  return stack;
+}
+	
+void termStackDestroy(STermStack *stack){
+  free(stack->data);
+  free(stack);
+}
+	
+STerm termStackPop(STermStack *stack){
+  return stack->data[stack->size--];
+}
+	
+int termStackPush(STermStack *stack, STerm term){
+  stack->size++;
+  
+  if(stack->size % (sizeOftermStackBlocks) == 0){
+    stack->data = (STerm*) realloc(stack->data, sizeof(STerm) * sizeOftermStackBlocks * (1 + (stack->size / sizeOftermStackBlocks)));
+    if(stack->data == NULL){
+      free(stack);
+      return ERR_INTERNAL;
+    }
+  }
+  
+  stack->data[stack->size] = term;
+  return 0;
+}
+
+int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
+  SHTableItem *destination;
+  SHTableItem forNull;
+  STerm param, param2, param3;
+  int error = 0;
+  
+  //forNull
+  
+  //item->paramF;
+  if(item->destination.string != NULL){
+      destination = htableLookup(table, item->destination.string);
+  } else {
+      destination = &forNull;
+  }
+      
+      if(strcmp(item->paramF.string, "boolval")){	//boolval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = BOOL;
+	    destination->data.data.boolean = boolval(&param);
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "doubleval")){	//doubleval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = REAL;
+	    destination->data.data.real = doubleval(&param);
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "intval")){	//intval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = INT;
+	    destination->data.data.integer = intval(&param);
+	    return error;
+	  
+      }else if(strcmp(item->paramF.string, "strval")){	//strvalval(term)
+	    param = termStackPop(stack);
+	    destination->data.type = STRING;
+	    destination->data.data.string = strval(&param);
+	    return error;
+	  
+      }else if(strcmp(item->paramF.string, "get_string")){	//get_string()
+	    destination->data.type = STRING;
+	    destination->data.data.string = get_string(&error);
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "put_string")){	//put_string(string, string, ...)
+	    int i = 0;
+	    param = termStackPop(stack);
+	    while(param.type != NIL){
+		put_string(strval(&(param)), NULL);
+		param = termStackPop(stack);
+		i++;
+	    }
+	    destination->data.type = INT;
+	    destination->data.data.integer = i;
+	    
+      }else if(strcmp(item->paramF.string, "strlen")){  	//strlen(string)
+	    param = termStackPop(stack);
+	    destination->data.type = INT;
+	    destination->data.data.integer = stringStrlen(strval(&(param)));
+	    return error;
+	  
+      }else if(strcmp(item->paramF.string, "get_substring")){	//get_substring(string, integer, integer)
+	    param3 = termStackPop(stack);
+	    param2 = termStackPop(stack);
+	    param = termStackPop(stack);
+	    destination->data.type = STRING;
+	    error = get_substring(strval(&param), &(destination->data.data.string), intval(&param2), intval(&param3));
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "find_string")){	//find_string(string, string)
+	    param2 = termStackPop(stack);
+	    param = termStackPop(stack);
+	    destination->data.type = INT;
+	    destination->data.data.integer = find_string(strval(&param), strval(&param2));	
+	    return error;
+	    
+      }else if(strcmp(item->paramF.string, "sort_string")){	//sort_string(string)
+	    param = termStackPop(stack);
+	    destination->data.type = STRING;
+            param.data.string = strval(&param);
+	    error = sort_string( &(param.data.string));
+            destination->data.data.string = param.data.string;
+	    return error;
+      }
+  
+  
+  
+  return 0;
+}

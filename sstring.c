@@ -5,41 +5,41 @@
 #define TILDE 126
 #define ALLOCATED 10
 
-
-int sstrlen(char* character) {
-    int i = 0;
-    while ((character[i] >= SPACE)&&(character[i] <= TILDE)) {
-        i++;
-    }
-    return i;
-}
-
-int stringStrlen(SString string){
+int stringStrlen(SString string) {
     return string.stringSize;
 }
 
 SString stringInit(char* str) {
     SString string;
-    string.stringSize = sstrlen(str);
+
+    string.stringSize = strlen(str);
+    
     string.string = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
 
     if (string.string == NULL) {
         stringDestroy(&string);
+        string.stringSize = -1; //this is like Error
         return string;
     }
     strcpy(string.string, str);
-    if(string.string[string.stringSize] != '\0'){
-#ifdef WHINY_STRING
+    if (string.string[string.stringSize] != '\0') {
+#ifdef DEBUG_STRING
         fprintf(stderr, "Warning. string does not have end! corrected.\n");
 #endif
         string.string[string.stringSize] = '\0';
+        string.stringSize++;
     }
+    
     return string;
 
 }
 
 void stringDestroy(SString *string) {
-    free(string->string);  
+    if (string->string != NULL) {
+        free(string->string);
+        string->string = NULL;
+        string->stringSize = 0;
+    }
 }
 
 int stringAddChar(SString *string, char character) {
@@ -71,7 +71,7 @@ SString get_string(int *err_code) {
         *err_code = ERR_INTERNAL;
         return string;
     }
-    
+
     int i = 0;
     while ((string.string[i] = getchar()) != '\n') {
         if (string.string[i] == EOF) {
@@ -109,11 +109,11 @@ int get_substring(SString string, SString *outString, int start, int stop) {
     substring->string[substring->stringSize] = '\0';
 
     if(outString->string != NULL)
-	stringDestroy(outString);
+        stringDestroy(outString);
 
     outString = substring;
-    */
-    
+     */
+
     //lets store our source!
     char *store = (char*) malloc(ALLOCATED * (string.stringSize / ALLOCATED + 1));
     strcpy(store, string.string);
@@ -125,7 +125,7 @@ int get_substring(SString string, SString *outString, int start, int stop) {
         outString->string[i] = store[start + i];
     }
     outString->string[outString->stringSize] = '\0';
-    
+
     //fuck of store!
     free(store);
     //my work here is done!
@@ -143,4 +143,28 @@ int put_string(SString string, ...) {
     }
     va_end(paramString);
     return paramCount;
+}
+
+
+int compare_strings(SString fir,SString sec){
+    return strcmp(fir.string,sec.string);
+}
+
+SString concate_string(SString fir,SString sec){
+    int size = fir.stringSize + sec.stringSize;
+    SString string;
+    string.string = (char*) malloc(ALLOCATED * (size / ALLOCATED + 1));
+    int i = 0;
+    int lenF = stringStrlen(fir);
+    int length = lenF+stringStrlen(sec);
+    while(i<length){
+        if(lenF>i){
+            string.string[i]=fir.string[i];
+        }else{
+            string.string[i]=sec.string[i-lenF];
+        }
+        i++;
+    }
+    
+    return string;
 }

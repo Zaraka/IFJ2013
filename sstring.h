@@ -20,9 +20,7 @@ extern "C" {
     
     void stringDestroy(SString *string);
     
-    
     int stringAddChar(SString *string, char ch);
-    
     
     int stringRemoveChar(SString *string);
     
@@ -38,6 +36,9 @@ extern "C" {
     
     int sort_string(SString *string);
     
+    int compare_strings(SString fir,SString sec);
+    
+    SString concate_string(SString fir,SString sec);
     
 
 #ifdef	__cplusplus
