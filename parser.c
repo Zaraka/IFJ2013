@@ -282,7 +282,7 @@ int ruleStList(SToken token, SASSItem **tree) {
         } else {
             return ERR_SYNTAX;
         }
-    } else if (token.type == LEX_IDENT || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
+    } else if (token.type == LEX_IDENT || token.type == LEX_WORD || (token.type == LEX_KEYWORD && (strcmp(token.data.string, "return") == 0 || strcmp(token.data.string, "if") == 0 || strcmp(token.data.string, "while") == 0))) {
         if (ruleStat(token, &(*tree)->lItem, 0) == 0) {
             token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
             (*tree)->rItem = createTree(token, NULL, NULL);
