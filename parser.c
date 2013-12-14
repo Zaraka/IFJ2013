@@ -386,7 +386,7 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
             return ERR_SYNTAX;
         }
     } else if (token.type == LEX_KEYWORD && strcmp(token.data.string, "return") == 0) {
-        tokenDestroy(token);
+        //tokenDestroy(token);
         token.type = LEX_RETURN;
         (*tree) = createTree(token, NULL, NULL);
         token = advGetToken(table);
