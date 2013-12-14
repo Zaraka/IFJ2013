@@ -23,7 +23,7 @@ int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function)
 int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalTable, SHashtTable *function, int actualTable, STermStack *stack){
   int ip = 0, error;
   SHTableItem *destination, *paramF;
-  
+  int lastTable;
   
   while(ip < tacTable->list[actualTable].size){
       if (tacTable->list[actualTable].item[ip].name <= tac_neq){
@@ -62,7 +62,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           //functionTable->tables[0] = memcpy(functionTable->tables[0], originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHashtTable) + mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
           subtable->tables[0] = htableCopy(originalTable->tables[paramF->data.data.integer]);
 
-          
+          lastTable = actualTable;
           actualTable = paramF->data.data.integer;
           
 	  error = interRekRun(tacTable, subtable, originalTable, function, actualTable, stack);
@@ -70,6 +70,8 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 	    return error;
 	  
           destroySMap(subtable);
+          
+          actualTable = lastTable;
           
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination->data = termStackPop(stack);
