@@ -426,6 +426,10 @@ SToken getToken() {
             case LEX_COMMENT_COMPLEX:
                 if (character == '*') {
                     resultToken.type = LEX_COMMENT_COMPLEX_END;
+                } else if (character == EOF){
+                    loadNext = false;
+                    ungetc(character, _file);
+                    fprintf(stderr, "WARNING: Unterminated comment!\n");
                 }
                 break;
             case LEX_COMMENT_COMPLEX_END:
