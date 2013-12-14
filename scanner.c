@@ -199,11 +199,22 @@ SToken getToken() {
             case LEX_ASSIGN:
                 switch (character) {
                     case '=':
-                        resultToken.type = LEX_EQUAL;
-                        loadNext = false;
+                        resultToken.type = LEX_EQUAL_START;
+                        break;
                     default:
                         ungetc(character, _file);
                         loadNext = false;
+                        break;
+                }
+                break;
+            case LEX_EQUAL_START:
+                if(character == '='){
+                    resultToken.type = LEX_EQUAL;
+                    loadNext = false;
+                } else {
+                    ungetc(character, _file);
+                    loadNext = false;
+                    resultToken.type = LEX_ERROR;
                 }
                 break;
             case LEX_PLUS:
@@ -234,6 +245,7 @@ SToken getToken() {
                     default:
                         ungetc(character, _file);
                         loadNext = false;
+                        break;
                 }
                 break;
             case LEX_MUL:

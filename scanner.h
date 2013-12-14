@@ -356,6 +356,7 @@ extern "C" {
         LEX_DOUBLE_POW,
         LEX_DOUBLE_POW_START,
         LEX_NOT_EQUAL_START,
+        LEX_EQUAL_START,
         /**
          * @parser
          * <b>FALSE</b>
