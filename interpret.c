@@ -3,6 +3,7 @@
 #include "error_codes.h" 
 
 #define sizeOftermStackBlocks 128
+#define NOT_FOUND -1
 
 int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function){
   int actualTable = 0, returnCode;
@@ -44,36 +45,38 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
       }else if (tacTable->list[actualTable].item[ip].name == tac_if){
 	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
 	  if(boolval(&(paramF->data)) == false){
-	      ip = STacFindLabel( &(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
+	      ip = STacFindLabel( &(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramS.string, NULL, 10), ip);
 	  }
 	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_call){ 
+          if (checkInBuildFunction(&(tacTable->list[actualTable].item[ip]), mapTable->tables[0], stack) == NOT_FOUND){
+          
 	  paramF = htableLookup(function, tacTable->list[actualTable].item[ip].paramF.string);
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].destination.string);
 	  
           
-          SMapTable *functionTable;
-          functionTable = initSMap();
-          insertSMap(functionTable);
-          functionTable->tables[0] = memcpy(functionTable->tables[0], originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHashtTable) + mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
-          
-          printSMap(functionTable);
+          SMapTable *subtable;
+          subtable = initSMap();
+          insertSMap(subtable);
+          //functionTable->tables[0] = memcpy(functionTable->tables[0], originalTable->tables[paramF->data.data.integer], mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHashtTable) + mapTable->tables[paramF->data.data.integer]->htable_size * sizeof(SHTableItem));        
+          subtable->tables[0] = htableCopy(originalTable->tables[paramF->data.data.integer]);
+
           
           actualTable = paramF->data.data.integer;
           
-	  error = interRekRun(tacTable, functionTable, originalTable, function, actualTable, stack);
+	  error = interRekRun(tacTable, subtable, originalTable, function, actualTable, stack);
 	  if(error != 0)
 	    return error;
 	  
-          destroySMap(functionTable);
+          destroySMap(subtable);
           
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination->data = termStackPop(stack);
 	  else
 	    termStackPop(stack);
 	  
-          
+          }
           
       }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
 	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
@@ -110,16 +113,20 @@ int interDoOperation(STacItem *item, SHashtTable *table){
     switch(item->name){
 	case tac_mul:
 	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+                destination->data.type = INT;
 		destination->data.data.integer = paramF->data.data.integer * paramS->data.data.integer;
 	    
 	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
-	      destination->data.data.real = paramF->data.data.real * paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real * paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real * doubleval(&(paramS->data));
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real * doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(&(paramF->data)) * paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = doubleval(&(paramF->data)) * paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -133,16 +140,20 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	      return ERR_DIVIDE_ZERO;
 	      
 	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+                destination->data.type = INT;
 		destination->data.data.integer = paramF->data.data.integer / paramS->data.data.integer;
 	    
 	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
-	      destination->data.data.real = paramF->data.data.real / paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real / paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real / doubleval(&(paramS->data));
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real / doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(&(paramF->data)) / paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = doubleval(&(paramF->data)) / paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -151,16 +162,20 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	  
 	case tac_add: 
 	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+                destination->data.type = INT;
 		destination->data.data.integer = paramF->data.data.integer + paramS->data.data.integer;
 	    
 	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
-	      destination->data.data.real = paramF->data.data.real + paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real + paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real + doubleval(&(paramS->data));
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real + doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(&(paramF->data)) + paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = doubleval(&(paramF->data)) + paramS->data.data.real;
 	      
 	    }else{
 	      return ERR_ARR;
@@ -169,31 +184,37 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 	  
 	case tac_sub:
 	    if(paramF->data.type == INT && paramS->data.type == INT){ 
+                destination->data.type = INT;
 		destination->data.data.integer = paramF->data.data.integer - paramS->data.data.integer;
 	    
 	    }else if(paramF->data.type == REAL && paramS->data.type == REAL){
-	      destination->data.data.real = paramF->data.data.real - paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real - paramS->data.data.real;
 	      
 	    }else if(paramF->data.type == REAL && paramS->data.type == INT){ 
-	      destination->data.data.real = paramF->data.data.real - doubleval(&(paramS->data));
+                destination->data.type = REAL;
+                destination->data.data.real = paramF->data.data.real - doubleval(&(paramS->data));
 	    
 	    }else if(paramF->data.type == INT && paramS->data.type == REAL){
-	      destination->data.data.real = doubleval(&(paramF->data)) - paramS->data.data.real;
+                destination->data.type = REAL;
+                destination->data.data.real = doubleval(&(paramF->data)) - paramS->data.data.real;
 	      
 	    }else{
-	      return ERR_ARR;
+                return ERR_ARR;
 	    } 
 	  break;
 	  
 	case tac_con:
 	    if(paramF->data.type == STRING || paramS->data.type == STRING){
-	      destination->data.data.string = concate_string(strval(&(paramF->data)), strval(&(paramS->data)));
+                destination->data.type = STRING;
+                destination->data.data.string = concate_string(strval(&(paramF->data)), strval(&(paramS->data)));
 	    }else{
 	      return ERR_ARR;
 	    }	  	  
 	  break;
 	  
 	case tac_ls:
+                  destination->data.type = BOOL;
 		  if(paramF->data.type == INT && paramS->data.type == INT){
 			destination->data.data.boolean = paramF->data.data.integer < paramS->data.data.integer;
 		      
@@ -220,6 +241,7 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 		  }
 	  break;
 	case tac_gr: 
+                  destination->data.type = BOOL;            
 		  if(paramF->data.type == INT && paramS->data.type == INT){
 			destination->data.data.boolean = paramF->data.data.integer > paramS->data.data.integer;
 		      
@@ -246,6 +268,7 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 		  }  
 	  break;
 	case tac_lse: 
+                  destination->data.type = BOOL;            
 		  if(paramF->data.type == INT && paramS->data.type == INT){
 			destination->data.data.boolean = paramF->data.data.integer <= paramS->data.data.integer;
 		      
@@ -272,6 +295,7 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 		  }  
 	  break;
 	case tac_gre: 
+                  destination->data.type = BOOL;            
 		  if(paramF->data.type == INT && paramS->data.type == INT){
 			destination->data.data.boolean = paramF->data.data.integer >= paramS->data.data.integer;
 		      
@@ -298,6 +322,7 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 		  }  	  
 	  break;
 	case tac_eq: 
+                  destination->data.type = BOOL;            
 		  if(paramF->data.type == INT && paramS->data.type == INT){
 			destination->data.data.boolean = paramF->data.data.integer == paramS->data.data.integer;
 		      
@@ -324,6 +349,7 @@ int interDoOperation(STacItem *item, SHashtTable *table){
 		  } 	  
 	  break;
 	case tac_neq: 
+                  destination->data.type = BOOL;            
 		  if(paramF->data.type == INT && paramS->data.type == INT){
 			destination->data.data.boolean = paramF->data.data.integer != paramS->data.data.integer;
 		      
@@ -410,36 +436,36 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
       destination = &forNull;
   }
       
-      if(strcmp(item->paramF.string, "boolval")){	//boolval(term)
+      if(strcmp(item->paramF.string, "boolval") == 0){	//boolval(term)
 	    param = termStackPop(stack);
 	    destination->data.type = BOOL;
 	    destination->data.data.boolean = boolval(&param);
 	    return error;
 	    
-      }else if(strcmp(item->paramF.string, "doubleval")){	//doubleval(term)
+      }else if(strcmp(item->paramF.string, "doubleval") == 0){	//doubleval(term)
 	    param = termStackPop(stack);
 	    destination->data.type = REAL;
 	    destination->data.data.real = doubleval(&param);
 	    return error;
 	    
-      }else if(strcmp(item->paramF.string, "intval")){	//intval(term)
+      }else if(strcmp(item->paramF.string, "intval") == 0){	//intval(term)
 	    param = termStackPop(stack);
 	    destination->data.type = INT;
 	    destination->data.data.integer = intval(&param);
 	    return error;
 	  
-      }else if(strcmp(item->paramF.string, "strval")){	//strvalval(term)
+      }else if(strcmp(item->paramF.string, "strval") == 0){	//strvalval(term)
 	    param = termStackPop(stack);
 	    destination->data.type = STRING;
 	    destination->data.data.string = strval(&param);
 	    return error;
 	  
-      }else if(strcmp(item->paramF.string, "get_string")){	//get_string()
+      }else if(strcmp(item->paramF.string, "get_string") == 0){	//get_string()
 	    destination->data.type = STRING;
 	    destination->data.data.string = get_string(&error);
 	    return error;
 	    
-      }else if(strcmp(item->paramF.string, "put_string")){	//put_string(string, string, ...)
+      }else if(strcmp(item->paramF.string, "put_string") == 0){	//put_string(string, string, ...)
 	    int i = 0;
 	    param = termStackPop(stack);
 	    while(param.type != NIL){
@@ -449,14 +475,15 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
 	    }
 	    destination->data.type = INT;
 	    destination->data.data.integer = i;
+            return error;
 	    
-      }else if(strcmp(item->paramF.string, "strlen")){  	//strlen(string)
+      }else if(strcmp(item->paramF.string, "strlen") == 0){  	//strlen(string)
 	    param = termStackPop(stack);
 	    destination->data.type = INT;
 	    destination->data.data.integer = stringStrlen(strval(&(param)));
 	    return error;
 	  
-      }else if(strcmp(item->paramF.string, "get_substring")){	//get_substring(string, integer, integer)
+      }else if(strcmp(item->paramF.string, "get_substring") == 0){	//get_substring(string, integer, integer)
 	    param3 = termStackPop(stack);
 	    param2 = termStackPop(stack);
 	    param = termStackPop(stack);
@@ -464,14 +491,14 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
 	    error = get_substring(strval(&param), &(destination->data.data.string), intval(&param2), intval(&param3));
 	    return error;
 	    
-      }else if(strcmp(item->paramF.string, "find_string")){	//find_string(string, string)
+      }else if(strcmp(item->paramF.string, "find_string") == 0){	//find_string(string, string)
 	    param2 = termStackPop(stack);
 	    param = termStackPop(stack);
 	    destination->data.type = INT;
 	    destination->data.data.integer = find_string(strval(&param), strval(&param2));	
 	    return error;
 	    
-      }else if(strcmp(item->paramF.string, "sort_string")){	//sort_string(string)
+      }else if(strcmp(item->paramF.string, "sort_string") == 0){	//sort_string(string)
 	    param = termStackPop(stack);
 	    destination->data.type = STRING;
             param.data.string = strval(&param);
@@ -481,5 +508,5 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
   
   
   
-  return 0;
+  return NOT_FOUND;
 }

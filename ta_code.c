@@ -109,12 +109,10 @@
 	for(int i = actualItem; i < list->size ; i++){
 	    if( list->item[i].label == label )
 	      return i;
-	    else if(list->item[i].label > label)
-	      break;
 	      
 	}
       
-	for(int i = actualItem; i > 0; i--){
+	for(int i = actualItem; i >= 0; i--){
 	    if( list->item[i].label == label )
 	      return i;      
 	}
