@@ -297,6 +297,8 @@ int ruleStList(SToken token, SASSItem **tree) {
     } else if (token.type == LEX_SEMICOLON) {
         token = advGetToken(0);
         return ruleStList(token, tree);
+    } else if (token.type == LEX_PHP_END){
+        return 0;
     } else {
         return ERR_SYNTAX;
     }
