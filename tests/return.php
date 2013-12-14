@@ -7,5 +7,3 @@ function foo($asd){
  
 $vir = 1; 
 $var = foo($vir);
-
-put_string($var);

@@ -109,6 +109,7 @@ int parse(const char *filename) {
         destroyTree(tree->root);
         free(tree);
         STacTableDestroy(&table);
+        return result;
     }
     
     STacTableDestroy(&table);

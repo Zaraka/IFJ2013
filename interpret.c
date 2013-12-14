@@ -83,6 +83,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
       }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
 	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
 	  
+          if(actualTable == 0)
+              return intval(&(paramF->data));
+          
 	  termStackPush(stack, paramF->data);
 	  
 	  return 0;	
