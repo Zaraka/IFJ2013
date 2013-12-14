@@ -158,11 +158,41 @@ SToken getToken() {
                 }
                 break;
             case LEX_STRING_START:
-                if (character != '"') {
+                if (character == '\\') {
+                    resultToken.type = LEX_BACKSLASH;
+                } else if (character != '"') {
                     stringAddChar(&resultToken.data, ch_character);
                 } else if (character == '"') {
                     resultToken.type = LEX_STRING;
                     loadNext = false;
+                }
+                break;
+            case LEX_BACKSLASH:
+                switch (character) {
+                    case 'n':
+                        stringAddChar(&resultToken.data, '\n');
+                        resultToken.type = LEX_STRING_START;
+                        break;
+                    case 't':
+                        stringAddChar(&resultToken.data, '\t');
+                        resultToken.type = LEX_STRING_START;
+                        break;
+                    case '\\':
+                        stringAddChar(&resultToken.data, '\\');
+                        resultToken.type = LEX_STRING_START;
+                        break;
+                    case '"':
+                        stringAddChar(&resultToken.data, '"');
+                        resultToken.type = LEX_STRING_START;
+                        break;
+                    case '$':
+                        stringAddChar(&resultToken.data, '$');
+                        resultToken.type = LEX_STRING_START;
+                        break;
+                    default:
+                        stringAddChar(&resultToken.data, character);
+                        resultToken.type = LEX_STRING_START;
+                        break;
                 }
                 break;
             case LEX_ASSIGN:
@@ -312,8 +342,8 @@ SToken getToken() {
                 if (isalpha(character) || character == '_') {
                     resultToken.type = LEX_IDENT;
                     char ch = '\0';
-                            resultToken.data = stringInit(&ch);
-                            stringAddChar(&resultToken.data, ch_character);
+                    resultToken.data = stringInit(&ch);
+                    stringAddChar(&resultToken.data, ch_character);
                 } else {
                     resultToken.type = LEX_ERROR;
                     loadNext = false;
