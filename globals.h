@@ -1,10 +1,3 @@
-/* 
- * File:   globals.h
- * Author: nikita.vanku
- *
- * Created on 10. prosinec 2013, 10:54
- */
-
 #ifndef GLOBALS_H
 #define	GLOBALS_H
 

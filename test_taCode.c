@@ -1,10 +1,3 @@
-/* 
- * File:   test_taCode.c
- * Author: Olgo
- *
- * Created on Utorok, 2013, december 10, 14:04
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "taCode.h"

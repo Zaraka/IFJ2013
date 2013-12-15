@@ -1,10 +1,3 @@
-/* 
- * File:   symbol_table.h
- * Author: zaraka
- *
- * Created on 20. listopad 2013, 16:34
- */
-
 #ifndef SYMBOL_TABLE_H
 #define	SYMBOL_TABLE_H
 

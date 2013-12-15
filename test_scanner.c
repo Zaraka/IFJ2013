@@ -1,10 +1,3 @@
-/*
- * File:   test_scanner.c
- * Author: nikita.vanku
- *
- * Created on October 15, 2013, 12:54 PM
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 
