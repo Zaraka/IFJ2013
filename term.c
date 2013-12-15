@@ -97,16 +97,7 @@ int intval(STerm *term) {
             if (stringStrlen(term->data.string) == 0) {
                 return result;
             } else {
-                for (int i = 0; i < stringStrlen(term->data.string); i++) {
-                    if (term->data.string.string[i] == ' ') {
-                        continue;
-                    } else if (term->data.string.string[i] < 48 && term->data.string.string[i] > 57) {
-                        break;
-                    } else {
-                        result = (result * 10) + (term->data.string.string[i] - '0');
-                    }
-                }
-                return result;
+                return atoi(term->data.string.string);
             }
             break;
         case INT:
