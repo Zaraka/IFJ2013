@@ -348,7 +348,11 @@ SString sort_string(SString string){
 }
 
 int find_string(SString string, SString searchString){
-    int i;
-    i=boyerMoore(string,searchString);
-    return i;
+    int result = boyerMoore(string,searchString);
+    if(result == -1){
+        return result;
+    } else {
+        //Oukej, ten člověk co psal ten algoritmus nahoře je idiot...
+        return result + 1;
+    }
 }
