@@ -15,19 +15,19 @@ extern "C" {
     /**
      * DEBUG variables.. uncomment them for more output
      */
-#define DEBUG_CONTROLLER    
+    //#define DEBUG_CONTROLLER    
     //#define DEBUG_SCANNER
-//#define DEBUG_PARSER_PREC
-//#define DEBUG_PARSER_RULES
-#define DEBUG_PARSER_ASS2TAC
-//#define DEBUG_TOKENS
-#define DEBUG_INTERPRET
+    //#define DEBUG_PARSER_PREC
+    //#define DEBUG_PARSER_RULES
+    //#define DEBUG_PARSER_ASS2TAC
+    //#define DEBUG_TOKENS
+    //#define DEBUG_INTERPRET
     //#define DEBUG_STRING
-//#define DEBUG_TREE
-#define UNIX_COLORS
+    //#define DEBUG_TREE
+    //#define UNIX_COLORS
 
 #include "symbol_table.h"
-    
+
     //I Know this is horrible!!! I'm sorry
     extern SHashtTable *_functionsTable;
     extern SMapTable *_map;
