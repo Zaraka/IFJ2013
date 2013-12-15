@@ -600,6 +600,7 @@ int ruleItemList(SToken token, SASSItem **tree, int table) {
         }
         return ruleItemList(token, &(*tree)->rItem, table);
     } else if (token.type == LEX_COMMA) {
+        token = advGetToken(table);
         return ruleItemList(token, tree, table);
     } else if (token.type == LEX_BRACKET_R_R) {
         return 0;
@@ -609,6 +610,15 @@ int ruleItemList(SToken token, SASSItem **tree, int table) {
 }
 
 SASSItem * createLeaf(SToken token) {
+#ifdef DEBUG_TREE
+#ifdef UNIX_COLORS
+    printf("\033[33m");
+#endif
+    printf("Creating leaf %s\n", getTokenType(token.type));
+#ifdef UNIX_COLORS
+    printf("\033[39m");
+#endif
+#endif
     SASSItem* leaf = (SASSItem*) malloc(sizeof (SASSItem));
     if (leaf == NULL) {
         return NULL;
@@ -781,7 +791,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
 
         if (top.token.type > LEX_COMMA || input.type > LEX_COMMA)
             return ERR_SYNTAX;
-        
+
         switch (preced_table[top.token.type][input.type]) {
             case '=':
                 if (stack->data[stack->top - 1].token.type == LEX_BRACKET_R_L && stack->data[stack->top].token.type == NON_TERM && stack->data[stack->top - 2].token.type == LEX_OPENER) {
@@ -813,8 +823,8 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                     current.tree = createLeaf(current.token);
                     current.token.type = NON_TERM;
                     stackPush(stack, current);
-                    
-                    
+
+
                 } else if (stack->data[stack->top - 1].token.type <= LEX_NOT_EQUAL && stack->data[stack->top - 3].token.type == LEX_OPENER) {
                     current = stackPop(stack);
                     current2 = stackPop(stack);
@@ -846,10 +856,10 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
 #endif
 
 
-        top = stackGetFirstTerm(stack);      
-        
-    } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || (input.type == LEX_BRACKET_R_R && isExpr == true ) || (input.type == LEX_COMMA && isExpr == true))));
-    
+        top = stackGetFirstTerm(stack);
+
+    } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || (input.type == LEX_BRACKET_R_R && isExpr == true) || (input.type == LEX_COMMA && isExpr == true))));
+
     top = stackPop(stack);
 
     if (stack->top != 0)
