@@ -269,12 +269,18 @@ int ruleFirstId(SToken token, SASSItem **tree, int table) {
         return 0;
     } else if (token.type == LEX_IDENT) {
         (*tree)->lItem = createLeaf(token);
+        if((*tree)->lItem == NULL){
+            return ERR_INTERNAL;
+        }
         token = tokenInit(LEX_BEFORE_AFTER, NULL, 0, 0);
         (*tree)->rItem = createTree(token, NULL, NULL);
+        if((*tree)->rItem == NULL){
+            return ERR_INTERNAL;
+        }
         token = advGetToken(table);
         return ruleIdidList(token, &(*tree)->rItem, table);
     } else {
-        return ERR_SYNTAX;
+        return writeSyntaxError(token);
     }
 }
 
@@ -385,6 +391,7 @@ int ruleStat(SToken token, SASSItem **tree, int table) {
         }
         tokenDestroy(token);
         token = advGetToken(table);
+        
         if (token.type != LEX_BRACKET_C_L) {
             return writeSyntaxError(token);
         }

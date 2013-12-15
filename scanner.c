@@ -191,10 +191,37 @@ SToken getToken() {
                         stringAddChar(&resultToken.data, '$');
                         resultToken.type = LEX_STRING_START;
                         break;
+                    case 'x':
+                        resultToken.type = LEX_STRING_HEX_START;
+                        break;
                     default:
                         stringAddChar(&resultToken.data, character);
                         resultToken.type = LEX_STRING_START;
                         break;
+                }
+                break;
+            case LEX_STRING_HEX_START:
+                if(isxdigit(character)){
+                    stringAddChar(&resultToken.data, ch_character);
+                    resultToken.type = LEX_STRING_HEX;
+                } else {
+                    ungetc(character, _file);
+                    loadNext = false;
+                    resultToken.type = LEX_ERROR;
+                }
+                break;
+            case LEX_STRING_HEX:
+                if(isxdigit(character)){
+                    char hex[] = {resultToken.data.string[resultToken.data.stringSize - 1], ch_character, '\0'};
+                    stringRemoveChar(&resultToken.data);
+                    int number = (int)strtol(hex, NULL, 16);
+                    sprintf(hex, "%c", number);
+                    stringAddChar(&resultToken.data, hex[0]);
+                    resultToken.type = LEX_STRING_START;
+                } else {
+                    ungetc(character, _file);
+                    loadNext = false;
+                    resultToken.type = LEX_ERROR;
                 }
                 break;
             case LEX_ASSIGN:
