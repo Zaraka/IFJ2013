@@ -8,7 +8,7 @@
 #define NOT_FOUND -1
 
 int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, int *returnCode){
-  int actualTable = 0, returnCode;
+  int actualTable = 0, error;
   STermStack *stack;
   
   stack = termStackInit();
@@ -17,14 +17,14 @@ int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
   
 
   
-  returnCode = interRekRun(tacTable, mapTable, mapTable, function, actualTable, stack);
+  error = interRekRun(tacTable, mapTable, mapTable, function, actualTable, stack, returnCode);
   
   termStackDestroy(stack);
   
-  return returnCode;
+  return error;
 }
 
-int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalTable, SHashtTable *function, int actualTable, STermStack *stack){
+int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalTable, SHashtTable *function, int actualTable, STermStack *stack, int *returnCode){
   int ip = 0, error;
   SHTableItem *destination, *paramF;
   int lastTable;
@@ -81,7 +81,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           lastTable = actualTable;
           actualTable = paramF->data.data.integer;
           
-	  error = interRekRun(tacTable, subtable, originalTable, function, actualTable, stack);
+	  error = interRekRun(tacTable, subtable, originalTable, function, actualTable, stack, returnCode);
 	  if(error != 0)
 	    return error;
 	  
@@ -112,9 +112,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 
 	  
           if(actualTable == 0)
-              return intval(&(paramF->data));
-          
-	  termStackPush(stack, paramF->data);
+              *returnCode = intval(&(paramF->data));
+          else
+              termStackPush(stack, paramF->data);
 	  
 	  return 0;	
       }else if (tacTable->list[actualTable].item[ip].name == tac_mov){
