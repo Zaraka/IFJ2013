@@ -517,16 +517,17 @@ int checkInBuildFunction(STacItem *item, SHashtTable *table, STermStack *stack){
 	    return error;
 	  
       }else if(strcmp(item->paramF.string, "get_substring") == 0){	//get_substring(string, integer, integer)
-	    param3 = termStackPop(stack);
-	    param2 = termStackPop(stack);
 	    param = termStackPop(stack);
+	    param2 = termStackPop(stack);
+	    param3 = termStackPop(stack);
 	    destination->data.type = STRING;
+            destination->data.data.string = stringInit("b");
 	    error = get_substring(strval(&param), &(destination->data.data.string), intval(&param2), intval(&param3));
 	    return error;
 	    
       }else if(strcmp(item->paramF.string, "find_string") == 0){	//find_string(string, string)
-	    param2 = termStackPop(stack);
 	    param = termStackPop(stack);
+	    param2 = termStackPop(stack);
 	    destination->data.type = INT;
 	    destination->data.data.integer = find_string(strval(&param), strval(&param2));	
 	    return error;

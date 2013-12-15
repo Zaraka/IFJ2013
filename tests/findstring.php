@@ -2,8 +2,11 @@
 $mystring = "abc";
 $findme   = "a";
 
+put_string($mystring, "\n");
+put_string($findme, "\n");
+
 $get = get_substring($mystring, 1, 2);
-put_string($get);
+put_string($get, "\n");
 
 $s = "psdjkad45";
 $sort = sort_string($s);
