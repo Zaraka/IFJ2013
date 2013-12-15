@@ -818,8 +818,11 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                     
                 }
                 
-                if(stack->data[stack->top - 1].token.type != LEX_SEMICOLON || isExpr == false)
+                if(stack->data[stack->top - 1].token.type != LEX_SEMICOLON || isExpr == false){
                         input = advGetToken(table);
+                        if(input.type == LEX_UNDEFINED)
+                            return ERR_SEMAN;
+                }
                 
                 break;
             case '<':
@@ -828,6 +831,8 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                 current.token = input;
                 stackPush(stack, current);
                 input = advGetToken(table);
+                if(input.type == LEX_UNDEFINED)
+                        return ERR_SEMAN;
                 break;
             case '>':
                 if (stack->data[stack->top].token.type == LEX_IDENT && stack->data[stack->top - 1].token.type == LEX_OPENER) {
