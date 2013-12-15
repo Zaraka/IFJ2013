@@ -36,7 +36,7 @@ char* getErrType(int code) {
             return "ERROR: Syntax Error";
             break;*/
         default: 
-            return "";
+            return " ";
             break;
     }
 }
@@ -113,13 +113,8 @@ int parse(const char *filename) {
 #endif
 #endif    
     result = interStart(&table, _map, _functionsTable);
-    if (result != 0) {
+    if (result > 0 && result < 100) {
         writeError(result);
-        freeGlobals();
-        destroyTree(tree->root);
-        free(tree);
-        STacTableDestroy(&table);
-        return result;
     }
 #ifdef DEBUG_CONTROLLER
 #ifdef UNIX_COLORS
