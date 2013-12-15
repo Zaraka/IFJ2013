@@ -815,9 +815,10 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                     current.token = input;
                     current.tree = NULL;
                     stackPush(stack, current);
-                    input = advGetToken(table);
+                    
                 }
-                input = advGetToken(table);
+                if(isExpr == false)
+                        input = advGetToken(table);
                 break;
             case '<':
                 stackInsertAfterFirstTerm(stack, opener);
@@ -861,9 +862,9 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                 break;
         }
 
-#ifdef DEBUG_PREC
+//#ifdef DEBUG_PREC
         stackPrint(stack);
-#endif
+//s#endif
 
 
         top = stackGetFirstTerm(stack);
@@ -874,7 +875,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
 
     if (stack->top != 0)
         return ERR_SYNTAX;
-
+    
     inputResulToken->type = input.type;
     inputResulToken->data = input.data;
     inputResulToken->row = input.row;
