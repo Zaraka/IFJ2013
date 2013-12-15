@@ -17,9 +17,9 @@ char* getErrType(int code) {
         case ERR_INTERNAL:
             return "ERROR: Internal error";
             break;
-        case ERR_LEX:
+        /*case ERR_LEX:
             return "ERROR: Invalid token";
-            break;
+            break;*/
         case ERR_MISS_PARAM:
             return "ERROR: Missing param";
             break;
@@ -32,9 +32,9 @@ char* getErrType(int code) {
         case ERR_SEMAN_OTHERS:
             return "ERROR: Some other Semantic error";
             break;
-        case ERR_SYNTAX:
+        /*case ERR_SYNTAX:
             return "ERROR: Syntax Error";
-            break;
+            break;*/
         default:
             return "Unknown";
             break;
