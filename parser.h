@@ -83,7 +83,7 @@ extern "C" {
      * to IDENT
      * @return 
      */
-    SToken advGetToken(int table);
+    SToken advGetToken(int table, bool isExpr);
 
     /**
      * Well I don't really use this
