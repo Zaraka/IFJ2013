@@ -44,9 +44,10 @@ SToken getToken() {
     resultToken.data.stringSize = 0;
 
     bool loadNext = true;
-
+    int character;
+    
     while (loadNext) {
-        int character = fgetc(_file);
+        character = fgetc(_file);
         char ch_character = (char) character;
         bool newline = false;
 #ifdef DEBUG_SCANNER
@@ -502,6 +503,10 @@ SToken getToken() {
             _column++;
         }
     }
+    
+    if(resultToken.type == LEX_ERROR){
+        fprintf(stderr, "LEX ERROR: Unexpected character '%c'\n", character);
+    }
 
     return resultToken;
 }
@@ -525,6 +530,12 @@ void destroyScanner() {
     fclose(_file);
 }
 
+/**
+ * Will return STRING! representation of Token
+ * @param type of token!
+ * @return string
+ * @note EXPANDED tokens are included (but not used)
+ */
 char* getTokenType(int type) {
     switch (type) {
         case LEX_ASSIGN:
@@ -534,7 +545,7 @@ char* getTokenType(int type) {
             return "/=";
             break;
         case LEX_ASSIGN_MINUS:
-            return ":=";
+            return "-=";
             break;
         case LEX_ASSIGN_MUL:
             return "*=";
@@ -585,10 +596,10 @@ char* getTokenType(int type) {
             return "ERROR INTER";
             break;
         case LEX_IDENT:
-            return "identifier";
+            return "IDENT";
             break;
         case LEX_IDENT_START:
-            return "identifier start";
+            return "IDENT start";
             break;
         case LEX_INC:
             return "++";
@@ -624,7 +635,7 @@ char* getTokenType(int type) {
             return "!";
             break;
         case LEX_NOT_EQUAL:
-            return "!=";
+            return "!==";
             break;
         case LEX_PHP_END:
             return "?>";
@@ -677,8 +688,32 @@ char* getTokenType(int type) {
         case LEX_OPENER:
             return "opener";
             break;
+            case LEX_BEFORE_AFTER:
+            return "BA";
+            break;
+        case LEX_FUNCTION:
+            return "FUNC";
+            break;
+        case LEX_BIT_LOGIC:
+            return "BL";
+            break;
+        case LEX_FUNCTION_CALL:
+            return "CALL";
+            break;
+        case LEX_IF:
+            return "IF";
+            break;
+        case LEX_WHILE:
+            return "WHILE";
+            break;
+        case LEX_EQUAL:
+            return "===";
+            break;
+        case LEX_RETURN:
+            return "RETURN";
+            break;
         default:
-            return "not recognized(error)";
+            return "?";
             break;
     }
 }
