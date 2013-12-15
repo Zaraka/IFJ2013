@@ -817,8 +817,10 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                     stackPush(stack, current);
                     
                 }
-                if(isExpr == false)
+                
+                if(stack->data[stack->top - 1].token.type != LEX_SEMICOLON || isExpr == false)
                         input = advGetToken(table);
+                
                 break;
             case '<':
                 stackInsertAfterFirstTerm(stack, opener);
