@@ -1,5 +1,4 @@
 #include "globals.h"
-#include "hash_table.h"
 #include "parser.h"
 #include "error_codes.h"
 

@@ -1,3 +1,7 @@
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 #include "sstring.h"
 #include "error_codes.h"
 
@@ -172,11 +176,6 @@ int put_string(SString string, ...) {
     return paramCount;
 }
 
-SString sort_string(SString string){
-    string=heapSort(string);
-    return string;
-}
-
 int compare_strings(SString fir,SString sec){
     return strcmp(fir.string,sec.string);
 }
@@ -198,10 +197,4 @@ SString concate_string(SString fir,SString sec){
     }
     
     return string;
-}
-
-int find_string(SString string, SString searchString){
-    int i;
-    i=boyerMoore(string,searchString);
-    return i;
 }

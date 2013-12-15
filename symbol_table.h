@@ -10,7 +10,7 @@
 
 #include <stdlib.h>
 
-#include "hash_table.h"
+#include "ial.h"
 
 #ifdef	__cplusplus
 extern "C" {

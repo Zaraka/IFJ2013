@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include "error_codes.h" 
 
+
+#define NILL -1
 #define sizeOftermStackBlocks 128
 #define NOT_FOUND -1
 
@@ -24,6 +26,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
   int ip = 0, error;
   SHTableItem *destination, *paramF;
   int lastTable;
+  char buffer[32];
   
   while(ip < tacTable->list[actualTable].size){
       if (tacTable->list[actualTable].item[ip].name <= tac_neq){
@@ -32,7 +35,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 	      return error;
 	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_push){
-	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+	  paramF = htableFind(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+          if(paramF == NULL)
+                return ERR_NOT_DECLARED;          
 	  termStackPush(stack, paramF->data);
 	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_pop){
@@ -43,7 +48,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 	  ip = STacFindLabel(&(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramF.string, NULL, 10), ip);
 	  
       }else if (tacTable->list[actualTable].item[ip].name == tac_if){
-	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+	  paramF = htableFind(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+          if(paramF == NULL)
+                return ERR_NOT_DECLARED;
 	  if(boolval(&(paramF->data)) == false){
 	      ip = STacFindLabel( &(tacTable->list[actualTable]), strtol(tacTable->list[actualTable].item[ip].paramS.string, NULL, 10), ip);
 	  }
@@ -51,7 +58,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
       }else if (tacTable->list[actualTable].item[ip].name == tac_call){ 
           if (checkInBuildFunction(&(tacTable->list[actualTable].item[ip]), mapTable->tables[0], stack) == NOT_FOUND){
           
-	  paramF = htableLookup(function, tacTable->list[actualTable].item[ip].paramF.string);
+	  paramF = htableFind(function, tacTable->list[actualTable].item[ip].paramF.string);
+          if(paramF == NULL)
+                return ERR_NOT_DECLARED;
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )
 	    destination = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].destination.string);
 	  
@@ -81,7 +90,19 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           }
           
       }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
-	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+          if(tacTable->list[actualTable].item[ip].paramF.string != NULL){
+                paramF = htableFind(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+                if(paramF == NULL)
+                        return ERR_NOT_DECLARED;              
+          }
+          else{
+                    sprintf(buffer, "%d", NILL);
+                    paramF = htableLookup(mapTable->tables[0], buffer);
+                    paramF->data.type = NIL;
+          }
+              
+          
+
 	  
           if(actualTable == 0)
               return intval(&(paramF->data));
@@ -90,7 +111,9 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 	  
 	  return 0;	
       }else if (tacTable->list[actualTable].item[ip].name == tac_mov){
-	  paramF = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+	  paramF = htableFind(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+          if(paramF == NULL)
+                return ERR_NOT_DECLARED;          
           destination = htableLookup(mapTable->tables[0], tacTable->list[actualTable].item[ip].destination.string);
           
           destination->data.type = paramF->data.type;
@@ -111,10 +134,15 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 int interDoOperation(STacItem *item, SHashtTable *table){
      SHTableItem *destination, *paramF, *paramS;
     
+     paramF = htableFind(table, item->paramF.string);
+     if(paramF == NULL)
+         return ERR_NOT_DECLARED;
+     paramS = htableFind(table, item->paramS.string); 
+     if(paramS == NULL)
+         return ERR_NOT_DECLARED;
+     
      destination = htableLookup(table, item->destination.string);
-     paramF = htableLookup(table, item->paramF.string); 
-     paramS = htableLookup(table, item->paramS.string); 
-
+        
     switch(item->name){
 	case tac_mul:
 	    if(paramF->data.type == INT && paramS->data.type == INT){ 
