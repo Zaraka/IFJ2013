@@ -138,8 +138,19 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
 
     } else if (tree->token.type == LEX_BIT_LOGIC) {
         lastLabel = _label;
+        _label++;
         convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
-
+        gotoLabel = _label;
+        _label++;
+        
+        item.label = -1;
+        item.name = tac_goto;
+        item.destination = emptyString;
+        sprintf(buffer, "%d", gotoLabel);
+        item.paramF = stringInit(buffer);
+        item.paramS = emptyString;
+        STacItemInsert(&(tacTable->list[actualTable]), item);
+        
         //lastPos = tacTable->list[actualTable].size;
         item.label = lastLabel;
         item.name = tac_label;
@@ -150,7 +161,16 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
         item.label = -1;
         
         
+        
         convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
+        
+        item.label = gotoLabel;
+        item.name = tac_label;
+        item.destination = emptyString;
+        item.paramF = emptyString;
+        item.paramS = emptyString;
+        STacItemInsert(&(tacTable->list[actualTable]), item);        
+        item.label = -1;
 
         //tacTable->list[actualTable].item[lastPos + 1].label = lastLabel;
 
