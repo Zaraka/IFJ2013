@@ -134,6 +134,8 @@ int testExpr(SToken token) {
 int writeSyntaxError(SToken token, int expectedToken) {
     if (token.type == LEX_ERROR) {
         return ERR_LEX;
+    } else if(token.type == LEX_UNDEFINED){
+        return ERR_NOT_DECLARED;
     } else {
         fprintf(stderr, "SYNTAX ERROR: Unexpected token %s\n", getTokenType(token.type));
         if (expectedToken != -1) {

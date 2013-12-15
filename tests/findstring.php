@@ -15,5 +15,7 @@ put_string($s, "\n");
 $find = find_string($mystring, "b");
 put_string($find, "\n");
 
+$hello = get_string();
+put_string($hello);
 
 ?>
