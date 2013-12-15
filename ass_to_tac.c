@@ -317,7 +317,7 @@ int convRekParam(STacTable *tacTable, SMapTable * mapTable, SHashtTable *functio
     if(tree->rItem == NULL)
         return 0;
     
-    convRekParam(tacTable, mapTable, function, tree->lItem, actualTable);
+    convRekParam(tacTable, mapTable, function, tree->rItem, actualTable);
     
     item.destination = tree->lItem->token.data;
     item.paramF = emptyString;
@@ -340,7 +340,7 @@ int convRekParamCall(STacTable *tacTable, SMapTable * mapTable, SHashtTable *fun
     if(tree->rItem == NULL)
         return 0;
     
-    convRekParamCall(tacTable, mapTable, function, tree->lItem, actualTable);
+    convRekParamCall(tacTable, mapTable, function, tree->rItem, actualTable);
 
     if(tree->lItem->token.type == LEX_IDENT)
         item.paramF = tree->lItem->token.data;
