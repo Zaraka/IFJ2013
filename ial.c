@@ -106,7 +106,6 @@ void htableClear(SHashtTable *t) {
 
             /*uvolneni vsech polozek ze seznamu*/
             while (item != NULL) {
-                printf("%s", item->key);
                 next_item = item->next;
                 free(item->key);
                 free(item);
