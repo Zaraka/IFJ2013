@@ -124,7 +124,17 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
                 convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
 
     } else if (tree->token.type == LEX_IF) {
-        convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
+        if(tree->lItem->token.type != LEX_IDENT){
+                convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
+        } else{
+                item.paramF = tree->lItem->token.data;
+                item.name = tac_mov;
+                sprintf(buffer, "%d", _localVariable);
+                item.destination = stringInit(buffer);        
+                item.paramS = emptyString;
+
+        STacItemInsert(&(tacTable->list[actualTable]), item);
+        }
 
         item.name = tac_if;
         item.destination = emptyString;
