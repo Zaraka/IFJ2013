@@ -112,9 +112,12 @@ int parse(const char *filename) {
     printf("\033[39m");
 #endif
 #endif    
-    result = interStart(&table, _map, _functionsTable);
-    if (result > 0 && result < 100) {
-        writeError(result);
+    int returnCode;
+    result = interStart(&table, _map, _functionsTable, &returnCode);
+    if (result != 0) {
+        writeError(result);       
+    } else {
+        result = returnCode;
     }
 #ifdef DEBUG_CONTROLLER
 #ifdef UNIX_COLORS

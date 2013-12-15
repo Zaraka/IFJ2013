@@ -7,7 +7,7 @@
 #define sizeOftermStackBlocks 128
 #define NOT_FOUND -1
 
-int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function){
+int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, int *returnCode){
   int actualTable = 0, returnCode;
   STermStack *stack;
   

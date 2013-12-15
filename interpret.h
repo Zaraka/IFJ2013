@@ -14,7 +14,7 @@ extern "C" {
 	}STermStack;
   
   
-	int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function);
+	int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function, int *returnCode);
   
 	int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalTable, SHashtTable *function, int actualTable, STermStack *stack);
 	
