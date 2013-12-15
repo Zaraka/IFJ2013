@@ -711,6 +711,7 @@ SToken advGetToken(int table, bool isExpr) {
             item = htableFind(_map->tables[table], token.data.string);
             if (item == NULL) {
                 token.type = LEX_UNDEFINED;
+                fprintf(stderr, "Variable %s doesn't exists\n", token.data.string);
             }
         } else {
             item = htableLookup(_map->tables[table], token.data.string);
