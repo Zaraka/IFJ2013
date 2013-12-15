@@ -177,7 +177,7 @@ int ruleStList(SToken token, SASSItem **tree) {
     if (token.type == LEX_ENDOF) {
         return 0;
     } else if (token.type == LEX_KEYWORD && (strcmp("function", token.data.string) == 0)) {
-        tokenDestroy(token);
+        //tokenDestroy(token);
         token = advGetToken(0, false);
         if (token.type != LEX_WORD) {
             return writeSyntaxError(token, LEX_WORD);
