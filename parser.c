@@ -4,25 +4,23 @@
 #include "symbol_table.h"
 #include "term.h"
 
-/**
- * Table of rules for Prec Analytics
- */
-char preced_table[15][15] = {
-    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>'},
-    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '<', 'n'},
-    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>'},
-    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>'},
-    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', 'n', '<', 'n'}
+char preced_table[16][16] = {
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '>', '>', '>', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '>', '>', '>', '>', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>', 'n'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '=', '<', 'n', 'n'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>', 'n'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>', 'n'},
+    {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', 'n', '<', 'n', 'n'},
+    {'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'}
 };
 
 //---------------------LL RULES PROTOTYPES HERE----------------------------
@@ -781,14 +779,24 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
         printf("pravidlo %c \n", preced_table[top.token.type][input.type]);
 #endif
 
-        if (top.token.type > LEX_SEMICOLON || input.type > LEX_SEMICOLON)
+        if (top.token.type > LEX_COMMA || input.type > LEX_COMMA)
             return ERR_SYNTAX;
 
         switch (preced_table[top.token.type][input.type]) {
             case '=':
-                current.token = input;
-                current.tree = NULL;
-                stackPush(stack, current);
+                if (stack->data[stack->top - 1].token.type == LEX_BRACKET_R_L && stack->data[stack->top].token.type == NON_TERM && stack->data[stack->top - 2].token.type == LEX_OPENER) {
+                    current = stackPop(stack);
+                    stackPop(stack);
+                    stackPop(stack);
+
+                    stackPush(stack, current);
+
+                } else {
+                    current.token = input;
+                    current.tree = NULL;
+                    stackPush(stack, current);
+                    input = advGetToken(table);
+                }
                 input = advGetToken(table);
                 break;
             case '<':
@@ -805,6 +813,8 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
                     current.tree = createLeaf(current.token);
                     current.token.type = NON_TERM;
                     stackPush(stack, current);
+                    
+                    
                 } else if (stack->data[stack->top - 1].token.type <= LEX_NOT_EQUAL && stack->data[stack->top - 3].token.type == LEX_OPENER) {
                     current = stackPop(stack);
                     current2 = stackPop(stack);
@@ -837,8 +847,11 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
 
 
         top = stackGetFirstTerm(stack);
-    } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || (input.type == LEX_BRACKET_R_R && isExpr))));
-
+        printf("%s %d\n", getTokenType(input.type), input.type);
+        printf("%s %d\n", getTokenType(top.token.type), top.token.type);        
+        
+    } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || (input.type == LEX_BRACKET_R_R && isExpr == true ) || (input.type == LEX_COMMA && isExpr == true))));
+    
     top = stackPop(stack);
 
     if (stack->top != 0)

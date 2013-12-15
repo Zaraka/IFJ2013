@@ -146,6 +146,17 @@ extern "C" {
          * </blockquote>
          */
         LEX_SEMICOLON,
+        /**
+         * , Comma operator
+         * <b>ONLY IN EXPRESSIONS</b>
+         * <blockquote>
+         * for($foo = 0<b>,</b>$bar = 10; $foo < 50; $foo++<b>,</b> $bar++){
+         * ...
+         * </blockquote>
+         * @parser
+         * <b>TRUE</b>
+         */
+        LEX_COMMA,                
         LEX_START,
         /**
          * @parser
@@ -246,17 +257,6 @@ extern "C" {
          * <b>TRUE</b>
          */
         LEX_MODULO,
-        /**
-         * , Comma operator
-         * <b>ONLY IN EXPRESSIONS</b>
-         * <blockquote>
-         * for($foo = 0<b>,</b>$bar = 10; $foo < 50; $foo++<b>,</b> $bar++){
-         * ...
-         * </blockquote>
-         * @parser
-         * <b>TRUE</b>
-         */
-        LEX_COMMA,
         /**
          * ! not operator
          * @parser
