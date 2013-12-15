@@ -156,7 +156,7 @@ extern "C" {
          * @parser
          * <b>TRUE</b>
          */
-        LEX_COMMA,                
+        LEX_COMMA,
         LEX_START,
         /**
          * @parser
@@ -357,8 +357,8 @@ extern "C" {
         LEX_DOUBLE_POW_START,
         LEX_NOT_EQUAL_START,
         LEX_EQUAL_START,
-                LEX_STRING_HEX_START,
-                LEX_STRING_HEX,
+        LEX_STRING_HEX_START,
+        LEX_STRING_HEX,
         /**
          * @parser
          * <b>FALSE</b>
@@ -374,6 +374,7 @@ extern "C" {
         LEX_FUNCTION_CALL,
         LEX_BEFORE_AFTER,
         LEX_RETURN,
+        LEX_UNDEFINED,
         NON_TERM,
         LEX_OPENER
     } TOKEN_TYPE;

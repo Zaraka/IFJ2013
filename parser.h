@@ -3,7 +3,7 @@
 
 #include "scanner.h"
 #include "exten_stack.h"
-#include "hash_table.h"
+#include "ial.h"
 #include "globals.h"
 
 #ifdef	__cplusplus
@@ -83,7 +83,7 @@ extern "C" {
      * to IDENT
      * @return 
      */
-    SToken advGetToken(int table);
+    SToken advGetToken(int table, bool isExpr);
 
     /**
      * Well I don't really use this

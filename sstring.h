@@ -1,17 +1,14 @@
 #ifndef SSTRING_H
 #define	SSTRING_H
 
-#include <stdio.h>
-#include <stdarg.h>
-#include <stdlib.h>
-#include <string.h>
-#include "ial.h"
-
 #ifdef	__cplusplus
 extern "C" {
 #endif
 
-    
+    typedef struct SString{
+        char* string;
+        int stringSize;
+    } SString;
 
     SString stringInit(char* str);
         
@@ -28,10 +25,6 @@ extern "C" {
     int stringStrlen(SString string);
     
     int get_substring(SString string, SString *outString, int start, int stop);
-    
-    int find_string(SString source, SString look);
-    
-    SString sort_string(SString string);
     
     int compare_strings(SString fir,SString sec);
     
