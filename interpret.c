@@ -86,7 +86,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
 	    return error;
 	  
           destroySMap(subtable);
-          
+
           actualTable = lastTable;
           
 	  if(tacTable->list[actualTable].item[ip].destination.string != NULL )

@@ -99,7 +99,7 @@ void htableClear(SHashtTable *t) {
     if (t == NULL) {
         return;
     } else {
-        SHTableItem *item, *next_item;
+        SHTableItem *item = NULL, *next_item;
 
         for (unsigned i = 0; i < t->htable_size; i++) {
             item = t->ptr[i];
@@ -153,7 +153,7 @@ SHashtTable* htableInit(unsigned size) {
     SHashtTable *htable;
 
     htable = (SHashtTable *) malloc(sizeof (SHashtTable) + sizeof (SHTableItem *) * size);
-
+    
     if (htable == NULL) {
         return NULL;
     }
