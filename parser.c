@@ -17,10 +17,10 @@ char preced_table[16][16] = {
     {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>', 'n'},
     {'<', '<', '<', '<', '<', '<', '<', '<', '<', '>', '>', '<', '>', '<', '>', 'n'},
     {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '=', '<', 'n', 'n'},
-    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>', 'n'},
-    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>', 'n'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>', '>'},
+    {'>', '>', '>', '>', '>', '>', '>', '>', '>', '>', '>', 'n', '>', 'n', '>', '>'},
     {'<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', '<', 'n', '<', 'n', 'n'},
-    {'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'}
+    {'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', '>', 'n', '>', 'n', 'n'}
 };
 
 //---------------------LL RULES PROTOTYPES HERE----------------------------
@@ -781,7 +781,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
 
         if (top.token.type > LEX_COMMA || input.type > LEX_COMMA)
             return ERR_SYNTAX;
-
+        
         switch (preced_table[top.token.type][input.type]) {
             case '=':
                 if (stack->data[stack->top - 1].token.type == LEX_BRACKET_R_L && stack->data[stack->top].token.type == NON_TERM && stack->data[stack->top - 2].token.type == LEX_OPENER) {
@@ -846,9 +846,7 @@ int precAnalytics(SToken *inputResulToken, SASSItem ** resultTree, int table, bo
 #endif
 
 
-        top = stackGetFirstTerm(stack);
-        printf("%s %d\n", getTokenType(input.type), input.type);
-        printf("%s %d\n", getTokenType(top.token.type), top.token.type);        
+        top = stackGetFirstTerm(stack);      
         
     } while (!(top.token.type == LEX_SEMICOLON && (input.type == LEX_SEMICOLON || (input.type == LEX_BRACKET_R_R && isExpr == true ) || (input.type == LEX_COMMA && isExpr == true))));
     
