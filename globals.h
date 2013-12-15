@@ -12,8 +12,6 @@
 extern "C" {
 #endif
 
-#include "symbol_table.h"
-
     /**
      * DEBUG variables.. uncomment them for more output
      */
@@ -28,6 +26,8 @@ extern "C" {
 #define DEBUG_TREE
 #define UNIX_COLORS
 
+#include "symbol_table.h"
+    
     //I Know this is horrible!!! I'm sorry
     extern SHashtTable *_functionsTable;
     extern SMapTable *_map;

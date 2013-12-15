@@ -3,7 +3,7 @@
 
 #include "scanner.h"
 #include "exten_stack.h"
-#include "hash_table.h"
+#include "ial.h"
 #include "globals.h"
 
 #ifdef	__cplusplus

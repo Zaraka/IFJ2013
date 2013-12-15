@@ -1,11 +1,12 @@
+#include "scanner.h"
+#include "sstring.h"
+#include "error_codes.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include <ctype.h>
-
-#include "scanner.h"
-#include "sstring.h"
-#include "error_codes.h"
+#include <string.h>
 
 FILE *_file;
 int _row, _column;

@@ -1,12 +1,13 @@
 #ifndef TERM_H
 #define	TERM_H
 
-#include "sstring.h"
 #include <stdbool.h>
+#include "sstring.h"
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
+    
 
     enum DATA_TYPE {
         INT = 0,
@@ -20,7 +21,7 @@ extern "C" {
 
     /*how to define null?
      * solved its nil!*/
-
+    
     typedef union Data {
         int integer;
         double real;
@@ -47,7 +48,6 @@ extern "C" {
      * P.S: SAKRA, VŽDYŤ TOHLE MĚLA BÝT NEJLEHČÍ KNIHOVNA Z CELÉHO PARSERU
      * 
      */
-    
     
     /**
      * will cleanup STerm

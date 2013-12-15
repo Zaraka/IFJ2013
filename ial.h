@@ -4,16 +4,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "term.h"
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
-
-    typedef struct SString{
-        char* string;
-        int stringSize;
-    } SString;
 
     SString makeHeap(SString string);
 
@@ -26,6 +21,43 @@ extern "C" {
     int checkStr(int lenght, int actlenght, SString source, SString look);
 
     int boyerMoore(SString source, SString look);
+    
+    int find_string(SString source, SString look);
+    
+    SString sort_string(SString string);
+    
+    
+    #define HASH_TABLE_SIZE 256
+
+    //struktura pro polozku v seznamu
+    typedef struct SHTableItem SHTableItem;
+    
+    struct SHTableItem {
+        char *key;
+        STerm data;
+        //data will be Term
+        struct SHTableItem *next;
+    };
+
+
+    //struktura pro seznam
+    typedef struct SHashtTable SHashtTable;
+    
+    struct SHashtTable {
+        unsigned htable_size;
+        SHTableItem * ptr[];
+    };
+
+    unsigned int hashFunction(const char *str, unsigned htable_size);
+    SHashtTable* htableInit(unsigned size);
+    void htableClear(SHashtTable *t);
+    void htableFree(SHashtTable *t);
+    SHTableItem* htableLookup(SHashtTable *t, const char *key);
+    SHTableItem* htableFind(SHashtTable *t, const char *key);
+    void htableForeach(SHashtTable *t, void (*p_func)(SHTableItem *item));
+    void htableRemove(SHashtTable *t, const char *key);
+    void htableStatistics(SHashtTable *t);
+    SHashtTable* htableCopy(SHashtTable *input);
 
 #ifdef	__cplusplus
 }
