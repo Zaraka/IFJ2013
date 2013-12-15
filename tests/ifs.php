@@ -6,24 +6,29 @@ $two2 = 2;
 $four = 4;
 $five = 5;
 
-if($one < $five){
+if ($one < $five) {
     return 1;
 } else {
-    if ($two === $two2){
-        put_string("HAJAJ"); 
-    }
-  }
-
-        if($four === 4){
-        $two = (35+15)/2;
-        }
+    if ($two === $two2) {
+        put_string("HAJAJ");
+    } else {
         
-        if($five !== 5){
-            put_string("SALALAJ");
-        }else{
-            if($one === true){
-              put_string("Tvoj tatko");  
-            }         
-        }    
+    }
+}
+
+if ($four === 4) {
+    $two = (35 + 15) / 2;
+} else {
     
+}
+
+if ($five !== 5) {
+    put_string("SALALAJ");
+} else {
+    if ($one === true) {
+        put_string("Tvoj tatko");
+    } else {
+        
+    }
+}
 ?>
