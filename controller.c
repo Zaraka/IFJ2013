@@ -35,6 +35,9 @@ char* getErrType(int code) {
         /*case ERR_SYNTAX:
             return "ERROR: Syntax Error";
             break;*/
+        default: 
+            return "";
+            break;
     }
 }
 
