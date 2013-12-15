@@ -41,11 +41,7 @@ char* getErrorMessage(int msg) {
  */
 int main(void) {
     printf("-----------------------TEST START-----------------\n");
-<<<<<<< HEAD
-    int result = parse("tests/findstring.php");
-=======
-    int result = parse("tests/null1.php");
->>>>>>> 46169001289d4039bccf1ea3e9f2dfd789136ba0
+    int result = parse("tests/intval1.php");
     printf("Return code: %s\n", getErrorMessage(result));
     return (EXIT_SUCCESS);
 }
