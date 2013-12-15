@@ -216,9 +216,18 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
         item.paramS = emptyString;
         STacItemInsert(&(tacTable->list[actualTable]), item);
         item.label = -1;
-        //lastPos = tacTable->list[actualTable].size;
-        convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
-        //tacTable->list[actualTable].item[lastPos - 1].label = gotoLabel;
+
+        if(tree->lItem->token.type != LEX_IDENT){
+                convRekRun(tacTable, mapTable, function, tree->lItem, actualTable );
+        } else{
+                item.paramF = tree->lItem->token.data;
+                item.name = tac_mov;
+                sprintf(buffer, "%d", _localVariable);
+                item.destination = stringInit(buffer);        
+                item.paramS = emptyString;
+
+        STacItemInsert(&(tacTable->list[actualTable]), item);
+        }
         
         lastLabel = _label;
         _label++;
