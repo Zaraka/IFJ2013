@@ -28,7 +28,7 @@ SExtenStack* stackInit(){
 
 void stackDestroy(SExtenStack* stack){
     while(stack->top != -1){
-        stringDestroy(&(stack->data[stack->top].token.data));
+        //stringDestroy(&(stack->data[stack->top].token.data));
         (stack->top)--;
     }
     
