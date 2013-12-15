@@ -15,6 +15,8 @@ int interStart(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function)
   if(stack == NULL)
     return ERR_INTERNAL;
   
+
+  
   returnCode = interRekRun(tacTable, mapTable, mapTable, function, actualTable, stack);
   
   termStackDestroy(stack);
@@ -27,6 +29,11 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
   SHTableItem *destination, *paramF;
   int lastTable;
   char buffer[32];
+  SHTableItem *tableItem;
+  
+  sprintf(buffer, "%d", NILL);
+  tableItem = htableLookup(mapTable->tables[0], buffer);
+  tableItem->data.type = NIL;  
   
   while(ip < tacTable->list[actualTable].size){
       if (tacTable->list[actualTable].item[ip].name <= tac_neq){
