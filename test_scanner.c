@@ -1,8 +1,11 @@
-/*
- * File:   test_scanner.c
- * Author: nikita.vanku
- *
- * Created on October 15, 2013, 12:54 PM
+/**
+ * Projekt do předmětu IFJ překladač jazyka IFJ13
+ * Členové týmu
+ * xvanku00:20
+ * xkrato35:20
+ * xkucha21:20
+ * xzadan00:20
+ * xkrain02:20
  */
 
 #include <stdio.h>

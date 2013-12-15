@@ -1,4 +1,12 @@
-
+/**
+ * Projekt do předmětu IFJ překladač jazyka IFJ13
+ * Členové týmu
+ * xvanku00:20
+ * xkrato35:20
+ * xkucha21:20
+ * xzadan00:20
+ * xkrain02:20
+ */
 
 #ifndef CONTROLLER_H
 #define	CONTROLLER_H

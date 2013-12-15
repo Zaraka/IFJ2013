@@ -1,8 +1,11 @@
-/* 
- * File:   globals.h
- * Author: nikita.vanku
- *
- * Created on 10. prosinec 2013, 10:54
+/**
+ * Projekt do předmětu IFJ překladač jazyka IFJ13
+ * Členové týmu
+ * xvanku00:20
+ * xkrato35:20
+ * xkucha21:20
+ * xzadan00:20
+ * xkrain02:20
  */
 
 #ifndef GLOBALS_H

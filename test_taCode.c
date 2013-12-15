@@ -1,8 +1,11 @@
-/* 
- * File:   test_taCode.c
- * Author: Olgo
- *
- * Created on Utorok, 2013, december 10, 14:04
+/**
+ * Projekt do předmětu IFJ překladač jazyka IFJ13
+ * Členové týmu
+ * xvanku00:20
+ * xkrato35:20
+ * xkucha21:20
+ * xzadan00:20
+ * xkrain02:20
  */
 
 #include <stdio.h>

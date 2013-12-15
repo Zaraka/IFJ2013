@@ -1,3 +1,12 @@
+/**
+ * Projekt do předmětu IFJ překladač jazyka IFJ13
+ * Členové týmu
+ * xvanku00:20
+ * xkrato35:20
+ * xkucha21:20
+ * xzadan00:20
+ * xkrain02:20
+ */
 #include "controller.h"
 #include "error_codes.h"     
 #include "ass_to_tac.h"
@@ -112,12 +121,10 @@ int parse(const char *filename) {
     printf("\033[39m");
 #endif
 #endif    
-    int returnCode;
+    int returnCode; // Tohle nás nakonec nezajímá
     result = interStart(&table, _map, _functionsTable, &returnCode);
     if (result != 0) {
         writeError(result);       
-    } else {
-        result = returnCode;
     }
 #ifdef DEBUG_CONTROLLER
 #ifdef UNIX_COLORS
