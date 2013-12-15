@@ -8,7 +8,15 @@ int convASS2TAC(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
     int actualTable = 0;
     _label = 0;
     STacList list;
+    SHTableItem *tableItem;
+    char buffer[32];
     
+    _localVariable++;
+    sprintf(buffer, "%d", NILL);
+    tableItem = htableLookup(mapTable->tables[actualTable], buffer);
+    tableItem->key = (char*) malloc(sizeof(char) * 32);
+    strcpy(tableItem->key, buffer); 
+    tableItem->data.type = NIL;
     
     for(int i = 0; i < mapTable->size; i++){
         list = STacListInit();
@@ -30,12 +38,7 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
     emptyString.stringSize = 0;
     
     
-    _localVariable++;
-    sprintf(buffer, "%d", NILL);
-    tableItem = htableLookup(mapTable->tables[actualTable], buffer);
-    tableItem->key = (char*) malloc(sizeof(char) * 32);
-    strcpy(tableItem->key, buffer); 
-    tableItem->data.type = NIL;
+
             
     item.label = -1;
 

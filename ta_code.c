@@ -51,6 +51,10 @@
 
 
     void STacListDestroy(STacList *list){
+        stringDestroy(&(list->item->destination));
+        stringDestroy(&(list->item->paramF));
+        stringDestroy(&(list->item->paramS));
+        
 	free(list->item);
 	//free(list);
 	list = NULL;
