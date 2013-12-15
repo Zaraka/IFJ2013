@@ -14,8 +14,6 @@ int convASS2TAC(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function
     _localVariable++;
     sprintf(buffer, "%d", NILL);
     tableItem = htableLookup(mapTable->tables[actualTable], buffer);
-    tableItem->key = (char*) malloc(sizeof(char) * 32);
-    strcpy(tableItem->key, buffer); 
     tableItem->data.type = NIL;
     
     for(int i = 0; i < mapTable->size; i++){
@@ -253,6 +251,15 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
         if(tree->rItem != NULL)
                 convRekRun(tacTable, mapTable, function, tree->rItem, actualTable );
         
+        if(tacTable->list[actualTable].item[tacTable->list[actualTable].size - 1].name != tac_ret){
+                item.paramF = emptyString;
+                item.paramS = emptyString;
+                item.destination = emptyString;
+                item.name = tac_ret;
+                
+                STacItemInsert(&(tacTable->list[actualTable]), item);
+        }
+        
         actualTable = 0;
         
     } else if (tree->token.type == LEX_FUNCTION_CALL) {
@@ -262,7 +269,6 @@ int convRekRun(STacTable *tacTable, SMapTable * mapTable, SHashtTable *function,
                 item.paramF = stringInit(buffer);
                 item.paramS = emptyString;
                 item.destination = emptyString;
-                item.paramS = emptyString;
                 item.name = tac_push;
                 
                 STacItemInsert(&(tacTable->list[actualTable]), item);

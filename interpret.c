@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include "error_codes.h" 
 
+
+#define NILL -1
 #define sizeOftermStackBlocks 128
 #define NOT_FOUND -1
 
@@ -24,6 +26,7 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
   int ip = 0, error;
   SHTableItem *destination, *paramF;
   int lastTable;
+  char buffer[32];
   
   while(ip < tacTable->list[actualTable].size){
       if (tacTable->list[actualTable].item[ip].name <= tac_neq){
@@ -87,9 +90,19 @@ int interRekRun(STacTable *tacTable, SMapTable * mapTable, SMapTable * originalT
           }
           
       }else if (tacTable->list[actualTable].item[ip].name == tac_ret){
-	  paramF = htableFind(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
-          if(paramF == NULL)
-                return ERR_NOT_DECLARED;
+          if(tacTable->list[actualTable].item[ip].paramF.string != NULL){
+                paramF = htableFind(mapTable->tables[0], tacTable->list[actualTable].item[ip].paramF.string);
+                if(paramF == NULL)
+                        return ERR_NOT_DECLARED;              
+          }
+          else{
+                    sprintf(buffer, "%d", NILL);
+                    paramF = htableLookup(mapTable->tables[0], buffer);
+                    paramF->data.type = NIL;
+          }
+              
+          
+
 	  
           if(actualTable == 0)
               return intval(&(paramF->data));
